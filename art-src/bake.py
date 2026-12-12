@@ -3,7 +3,7 @@
 # 도트 그림은 PNG(한 칸도 안 뭉개짐), 매끈한 그림은 WebP(용량이 작음)로 저장한다
 import os, shutil, sys
 import numpy as np
-from PIL import Image, ImageChops, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 import mock_tray, mock_dough, mock_pound, mock_slice, mock_start, mock_taste as t
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','public','art'); ART=[]
 def dots(name,im): im.save(os.path.join(OUT,name+'.png'),optimize=True); ART.append(name+'.png')
@@ -35,6 +35,13 @@ def pound_slice():
         for c,liq in COLOR.items(): dots(f'pound_{pose}_{c}',small(mock_pound.stage(pose,liq)))
     for k in ('up','down'):
         dots('slice_'+k,small(mock_slice.stage(None,k,True,0,'물','back'))); dots('slice_knife_'+k,small(mock_slice.stage(None,k,True,0,'물','knife')))
+    for c,liq in COLOR.items():
+        hi,lo=mock_slice.DOUGH[liq]; O=mock_slice.OUT; im=Image.new('RGBA',(120,10),(0,0,0,0)); d=ImageDraw.Draw(im); f=118; y0,y1=1,8   # 가래떡. 앞끝이 118칸
+        d.rectangle((-2,y0-1,f-2,y1+1),fill=O); d.ellipse((f-7,y0-1,f+1,y1+1),fill=O); d.rectangle((0,y0,f-3,y1),fill=hi); d.ellipse((f-7,y0,f,y1),fill=hi); d.rectangle((0,y1-1,f-4,y1),fill=lo); dots('rope_'+c,im)
+        for w,h,e in ((7,4,1),(2,3,0),(3,3,0),(13,5,5),(14,5,6)):                    # 썬 조각. 사방 1칸은 테두리
+            im=Image.new('RGBA',(w+3,h+e+3),(0,0,0,0)); mock_slice.oval(ImageDraw.Draw(im),1,1,w,h,e,hi,lo); dots(f'cut_{c}_{w}_{h}_{e}',im)
+        for good in (True,False):                                                           # 아래 판의 "지금까지 썬 떡" 그림
+            im=Image.new('RGBA',(26,20),(0,0,0,0)); mock_slice.dish(ImageDraw.Draw(im),good,hi,lo); dots(f"done_{c}_{'good' if good else 'bad'}",im)
 def taste():
     for f in ('calm','bite','chew1','chew2','think','happy','wince','cough','hmm'): dots('face_'+f,t.teacher(f))
     keep=t.teacher,t.bowl,t.tteok; none=Image.new('RGBA',(32,42),(0,0,0,0))

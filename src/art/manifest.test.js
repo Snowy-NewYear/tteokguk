@@ -2,6 +2,7 @@ import { readdirSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { BROTHS, LIQUIDS, POWDERS, TOPPINGS } from '../config.js'
 import { doughColor } from '../rules/game.js'
+import { rowPieces } from './rowPieces.js'
 import { ART } from './manifest.js'
 
 const names = ART.map((file) => file.replace(/\.(png|webp)$/, ''))
@@ -27,9 +28,13 @@ test('반죽 그림 20장이 모든 조합에 있다', () => {
   has(all)
 })
 
-test('떡방아 9장, 썰기 4장이 있다', () => {
+test('떡방아와 썰기 그림이 떡 색마다 있다', () => {
   const colors = [...new Set(ids(LIQUIDS).map(doughColor))]
   has(['up', 'hit', 'flip'].flatMap((pose) => colors.map((c) => `pound_${pose}_${c}`)))
+  for (const c of colors) {
+    has([`rope_${c}`, `done_${c}_good`, `done_${c}_bad`])
+    has([...rowPieces(true), ...rowPieces(false)].map((p) => `cut_${c}_${p.w}_${p.h}_${p.e}`))
+  }
   has(['slice_up', 'slice_down', 'slice_knife_up', 'slice_knife_down'])
 })
 

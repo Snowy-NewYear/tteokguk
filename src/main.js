@@ -10,6 +10,7 @@ import { makeManager } from './manager.js'
 import { makeBroth } from './scenes/broth.js'
 import { makeDough } from './scenes/dough.js'
 import { makePound } from './scenes/pound.js'
+import { makeSlice } from './scenes/slice.js'
 import { makeSoon } from './scenes/soon.js'
 import { makeStart } from './scenes/start.js'
 import { makeTray } from './scenes/tray.js'
@@ -39,7 +40,8 @@ const scenes = {
   tray: makeTray(),
   dough: makeDough(),
   pound: makePound(),
-  slice: makeSoon(),
+  slice: makeSlice(),
+  taste: makeSoon(),
 }
 const manager = makeManager(scenes, ctx)
 

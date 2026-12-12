@@ -46,18 +46,18 @@ export function pixels(c, img, x, y, w, h) {
   c.imageSmoothingEnabled = true
 }
 
-// 왼쪽 위 세로 간판. letters = 한 글자씩 ['국', '물']
-export function sign(c, letters) {
+// 왼쪽 위 세로 간판. letters = 한 글자씩 ['국', '물'], bottom = 간판 아랫변
+export function sign(c, letters, bottom = 605) {
   c.fillStyle = COLOR.rope
   for (const x of [144, 224]) c.fillRect(x, 0, 4, 60)
   c.fillStyle = COLOR.redDark
-  c.fillRect(96, 56, 181, 549)
+  c.fillRect(96, 56, 181, bottom - 56)
   c.fillStyle = COLOR.red
-  c.fillRect(102, 62, 169, 527)
+  c.fillRect(102, 62, 169, bottom - 78)
   c.strokeStyle = COLOR.redLine
   c.lineWidth = 3
-  c.strokeRect(115.5, 75.5, 142, 500)
-  const first = 326 - ((letters.length - 1) * 128) / 2
+  c.strokeRect(115.5, 75.5, 142, bottom - 105)
+  const first = (bottom + 47) / 2 - ((letters.length - 1) * 128) / 2
   letters.forEach((letter, i) => text(c, letter, 186, first + i * 128, 104, COLOR.signText))
 }
 

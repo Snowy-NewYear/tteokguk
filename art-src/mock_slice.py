@@ -13,6 +13,11 @@ def pieces(d,x,y,good,hi,lo,n):
         for i in range(n): oval(d,x+i*11,y,7,4,1,hi,lo)
     else:
         for w,h,e in [(2,3,0),(13,5,5),(3,3,0),(7,4,1),(2,3,0),(14,5,6),(3,3,0),(9,4,3)][:n]: oval(d,x,y-(e if e>2 else 0)+(1 if e==0 else 0),w,h,e,hi,lo); x+=w+4
+def dish(q,good,hi,lo):
+    """아래 판에 보여 줄 한 줄의 결과 (26x20칸)"""
+    if good:
+        for x,y in ((3,3),(14,3),(3,12),(14,12)): oval(q,x,y,7,4,1,hi,lo)
+    else: oval(q,2,4,2,3,0,hi,lo); oval(q,9,2,13,5,5,hi,lo); oval(q,3,14,3,3,0,hi,lo); oval(q,12,15,8,3,0,hi,lo)
 FUR,EDGE=(202,147,100),(110,70,56)      # 털, 토끼 테두리
 # 칼 도트: o 테두리, h 자루, b 날, s 날 그늘
 KNIFE_UP=""".........oo
@@ -59,8 +64,8 @@ def stage(front,knife,good,n,liq,part='all'):
     rnd=np.random.default_rng(5)
     for _ in range(34): x,y=int(rnd.integers(0,188)),int(rnd.integers(51,69)); d.line((x,y,x+int(rnd.integers(3,12)),y),fill=(164,100,60))
     d.rectangle((CUT-21,51,CUT+21,69),fill=OUT); d.rectangle((CUT-20,52,CUT+20,66),fill=TOP); d.rectangle((CUT-20,67,CUT+20,68),fill=LITE)
-    d.rectangle((CUT-3,52,CUT+3,66),fill=(255,214,120))                             # 맞추는 구간
-    for a,b in ((52,1),(66,-1)): d.polygon([(CUT-3,a),(CUT+3,a),(CUT,a+3*b)],fill=(52,84,190))
+    d.rectangle((CUT-4,52,CUT+4,66),fill=(255,214,120))                             # 맞추는 구간. 게임의 판정(SLICE.half=4)과 같은 너비
+    for a,b in ((52,1),(66,-1)): d.polygon([(CUT-4,a),(CUT+4,a),(CUT,a+4*b)],fill=(52,84,190))
     y0,y1=56,63
     if front is not None:                                                         # 가래떡 한 줄
         d.rectangle((-2,y0-1,front-2,y1+1),fill=OUT); d.ellipse((front-7,y0-1,front+1,y1+1),fill=OUT); d.rectangle((0,y0,front-3,y1),fill=hi); d.ellipse((front-7,y0,front,y1),fill=hi); d.rectangle((0,y1-1,front-4,y1),fill=lo)
@@ -92,9 +97,7 @@ def scene(front=40,knife='up',good=True,n=0,liq='물',row=1,done=(),msg='파란 
         a=1340+i*184; d.rounded_rectangle((a,896,a+172,1044),14,fill=DK); d.rounded_rectangle((a+8,904,a+164,1036),10,fill=(140,62,50))
         if i<len(done):
             s=Image.new('RGBA',(26,20),(0,0,0,0)); q=ImageDraw.Draw(s)
-            if done[i]:
-                for x,y in ((3,3),(14,3),(3,12),(14,12)): oval(q,x,y,7,4,1,hi,lo)
-            else: oval(q,2,4,2,3,0,hi,lo); oval(q,9,2,13,5,5,hi,lo); oval(q,3,14,3,3,0,hi,lo); oval(q,12,15,8,3,0,hi,lo)
+            dish(q,done[i],hi,lo)
             im.alpha_composite(s.resize((156,120),Image.NEAREST),(a+8,910))
     if guide:
         o=Image.new('RGBA',(W,H),(60,30,24,0)); ImageDraw.Draw(o).rectangle((0,0,W,808),fill=(60,30,24,120)); im.alpha_composite(o); d=ImageDraw.Draw(im)

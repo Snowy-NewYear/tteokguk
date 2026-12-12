@@ -1,0 +1,42 @@
+import { beforeEach, expect, test, vi } from 'vitest'
+import { newGame } from '../rules/game.js'
+import { makeSlice } from './slice.js'
+
+let s
+let ctx
+// 초 단위로 시간을 잘게 흘린다
+const run = (sec) => {
+  for (let i = 0; i < Math.round(sec * 60); i++) s.update(1 / 60)
+}
+beforeEach(() => {
+  ctx = { game: newGame(), go: vi.fn() }
+  s = makeSlice()
+  s.enter(ctx)
+})
+
+test('안내를 누르면 시작하고, 그 누름이나 바로 이어진 누름은 썰기로 세지 않는다', () => {
+  run(2)
+  expect(ctx.game.slice.front).toBe(20)
+  s.tap()
+  s.tap()
+  run(0.1)
+  s.tap()
+  expect(ctx.game.slice.cut).toBe(null)
+  expect(ctx.game.slice.front).toBeGreaterThan(20)
+})
+
+test('딱 맞게, 너무 일찍, 안 누름 → 결과가 차례로 남고 시식으로 간다', () => {
+  s.tap()
+  run(76 / 32) // 눈금까지 2.375초
+  s.tap()
+  s.tap()
+  expect(ctx.game.slice.results).toEqual(['good'])
+  run(1.8)
+  expect(ctx.game.slice.row).toBe(1)
+  s.tap()
+  expect(ctx.game.slice.results).toEqual(['good', 'bad'])
+  run(1.8)
+  run(5)
+  expect(ctx.game.slice.results).toEqual(['good', 'bad', 'bad'])
+  expect(ctx.go).toHaveBeenCalledExactlyOnceWith('taste')
+})
