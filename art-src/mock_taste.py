@@ -119,17 +119,21 @@ def teacher(face):
     """맵의 기니 훈장님(tg.png) 그대로. 눈과 입의 도트만 바꿔 표정을 만든다"""
     im=I('tg').crop((0,0,32,42)); d=ImageDraw.Draw(im); P=lambda c,*q:d.point(q,fill=c)
     if face=='calm': return im
-    if face in ('happy','cough'): d.rectangle((10,20,11,21),fill=G1); d.rectangle((21,20,22,21),fill=G1)   # 눈 지우기
+    if face in ('happy','cough','wince','think'): d.rectangle((10,20,11,21),fill=G1); d.rectangle((21,20,22,21),fill=G1)   # 눈 지우기
     for y in (23,24,25,26): P(WHT,(15,y),(16,y))                                                   # 입 선 지우기
-    if face in ('bite','happy'): d.rectangle((8,23,9,23),fill=PK); d.rectangle((23,23,24,23),fill=PK)
+    if face in ('bite','happy','chew1','chew2','think'): d.rectangle((8,23,9,23),fill=PK); d.rectangle((23,23,24,23),fill=PK)
     if face=='bite':
         d.rectangle((14,23,18,28),fill=EDGE); d.rectangle((13,24,19,27),fill=EDGE); d.rectangle((14,24,18,27),fill=MD); d.rectangle((15,24,17,24),fill=WHT); d.rectangle((15,27,17,27),fill=TG)
     if face=='happy':
         P(DK,(9,21),(10,20),(11,20),(12,21),(20,21),(21,20),(22,20),(23,21))
         d.rectangle((13,23,19,24),fill=EDGE); d.rectangle((14,25,18,26),fill=EDGE); d.rectangle((14,24,18,24),fill=MD); d.rectangle((15,24,17,24),fill=WHT); d.rectangle((15,25,17,25),fill=TG); P(EDGE,(14,26),(18,26)); P(WHT,(14,26),(18,26))
+    if face in ('cough','wince'): P(DK,(9,19),(10,19),(11,20),(10,21),(9,21),(23,19),(22,19),(21,20),(22,21),(23,21))
     if face=='cough':
-        P(DK,(9,19),(10,19),(11,20),(10,21),(9,21),(23,19),(22,19),(21,20),(22,21),(23,21))
         d.rectangle((15,23,17,23),fill=EDGE); d.rectangle((14,24,18,24),fill=EDGE); d.rectangle((13,25,19,26),fill=EDGE); d.rectangle((15,24,17,24),fill=MD); d.rectangle((14,25,18,25),fill=MD); d.rectangle((15,25,17,25),fill=TG)
+    if face=='wince': P(EDGE,(15,24),(16,24),(17,24))
+    if face=='chew1': P(EDGE,(14,23),(15,24),(16,24),(17,24),(18,23))                           # 오물오물: 다문 입이 좌우·위아래로 움직인다
+    if face=='chew2': P(EDGE,(14,25),(15,25),(16,25),(17,24)); d.rectangle((7,23,9,24),fill=PK)
+    if face=='think': P(DK,(9,21),(10,21),(11,21),(12,21),(20,21),(21,21),(22,21),(23,21)); P(EDGE,(15,24),(16,24),(17,24))   # 눈 감고 맛보기
     if face=='hmm':
         P(DK,(9,18),(10,18),(11,19),(12,19),(23,18),(22,18),(21,19),(20,19))
         P(EDGE,(15,23),(16,23),(17,23),(14,24),(18,24))
@@ -145,7 +149,8 @@ def stage(face,bw):
     d.rectangle((0,64,192,108),fill=(243,236,246)); im.alpha_composite(fade(I('o_camC'),.42),(152,4)); im.alpha_composite(fade(I('o_hay2'),.5),(30,20)); im.alpha_composite(fade(I('o_fenceB'),.62).crop((0,0,192,28)),(0,38))
     def big(f,*a):                                                                          # 맵 도트 크기로 그리고 S배로 키워 얹는다
         l=Image.new('RGBA',(192//S,108//S),(0,0,0,0)); f(l,ImageDraw.Draw(l)); im.alpha_composite(l.resize((l.width*S,l.height*S),Image.NEAREST))
-    sh=1 if face=='cough' else 0; big(lambda l,d:l.alpha_composite(teacher(face),(OX,OY+sh)))
+    up=face.endswith('^'); face=face.rstrip('^'); sh=1 if face=='cough' else -1 if up else 0;       # 이름 뒤 ^ = 몸이 한 칸 올라간 모습
+    big(lambda l,d:l.alpha_composite(teacher(face),(OX,OY+sh)))
     d=ImageDraw.Draw(im); d.rectangle((0,74,192,108),fill=OUT); d.rectangle((0,75,192,108),fill=MID); d.rectangle((0,75,192,75),fill=LITE)
     rnd=np.random.default_rng(8)
     for _ in range(44): x,y=int(rnd.integers(0,188)),int(rnd.integers(78,107)); d.line((x,y,x+int(rnd.integers(3,12)),y),fill=(164,100,60))
