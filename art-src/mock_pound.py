@@ -22,12 +22,7 @@ def mallet(d,px,py,ang,L=21):
     def box(a,b,col,off=0): d.polygon([(hx+c*(a*i)+nx*(b*j)+c*off,hy+s*(a*i)+ny*(b*j)+s*off) for i,j in ((-1,-1),(1,-1),(1,1),(-1,1))],fill=col)
     box(5,8.5,OUT); box(3.9,7.4,MID); box(1.4,7.4,LITE,-2.4); box(.7,7.4,DARK,3.2)
 def paw(d,x,y,col): d.ellipse((x-3,y-3,x+3,y+2),fill=OUT); d.ellipse((x-2,y-2,x+2,y+1),fill=col)
-BR,WH=(205,149,98),(240,232,232); BB,WB=(202,147,100),(222,205,200)   # 앞발 색, 몸통 색
-def arm(d,pts,col):
-    """어깨에서 손까지 이어지는 팔. 테두리를 먼저, 속을 나중에 찍는다. 어깨 쪽은 몸통 색과 이어진다"""
-    path=[(a[0]+(b[0]-a[0])*t/20,a[1]+(b[1]-a[1])*t/20) for a,b in zip(pts,pts[1:]) for t in range(21)]
-    for q,c in ((2,OUT),(1,col)):
-        for x,y in path: x,y=round(x),round(y); d.rectangle((x-q,y-q,x+q,y+q),fill=c)
+BR,WH=(205,149,98),(240,232,232)
 def rabbit(name,frame):
     """맵 토끼에서 몸통에 그려진 팔을 지운 그림. frame 0=앞, 2=왼쪽, 3=오른쪽"""
     a=np.asarray(I(name)).copy()[:,frame*32:frame*32+32]; body=a[22,15].copy()
@@ -58,12 +53,12 @@ def stage(pose,liq):
         d.polygon([(103,62),(105,53),(112,48),(119,49),(120,54),(114,58),(110,63)],fill=OUT); d.polygon([(105,61),(107,54),(113,50),(118,51),(118,53),(112,57),(108,62)],fill=hi); d.line((108,60,112,55),fill=lo); d.line((112,55,117,53),fill=lo)
     else: d.ellipse((92,49,114,64),fill=OUT); d.ellipse((93,50,113,63),fill=hi); d.arc((94,51,112,62),20,160,fill=lo); d.line((107,60,111,57),fill=lo)
     if hit:
-        mallet(d,84,66,27); arm(d,[(bx+17,by+27),(80,67)],BB); paw(d,79,67,BR); paw(d,84,65,BR)
+        mallet(d,84,66,27); paw(d,79,67,BR); paw(d,84,65,BR)
         for a,b in (((88,50),(84,46)),((119,50),(123,46)),((94,46),(92,41)),((114,46),(116,41))): d.line(a+b,fill=(232,110,50),width=1)
         for x,y in ((90,48),(117,47),(112,43)): d.rectangle((x,y,x+1,y+1),fill=hi)
-    else: mallet(d,82,61,62 if pose=='up' else 78); arm(d,[(bx+17,by+27),(80,65)],BB); paw(d,82,61,BR); paw(d,80,65,BR)
-    if flip: arm(d,[(wx+13,wy+27),(122,62),(119,54)],WB); paw(d,118,51,WH); paw(d,121,57,WH)
-    else: arm(d,[(wx+13,wy+27),(wx+8,wy+27)],WB); paw(d,wx+6,wy+26,WH)
+    else: mallet(d,82,61,62 if pose=='up' else 78); paw(d,82,61,BR); paw(d,80,65,BR)
+    if flip: paw(d,118,51,WH); paw(d,121,57,WH)
+    else: paw(d,wx+6,wy+26,WH)
     return im.resize((W,810),Image.NEAREST)
 def scene(pose='up',liq='물',g=.0,left=8.0,acc=0.,guide=False):
     im=Image.new('RGBA',(W,H),(251,238,218,255)); d=ImageDraw.Draw(im)

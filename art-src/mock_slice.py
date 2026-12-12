@@ -2,7 +2,7 @@
 import sys
 import numpy as np
 from PIL import Image, ImageDraw
-from mock_pound import I, F, paw, arm, rabbit, BB, W, H, K, OUT, DARK, MID, LITE, TOP, DOUGH, BR
+from mock_pound import I, F, paw, rabbit, W, H, K, OUT, DARK, MID, LITE, TOP, DOUGH, BR
 CUT=96                                        # 칼이 내려오는 자리(화면 가운데) = 도마 눈금
 def fade(im,k): a=np.asarray(im); return Image.fromarray(np.dstack([(a[...,:3]*(1-k)+np.array((251,238,218))*k).astype('uint8'),a[...,3]]))
 def oval(d,x,y,w,h,e,hi,lo):
@@ -31,10 +31,10 @@ def stage(front,knife,good,n,liq):
     ST,SD=(222,230,240),(160,172,192)
     if knife=='down':
         d.polygon([(CUT-4,52),(CUT+4,51),(CUT+4,61),(CUT-1,65),(CUT-4,65)],fill=OUT); d.polygon([(CUT-3,53),(CUT+3,52),(CUT+3,60),(CUT-1,64),(CUT-3,64)],fill=ST); d.line((CUT-3,54,CUT-3,64),fill=SD)
-        d.rectangle((CUT-1,45,CUT+3,52),fill=OUT); d.rectangle((CUT,46,CUT+2,51),fill=DARK); arm(d,[(CUT+5,46),(CUT+2,48)],BB); arm(d,[(CUT-5,46),(CUT-10,54)],BB); paw(d,CUT+1,48,BR); paw(d,CUT-11,56,BR)
+        d.rectangle((CUT-1,45,CUT+3,52),fill=OUT); d.rectangle((CUT,46,CUT+2,51),fill=DARK); paw(d,CUT+1,48,BR); paw(d,CUT-11,56,BR)
     else:
         x=CUT+20; d.polygon([(x-4,38),(x-4,21),(x,18),(x+4,21),(x+4,38)],fill=OUT); d.polygon([(x-3,37),(x-3,22),(x,19),(x+3,22),(x+3,37)],fill=ST); d.line((x-3,22,x-3,37),fill=SD)
-        d.rectangle((x-2,38,x+2,47),fill=OUT); d.rectangle((x-1,39,x+1,46),fill=DARK); arm(d,[(CUT+5,46),(x-2,45)],BB); arm(d,[(CUT-5,46),(CUT-13,49)],BB); paw(d,x,44,BR); paw(d,CUT-14,50,BR)
+        d.rectangle((x-2,38,x+2,47),fill=OUT); d.rectangle((x-1,39,x+1,46),fill=DARK); paw(d,x,44,BR); paw(d,CUT-14,50,BR)
     return im.resize((W,810),Image.NEAREST)
 def scene(front=40,knife='up',good=True,n=0,liq='물',row=1,done=(),msg='파란 띠가 눈금에 닿을 때 한 번 눌러요!',guide=False):
     im=Image.new('RGBA',(W,H),(251,238,218,255)); d=ImageDraw.Draw(im)
