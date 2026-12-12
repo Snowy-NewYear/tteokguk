@@ -2,7 +2,7 @@
 import sys
 import numpy as np
 from PIL import Image, ImageDraw
-from mock_pound import I, F, paw, rabbit, W, H, K, OUT, DARK, MID, LITE, TOP, DOUGH, BR
+from mock_pound import I, F, rabbit, W, H, K, OUT, DARK, MID, LITE, TOP, DOUGH
 CUT=96                                        # 칼이 내려오는 자리(화면 가운데) = 도마 눈금
 def fade(im,k): a=np.asarray(im); return Image.fromarray(np.dstack([(a[...,:3]*(1-k)+np.array((251,238,218))*k).astype('uint8'),a[...,3]]))
 def oval(d,x,y,w,h,e,hi,lo):
@@ -13,10 +13,28 @@ def pieces(d,x,y,good,hi,lo,n):
         for i in range(n): oval(d,x+i*11,y,7,4,1,hi,lo)
     else:
         for w,h,e in [(2,3,0),(13,5,5),(3,3,0),(7,4,1),(2,3,0),(14,5,6),(3,3,0),(9,4,3)][:n]: oval(d,x,y-(e if e>2 else 0)+(1 if e==0 else 0),w,h,e,hi,lo); x+=w+4
+FUR,HAND,EDGE=(202,147,100),(224,170,114),(110,70,56)      # 털, 손, 토끼 테두리
+def hands(im,up):
+    """동그란 손과 작은 칼. 사용자가 보내 준 그림(5-slice-ref.webp)처럼 도트가 아닌 매끈한 선. 좌표 단위는 도트 한 칸"""
+    q=2; lay=Image.new('RGBA',(W*q,810*q),(0,0,0,0)); d=ImageDraw.Draw(lay); z=K*q
+    def poly(p,c): d.polygon([(x*z,y*z) for x,y in p],fill=c)
+    def knife(hx,hy,tx,ty,h):                                                      # 자루 시작 -> 칼끝, h = 자루 길이
+        n=np.hypot(tx-hx,ty-hy); c,v=(tx-hx)/n,(ty-hy)/n; P=lambda l:[(hx+c*a-v*b,hy+v*a+c*b) for a,b in l]
+        def blade(m):                                                              # 등은 곧고 배는 둥글게 휘는 날
+            w=2.0-m; t=np.linspace(0,1,14); e=n-m*1.6; return [(h+m,-w)]+[(h+m+(e-h-m)*(.55+.45*k),-w+(w*.9)*k**2) for k in t]+[(h+m+(e-h-m)*(1-.55*k),w*(1-(1-k)**2)-.1*w*(1-k)) for k in t]+[(h+m,w)]
+        poly(P([(0,-1.5),(h+.6,-1.5),(h+.6,1.5),(0,1.5)]),OUT); poly(P(blade(0)),(70,44,44)); poly(P(blade(.5)),(226,233,242)); poly(P([(h+.6,.5),(n-4,.5),(n-5,1.4),(h+.6,1.4)]),(186,198,216))
+    def hand(x,y,r=3.9):
+        for k,c in ((r,OUT),(r-.75,HAND)): d.ellipse(((x-k)*z,(y-k)*z,(x+k)*z,(y+k)*z),fill=c)
+    if up: knife(CUT+7.5,43.5,CUT+14.8,35,2.8); hand(CUT-8,46.2); hand(CUT+7.3,46.2)
+    else: knife(CUT+7,46.5,CUT-3.3,62.3,6); hand(CUT-4.6,47.6); hand(CUT+9.4,48.6)
+    im.alpha_composite(lay.resize((W,810),Image.LANCZOS)); return im
 def stage(front,knife,good,n,liq):
     hi,lo=DOUGH[liq]; im=Image.new('RGBA',(W//K,81),(0,0,0,0)); d=ImageDraw.Draw(im)
     d.rectangle((0,46,192,81),fill=(243,236,246)); im.alpha_composite(fade(I('o_camC'),.42),(150,-8)); im.alpha_composite(fade(I('o_hay2'),.5),(28,6)); im.alpha_composite(fade(I('o_fenceB'),.62).crop((0,0,192,28)),(0,21))
-    im.alpha_composite(rabbit('rabB_idle',0),(CUT-16,19 if knife!='down' else 20))
+    up=knife!='down'; ry=19 if up else 20
+    im.alpha_composite(rabbit('rabB_idle',0),(CUT-16,ry))
+    d.rectangle((CUT-9,ry+23,CUT+8,48),fill=FUR)                                   # 턱 아래는 목 없이 작업대에 바로 닿는다
+    for x in (CUT-10,CUT+9): d.rectangle((x,ry+24,x,48),fill=EDGE)
     d.rectangle((0,48,192,81),fill=OUT); d.rectangle((0,49,192,69),fill=MID); d.rectangle((0,49,192,49),fill=LITE); d.rectangle((0,71,192,81),fill=DARK)   # 긴 작업대
     rnd=np.random.default_rng(5)
     for _ in range(34): x,y=int(rnd.integers(0,188)),int(rnd.integers(51,69)); d.line((x,y,x+int(rnd.integers(3,12)),y),fill=(164,100,60))
@@ -26,16 +44,9 @@ def stage(front,knife,good,n,liq):
     y0,y1=56,63
     if front is not None:                                                         # 가래떡 한 줄
         d.rectangle((-2,y0-1,front-2,y1+1),fill=OUT); d.ellipse((front-7,y0-1,front+1,y1+1),fill=OUT); d.rectangle((0,y0,front-3,y1),fill=hi); d.ellipse((front-7,y0,front,y1),fill=hi); d.rectangle((0,y1-1,front-4,y1),fill=lo)
-        if knife!='down': d.rectangle((front-5,y0,front-4,y1),fill=(52,84,190))      # 앞부분 표시 띠
+        if up: d.rectangle((front-5,y0,front-4,y1),fill=(52,84,190))      # 앞부분 표시 띠
     if n: pieces(d,CUT+9,58,good,hi,lo,n)
-    ST,SD=(222,230,240),(160,172,192)
-    if knife=='down':
-        d.polygon([(CUT-4,52),(CUT+4,51),(CUT+4,61),(CUT-1,65),(CUT-4,65)],fill=OUT); d.polygon([(CUT-3,53),(CUT+3,52),(CUT+3,60),(CUT-1,64),(CUT-3,64)],fill=ST); d.line((CUT-3,54,CUT-3,64),fill=SD)
-        d.rectangle((CUT-1,45,CUT+3,52),fill=OUT); d.rectangle((CUT,46,CUT+2,51),fill=DARK); paw(d,CUT+1,48,BR); paw(d,CUT-11,56,BR)
-    else:
-        x=CUT+20; d.polygon([(x-4,38),(x-4,21),(x,18),(x+4,21),(x+4,38)],fill=OUT); d.polygon([(x-3,37),(x-3,22),(x,19),(x+3,22),(x+3,37)],fill=ST); d.line((x-3,22,x-3,37),fill=SD)
-        d.rectangle((x-2,38,x+2,47),fill=OUT); d.rectangle((x-1,39,x+1,46),fill=DARK); paw(d,x,44,BR); paw(d,CUT-14,50,BR)
-    return im.resize((W,810),Image.NEAREST)
+    return hands(im.resize((W,810),Image.NEAREST),up)
 def scene(front=40,knife='up',good=True,n=0,liq='물',row=1,done=(),msg='파란 띠가 눈금에 닿을 때 한 번 눌러요!',guide=False):
     im=Image.new('RGBA',(W,H),(251,238,218,255)); d=ImageDraw.Draw(im)
     for r in range(3):
