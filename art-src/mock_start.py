@@ -5,21 +5,25 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import mock_tray, mock_taste as t
 from mock_pound import I, rabbit, hand, mallet, HAND, WH, W, H, OUT, DARK, MID, LITE
-from mock_slice import fade
+from mock_slice import fade, EDGE
 J=lambda s:ImageFont.truetype(os.path.dirname(os.path.abspath(__file__))+'/../node_modules/@fontsource/jua/files/jua-korean-400-normal.woff',s)
 R=(173,62,50); DR=(116,46,38); LT=(255,236,196); CR=(255,250,236); BN=(74,44,36); Y=(255,200,86)
+def peek(im,name,cx,top,col):
+    """작업대(윗선 top) 뒤에서 빼꼼 내다보는 토끼. 사용자가 보내 준 썰기 그림과 같은 자세:
+    목 없이 얼굴이 작업대에 바로 닿고, 동그란 손 두 개를 턱 바로 밑에 붙여 작업대 끝에 올린다"""
+    im.alpha_composite(rabbit(name,0).crop((0,0,32,29)),(cx-16,top-29)); d=ImageDraw.Draw(im); d.rectangle((cx-9,top-6,cx+8,top),fill=col[1])
+    for x in (cx-10,cx+9): d.rectangle((x,top-5,x,top),fill=EDGE)
 def button(d,box,text,size,fill=Y):
     x0,y0,x1,y1=box; d.rounded_rectangle((x0,y0+12,x1,y1+14),24,fill=DR); d.rounded_rectangle(box,24,fill=fill); d.text(((x0+x1)/2,(y0+y1)/2),text,font=J(size),fill=BN,anchor='mm')
 def start(map_=False):
     """map_ = 맵 안에서 열렸을 때"""
     im=mock_tray.flowers(); s=Image.new('RGBA',(192,108),(0,0,0,0)); d=ImageDraw.Draw(s)
     d.rectangle((0,62,192,108),fill=(243,236,246)); s.alpha_composite(fade(I('o_camC'),.42),(150,8)); s.alpha_composite(fade(I('o_hay2'),.5),(6,24)); s.alpha_composite(fade(I('o_fenceB'),.62).crop((0,0,192,28)),(0,38))
-    s.alpha_composite(rabbit('rabB_idle',0),(33,44)); s.alpha_composite(rabbit('rabA_idle',0),(127,44))   # 작업대 뒤의 두 토끼
+    mallet(d,42,72,132,24); peek(s,'rabB_idle',50,74,HAND); peek(s,'rabA_idle',142,74,WH)          # 떡메는 갈색 토끼 얼굴을 가리지 않게 뒤에
     d.rectangle((0,74,192,108),fill=OUT); d.rectangle((0,75,192,108),fill=MID); d.rectangle((0,75,192,75),fill=LITE)
     rnd=np.random.default_rng(8)
     for _ in range(44): x,y=int(rnd.integers(0,188)),int(rnd.integers(78,107)); d.line((x,y,x+int(rnd.integers(3,12)),y),fill=(164,100,60))
-    mallet(d,36,73,104); hand(d,32,69,HAND); hand(d,56,70,HAND)                              # 갈색 토끼는 떡메를 들고
-    hand(d,128,70,WH); hand(d,150,70,WH)                                                    # 흰 토끼는 작업대에 손을 올리고
+    for cx,col in ((50,HAND),(142,WH)): hand(d,cx-12,68,col); hand(d,cx+4,68,col)
     d.ellipse((70,77,124,88),fill=DARK); im.alpha_composite(s.resize((W,H),Image.NEAREST))
     b=t.bowl(px=580); im.alpha_composite(b,(960-b.width//2,346))                              # 고명 없는 떡국. 정답을 미리 보여 주지 않는다
     d=ImageDraw.Draw(im)
