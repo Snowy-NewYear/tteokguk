@@ -186,12 +186,6 @@ def scene(face='calm',say=(),end=False,note='',**bw):
         for k,c in ((7,BN),(0,CR)): d.rounded_rectangle((250-k,90-k,850+k,370+k),70,fill=c); d.polygon([(790-k,280-k),(985+k*2.5,420+k),(740-k*2,363+k)],fill=c)
         d.rectangle((720,290,815,356),fill=CR)
         for i,t in enumerate(say): d.text((550,230+(i-(len(say)-1)/2)*76),t,font=F(60),fill=BN,anchor='mm')
-    items=['broth_'+bw.get('broth','beef')]+list(bw.get('tops',()))                        # 넣은 재료: 고른 것만, 정답 표시는 없음
-    x0,y0=60,778; w=24+6*112; d.rounded_rectangle((x0,y0+8,x0+w,y0+160+(len(items)>6)*112-12+8),18,fill=DARK); d.rounded_rectangle((x0,y0,x0+w,y0+160+(len(items)>6)*112-12),18,fill=CR)
-    d.text((x0+22,y0+24),'넣은 재료',font=F(28),fill=(150,96,70),anchor='lm')
-    for i,n in enumerate(items):
-        t=Image.open(T+n+'.png').convert('RGBA'); t=t.crop(t.getbbox()); z=min(92/t.width,78/t.height); t=t.resize((int(t.width*z),int(t.height*z)),Image.LANCZOS); cx,cy=x0+68+i%6*112,y0+92+i//6*112
-        d.rounded_rectangle((cx-51,cy-46,cx+51,cy+46),14,fill=(246,226,196)); im.paste(t,(cx-t.width//2,cy-t.height//2),t)
     if note: d.rounded_rectangle((1545,948,1885,1030),18,fill=DR); d.rounded_rectangle((1545,940,1885,1020),18,fill=CR); d.text((1715,979),note,font=F(38),fill=BN,anchor='mm')
     if end: d.rounded_rectangle((1545,906,1885,1040),22,fill=DR); d.rounded_rectangle((1545,894,1885,1026),22,fill=Y); d.text((1715,960),'다시 만들기',font=F(52),fill=BN,anchor='mm')
     return im.convert('RGB')
