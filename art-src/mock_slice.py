@@ -36,7 +36,7 @@ def stage(front,knife,good,n,liq):
         x=CUT+20; d.polygon([(x-4,38),(x-4,21),(x,18),(x+4,21),(x+4,38)],fill=OUT); d.polygon([(x-3,37),(x-3,22),(x,19),(x+3,22),(x+3,37)],fill=ST); d.line((x-3,22,x-3,37),fill=SD)
         d.rectangle((x-2,38,x+2,47),fill=OUT); d.rectangle((x-1,39,x+1,46),fill=DARK); paw(d,x,44,BR); paw(d,CUT-14,50,BR)
     return im.resize((W,810),Image.NEAREST)
-def scene(front=40,knife='up',good=True,n=0,liq='물',row=1,done=(),msg='파란 띠가 눈금에 닿을 때 한 번 눌러요!',guide=False,shout=False):
+def scene(front=40,knife='up',good=True,n=0,liq='물',row=1,done=(),msg='파란 띠가 눈금에 닿을 때 한 번 눌러요!',guide=False):
     im=Image.new('RGBA',(W,H),(251,238,218,255)); d=ImageDraw.Draw(im)
     for r in range(3):
         for c in range(18):
@@ -49,8 +49,6 @@ def scene(front=40,knife='up',good=True,n=0,liq='물',row=1,done=(),msg='파란 
     for x in (146,226): d.line((x,0,x,60),fill=(120,66,50),width=4)
     d.rectangle((96,56,276,454),fill=DK); d.rectangle((102,62,270,438),fill=R); d.rectangle((114,74,258,426),outline=(214,110,90),width=3)
     for c,y in (('썰',182),('기',308)): d.text((186,y),c,font=F(92),fill=LT,anchor='mm')
-    if shout:
-        for x,y,s in ((1230,250,70),(1350,330,58),(1245,400,46)): d.text((x,y),'촥!',font=F(s),fill=R,anchor='mm',stroke_width=8,stroke_fill=CR)
     d.rectangle((0,808,W,H),fill=R); d.rectangle((0,808,W,816),fill=DK)
     d.text((170,862),'가래떡',font=F(40),fill=LT,anchor='mm'); d.rounded_rectangle((40,896,300,1044),14,fill=DK); d.text((170,968),f'{row} / 3줄',font=F(62),fill=CR,anchor='mm')
     d.rounded_rectangle((350,896,1290,1044),18,fill=DK); d.rounded_rectangle((350,888,1290,1034),18,fill=CR); d.text((820,958),msg,font=F(48),fill=BN,anchor='mm')
@@ -72,7 +70,7 @@ def scene(front=40,knife='up',good=True,n=0,liq='물',row=1,done=(),msg='파란 
     return im.convert('RGB')
 if __name__=='__main__':
     O=sys.argv[1]+'/'
-    P=[('1. 시작 전 안내',dict(guide=True,front=30)),('2. 가래떡이 밀려오는 중',dict(front=62)),('3. 지금 누르면 딱!',dict(front=CUT+5)),('4. 성공: 고르게 썰림',dict(front=CUT-5,knife='down',n=7,shout=True,msg='촥촥촥촥!',done=(True,))),('5. 실패: 얇고 두꺼운 조각이 섞임',dict(front=CUT-5,knife='down',good=False,n=7,shout=True,msg='촥촥촥촥!',row=2,done=(True,False))),('불닭소스 떡일 때',dict(front=74,liq='불닭소스',row=3,done=(True,False)))]
+    P=[('1. 시작 전 안내',dict(guide=True,front=30)),('2. 가래떡이 밀려오는 중',dict(front=62)),('3. 지금 누르면 딱!',dict(front=CUT+5)),('4. 성공: 고르게 썰림',dict(front=CUT-5,knife='down',n=7,msg='가래떡을 썰고 있어요',done=(True,))),('5. 실패: 얇고 두꺼운 조각이 섞임',dict(front=CUT-5,knife='down',good=False,n=7,msg='가래떡을 썰고 있어요',row=2,done=(True,False))),('불닭소스 떡일 때',dict(front=74,liq='불닭소스',row=3,done=(True,False)))]
     sh=Image.new('RGB',(1980,1820),(250,246,238)); d=ImageDraw.Draw(sh)
     for i,(t,k) in enumerate(P):
         x=20+i%2*980; y=10+i//2*600; d.text((x,y+6),t,font=F(26),fill=(60,40,40)); im=scene(**k); sh.paste(im.resize((960,540),Image.LANCZOS),(x,y+48))
