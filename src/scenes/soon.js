@@ -1,4 +1,4 @@
-// 아직 만들지 않은 화면 자리에 잠깐 두는 화면. 7단계에서 반죽 화면으로 바뀐다
+// 아직 만들지 않은 화면 자리에 잠깐 두는 화면. 8단계에서 떡방아 화면으로 바뀐다
 import { COLOR, button, inside, text } from '../ui.js'
 
 const BACK = { x: 740, y: 640, w: 440, h: 126 }
@@ -15,7 +15,7 @@ export function makeSoon() {
     update() {},
     draw(c) {
       c.drawImage(ctx.art.bg_flowers, 0, 0)
-      text(c, '반죽 화면은 다음 단계에서 만들어요', 960, 480, 76, COLOR.brown)
+      text(c, '떡방아 화면은 다음 단계에서 만들어요', 960, 480, 76, COLOR.brown)
       button(c, BACK, '처음으로', 72)
     },
   }
