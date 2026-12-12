@@ -71,7 +71,7 @@ def gif(path,Q):
                 o=old.get(n); now[n]=(x,y,k,70*(1-e)) if o is None else tuple(a+(b-a)*e for a,b in zip(o[:3],(x,y,k)))+(0,)
             show(40,[(n,)+v for n,v in now.items()])
         show(650 if len(sel)!=4 else 1400,[(n,)+v for n,v in now.items()])
-    pick=Image.new('RGB',(960,1620)); [pick.paste(fr[j],(0,540*i)) for i,j in enumerate((0,len(fr)//2,len(fr)-1))]; pal=pick.quantize(255); q=[f.quantize(palette=pal,dither=0) for f in fr]
+    pick=Image.new('RGB',(960,1620)); [pick.paste(fr[j],(0,540*i)) for i,j in enumerate((0,len(fr)*2//3,len(fr)-9))]; pal=pick.quantize(255); q=[f.quantize(palette=pal,dither=0) for f in fr]
     q[0].save(path,save_all=True,append_images=q[1:],duration=ms,loop=0)
 if __name__=='__main__':
     O=sys.argv[1]+'/'                                   # 결과 그림을 저장할 폴더
