@@ -33,17 +33,26 @@ def drop(im,t,cx,cy,dark=90,dy=10,blur=7,al=1.):
     l.paste((110,70,40,255),(0,0)+im.size); l.putalpha(m.point(lambda v:int(v*dark/255*al))); im.alpha_composite(l)
     if al<1: t=t.copy(); t.putalpha(t.getchannel('A').point(lambda v:int(v*al)))
     l=Image.new('RGBA',im.size,(0,0,0,0)); l.paste(t,(x,y)); im.alpha_composite(l)
-# 떡 자리 (x,y, 쓸 조각, 뒤집기, 잠긴 정도). 서로 겹치고, 일부는 잠기고, 일부는 고명 아래 깔린다
-SPOT=[(400,225,2,0,1),(640,212,1,0,.55),(835,262,0,1,1),(250,300,1,0,.5),(985,372,2,1,1),(205,418,0,0,1),(345,372,2,0,1),(760,360,1,0,1),(520,330,0,0,1),
-      (905,505,1,0,1),(1010,545,2,0,.5),(300,560,1,0,1),(480,520,2,0,.6),(440,655,2,0,1),(690,560,0,1,1),(610,690,1,0,1),(815,640,2,0,1),(700,420,2,0,1)]
+def sink(t,col,part,mix):
+    """아래쪽이 국물에 잠긴 것처럼: 세로줄마다 맨 아래 part 만큼 국물색을 입히고 끝을 흐린다"""
+    a=np.asarray(t).astype(float).copy(); h=a.shape[0]; Y=np.arange(h)[:,None]; on=a[...,3]>60; bot=np.where(on.any(0),h-1-on[::-1].argmax(0),0)
+    k=np.clip(1-(bot-Y)/(h*part),0,1)*on; a[...,:3]=a[...,:3]*(1-k*mix)[...,None]+np.array(col)*(k*mix)[...,None]; a[...,3]*=1-np.clip(k*1.6-.6,0,1)*mix
+    return Image.fromarray(a.clip(0,255).astype('uint8'))
+# 떡 자리 (x,y, 쓸 조각, 뒤집기, 잠김: 1=떠 있음, .8=아래 반이 잠김, 그보다 작으면 푹 잠김). 국물이 보이는 자리를 남긴다
+SPOT=[(420,232,2,0,1),(655,215,1,0,.5),(850,272,0,1,.8),(225,375,0,0,.8),(985,395,2,1,1),(400,345,2,0,1),(735,330,1,0,1),(330,545,1,0,1),
+      (905,540,1,0,.8),(500,520,2,0,.5),(475,660,2,0,.8),(690,545,0,1,1),(735,668,1,0,1)]
 ODD=[(1.0,42),(.42,0),(.72,6),(.36,0),(.95,44),(.5,0),(.4,0),(.9,38),(.6,0)]                   # 잘못 썬 줄: 크기, 두께
 C=lambda n:Image.open(os.path.dirname(os.path.abspath(__file__))+'/cooked/'+n+'.png')
 # 고명 하나 = 조리 후 조각 [(그림, 가로 크기, dx, dy, 기울기)]
-COOK={'beef':[('beef',300,0,0,0)],'clam':[('clam',270,0,0,-8)],'sausage':[('sausage',185,-62,14,0),('sausage',175,72,-26,24)],'corn_cheese_tteok':[('corn_cheese_tteok',225,0,0,0)],
-      'egg':[('egg',330,0,0,0)],'kimchi':[('kimchi1',200,58,30,0),('kimchi0',205,-50,-22,0)],'seaweed':[('seaweed',235,0,0,0)],'kadaif':[('kadaif',290,0,0,0)],
-      'green_onion':[('onion1',100,-118,-8,0),('onion3',98,-64,42,0),('onion0',100,-14,-14,0),('onion2',102,64,34,0),('onion1',86,172,-46,30)]}
+COOK={'beef':[('beef1',124,46,-48,0),('beef0',122,-66,-30,0),('beef2',128,48,42,0),('beef3',116,-58,58,0)],'clam':[('clam',235,0,0,-8)],'sausage':[('sausage',160,-40,22,0),('sausage',150,52,-24,24)],
+      'corn_cheese_tteok':[('corn_cheese_tteok',200,0,0,0)],'egg':[('egg',285,0,0,0)],'kimchi':[('kimchi1',175,46,28,0),('kimchi0',180,-42,-18,0)],'seaweed':[('seaweed',205,0,0,0)],'kadaif':[('kadaif',250,0,0,0)],
+      'green_onion':[('onion1',84,-78,14,0),('onion0',82,-8,-22,0),('onion3',80,-22,44,0),('onion2',84,66,10,0),('onion1',74,104,-62,30)]}
 WANT={'beef':'LRCF','clam':'LRCF','sausage':'RLFC','corn_cheese_tteok':'RLFC','egg':'RLCF','kimchi':'LRFC','kadaif':'CRLF','seaweed':'CFRL','green_onion':'FCRL'}   # 좋아하는 자리 순서
-AT={'L':(385,425),'R':(765,390),'C':(580,370),'F':(565,600)}                                    # 왼쪽, 오른쪽, 가운데 위, 앞
+AT={'L':(470,430),'R':(695,415),'C':(580,355),'F':(590,505)}                                    # 왼쪽, 오른쪽, 가운데 위, 앞. 서로 겹칠 만큼 가깝다
+SOAK={'beef':(.22,.45),'clam':(.24,.8),'corn_cheese_tteok':(.24,.8),'sausage':(.2,.6),'kimchi':(.2,.45),'egg':(.12,.35),'kadaif':(.15,.4)}  # 국물에 잠기는 높이, 진하기
+RIM={'beef':(84,50,40),'clam':(120,84,60),'corn_cheese_tteok':(176,120,44),'sausage':(150,52,50)}     # 국물에 묻히지 않게 두르는 얇은 테두리 색
+def rim(t,col):
+    m=Image.new('L',(t.width+10,t.height+10),0); m.paste(t.getchannel('A'),(5,5)); e=Image.new('RGBA',m.size,col+(255,)); e.putalpha(m.filter(ImageFilter.MaxFilter(7))); e.alpha_composite(t,(5,5)); return e
 ODDFOOD=['kadaif','sausage','corn_cheese_tteok','kimchi']; ORDER=ODDFOOD+['clam','beef','egg','seaweed','green_onion']
 def visible(tops):
     """국물 위에 보일 고명 (최대 4종). 넷을 넘으면 웃긴 재료부터. 마늘은 국물에 흩어지므로 세지 않는다"""
@@ -55,7 +64,7 @@ def broth_fx(im,broth,tops,liq):
     a=np.asarray(im).astype(float); a[...,:3]*=k; im=Image.fromarray(a.clip(0,255).astype('uint8')); rnd=np.random.default_rng(4)
     def scat(n,f,r=1.):
         for _ in range(n): t=rnd.uniform(0,6.283); q=np.sqrt(rnd.uniform(.12,1))*r; f(577+470*q*np.cos(t),455+255*q*np.sin(t))
-    l=Image.new('RGBA',im.size,(0,0,0,0)); d=ImageDraw.Draw(l)
+    l=Image.new('RGBA',im.size,(255,240,186,0)); d=ImageDraw.Draw(l)
     if 'corn_cheese_tteok' in tops:
         for cx,cy,w in ((720,560,190),(900,430,120),(420,300,130)): d.ellipse((cx-w,cy-w*.3,cx+w,cy+w*.3),fill=(255,240,186,150)); d.ellipse((cx-w*.6,cy-w*.12,cx+w*.8,cy+w*.36),fill=(255,247,214,170))
         l=l.filter(ImageFilter.GaussianBlur(9)); d=ImageDraw.Draw(l)
@@ -66,22 +75,29 @@ def bowl(broth='beef',tops=(),liq='물',rows=(True,True,True),px=580,dot=5):
     """완성 그릇. 완성 그림 크기(1155x1013)에서 겹친 뒤 화면 크기로 줄이고 도트(dot px)로 찍는다"""
     base=Image.open(T+f'broth_{broth}.png').convert('RGBA').resize(FIN.size,Image.LANCZOS)
     m=Image.new('L',FIN.size,0); ImageDraw.Draw(m).ellipse((56,157,1099,754),fill=255); m=m.filter(ImageFilter.GaussianBlur(2))       # 국물이 보이는 자리
-    im=broth_fx(base,broth,tops,liq); gar=0
-    for i in sorted(range(len(SPOT)),key=lambda i:(SPOT[i][4]==1,SPOT[i][1])):                # 잠긴 떡 먼저, 그다음 뒤에서 앞으로
-        if SPOT[i][4]==1 and not gar and 'garlic' in tops:                                          # 다진 마늘은 떡 사이 국물에 흩어진다 (위쪽 떡보다 먼저)
+    im=broth_fx(base,broth,tops,liq); gar=0; soup=np.asarray(im)[560:640,500:700,:3].reshape(-1,3).mean(0)*.94       # 국물색
+    for i in sorted(range(len(SPOT)),key=lambda i:(SPOT[i][4]>=.8,SPOT[i][1])):                # 잠긴 떡 먼저, 그다음 뒤에서 앞으로
+        if SPOT[i][4]>=.8 and not gar and 'garlic' in tops:                                          # 다진 마늘은 떡 사이 국물에 흩어진다 (위쪽 떡보다 먼저)
             gar=1; rnd=np.random.default_rng(9)
             for j in range(64): t=j*2.4; q=np.sqrt((j+2)/66)*.95; g=C(f'garlic{j%4}').convert('RGBA'); z=rnd.uniform(.5,.75); drop(im,g.resize((int(g.width*z),int(g.height*z))),577+490*q*np.cos(t),455+270*q*np.sin(t),90,4,3)
-        x,y,k,f,al=SPOT[i]; sc,th=(.93,10) if rows[i%3] else ODD[i%9]; drop(im,piece(k,liq,sc,th if al==1 else 0,f),x,y,95,9,7,al)
+        x,y,k,f,al=SPOT[i]; sc,th=(.93,10) if rows[i%3] else ODD[i%9]; t=piece(k,liq,sc,th if al==1 else 0,f)
+        if al==.8: t=sink(t,soup,.6,.8)
+        drop(im,t,x,y,95 if al==1 else 40,9,7,1 if al==.8 else al)
     base.paste(im,(0,0),m); im=base                                                         # 그릇 밖으로 나간 부분은 그릇에 가려진다
     vis=visible(tops); free=list('LRCF'); put={}
-    if len(vis)==1 and vis[0]!='green_onion': put[vis[0]]=(577,430)                          # 하나뿐이면 한가운데
+    if len(vis)==1 and vis[0]!='green_onion': put[vis[0]]=(577,425)                          # 하나뿐이면 한가운데
     else:
         for k in vis: q=next(c for c in WANT[k] if c in free); free.remove(q); put[k]=AT[q]
-    for k in sorted(vis,key=lambda k:(k in ('seaweed','green_onion'),put[k][1])):            # 김과 대파는 맨 위에 얹는다
+        if put: mx=577-sum(v[0] for v in put.values())/len(put); my=425-sum(v[1] for v in put.values())/len(put); put={k:(v[0]+mx,v[1]+my) for k,v in put.items()}   # 전체를 가운데로
+    for k in sorted(vis,key=lambda k:(('seaweed','green_onion').index(k)+1 if k in ('seaweed','green_onion') else 0,put[k][1])):            # 김과 대파는 맨 위에 얹는다
         for n,w,dx,dy,r in COOK[k]:
             t=C(n).convert('RGBA'); t=t.resize((w,round(t.height*w/t.width)),Image.LANCZOS)
+            if k=='beef':                                                                   # 작게 줄여도 깍둑 모양이 보이게 밝기 차이만 키운다 (갈색은 그대로)
+                a=np.asarray(t).astype(float).copy(); g=a[...,:3].mean(-1,keepdims=True); a[...,:3]*=((g-112)*1.6+112).clip(30,235)/g.clip(1); t=Image.fromarray(a.clip(0,255).astype('uint8'))
+            if k in RIM: t=rim(t,RIM[k])
             if r: t=t.rotate(r,Image.BICUBIC,expand=True)
-            drop(im,t,put[k][0]+dx,put[k][1]+dy,115,10,7)
+            if k in SOAK: t=sink(t,soup,*SOAK[k])
+            drop(im,t,put[k][0]+dx,put[k][1]+dy,75,8,9)
     o=down(im,px//dot,220); return o.resize((o.width*dot,o.height*dot),Image.NEAREST)
 def tteok(d,x,y,w,h,e,hi,lo,ed):
     """기침할 때 튀는 작은 떡 부스러기"""
