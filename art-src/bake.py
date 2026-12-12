@@ -1,0 +1,55 @@
+# 시안 그림을 게임에서 쓸 그림 파일로 굽는다. 사용: python art-src/bake.py
+# 그림을 새로 그리지 않고 확정한 시안(mock_*.py)의 함수를 그대로 불러 쓴다
+# 도트 그림은 PNG(한 칸도 안 뭉개짐), 매끈한 그림은 WebP(용량이 작음)로 저장한다
+import os, shutil
+import numpy as np
+from PIL import Image, ImageChops
+import mock_tray, mock_dough, mock_pound, mock_slice, mock_taste as t
+HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','public','art'); ART=[]
+def dots(name,im): im.save(os.path.join(OUT,name+'.png'),optimize=True); ART.append(name+'.png')
+def smooth(name,im): im.save(os.path.join(OUT,name+'.webp'),quality=90,method=6); ART.append(name+'.webp')
+small=lambda im:im.resize((im.width//10,im.height//10),Image.NEAREST)                       # 10배로 키운 시안을 원래 도트로
+toned=lambda n:Image.open(f'{HERE}/toned/{n}.png').convert('RGBA')
+COLOR={'white':'물','honey':'꿀','buldak':'불닭소스'}
+
+def soup():
+    bg=mock_tray.flowers(); smooth('bg_flowers',bg.convert('RGB')); smooth('bowl_empty',toned('bowl_empty'))
+    for b in ('beef','anchovy','milk'): smooth('broth_'+b,toned('broth_'+b))
+    im=Image.new('RGBA',bg.size,(0,0,0,0)); mock_tray.tray(im); smooth('tray',im.crop((276,50,1628,808)))   # 게임에서 (276,50)에 놓는다
+    smooth('plate',mock_tray.plate(round(262*1.6)))
+    for _,n in mock_tray.N:                                                                 # 1개일 때(160%) 크기. 더 많으면 화면에서 줄인다
+        p=toned(n); z=min(196/p.width,156/p.height)*1.6; smooth('top_'+n,p.resize((round(p.width*z),round(p.height*z)),Image.LANCZOS))
+def dough():
+    for p,pn in ((None,'none'),('밀가루','wheat'),('쌀가루','rice'),('타피오카 전분','tapioca')):
+        for l,ln in ((None,'none'),('꿀','honey'),('물','water'),('우유','milk'),('불닭소스','buldak')):
+            b=mock_dough.fill(p,l); smooth(f'dough_{pn}_{ln}',b.resize((800,round(b.height*800/b.width)),Image.LANCZOS))
+def pound_slice():
+    for pose in ('up','hit','flip'):
+        for c,liq in COLOR.items(): dots(f'pound_{pose}_{c}',small(mock_pound.stage(pose,liq)))
+    for k in ('up','down'):
+        dots('slice_'+k,small(mock_slice.stage(None,k,True,0,'물','back'))); dots('slice_knife_'+k,small(mock_slice.stage(None,k,True,0,'물','knife')))
+def taste():
+    for f in ('calm','bite','chew1','chew2','think','happy','wince','cough','hmm'): dots('face_'+f,t.teacher(f))
+    keep=t.teacher,t.bowl,t.tteok; none=Image.new('RGBA',(32,42),(0,0,0,0))
+    t.teacher=lambda f:none; t.bowl=lambda **k:none; t.tteok=lambda *a:None                 # 훈장님, 그릇, 떡 부스러기를 빼고 그린다
+    stage=lambda face,liq='물':small(t.stage(face,dict(liq=liq)))
+    base=stage('calm'); dots('taste_bg',base); tab=base.copy(); tab.paste((0,0,0,0),(0,0,192,74)); dots('taste_table',tab)   # 작업대는 훈장님 앞에 덮는다
+    def only(im):                                                                           # 배경과 달라진 도트만 남긴다
+        a=np.asarray(im).copy(); a[(a==np.asarray(base)).all(-1)]=0; return Image.fromarray(a)
+    for c,liq in COLOR.items(): dots('spoon_'+c,only(stage('bite',liq)))
+    dots('cough_puff',only(stage('cough'))); dots('sparkle',only(stage('happy'))); t.teacher,t.bowl,t.tteok=keep
+def bowl():
+    for c,liq in COLOR.items():
+        for k in range(3): smooth(f'tt_{c}_{k}',t.piece(k,liq,1,0,0))                       # 두께·크기·뒤집기·기울기는 게임에서
+    for name,parts in t.COOK.items():
+        for i,(n,w,_,_,r) in enumerate(parts): smooth(f'ck_{name}_{i}',t.cooked(name,n,w,r))
+    for i in range(4): smooth(f'ck_garlic_{i}',t.C(f'garlic{i}').convert('RGBA'))
+
+if __name__=='__main__':
+    shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
+    for f in (soup,dough,pound_slice,taste,bowl): f()
+    with open(os.path.join(HERE,'..','src','art','manifest.js'),'w',encoding='utf-8',newline='\n') as f:
+        f.write('// art-src/bake.py가 만드는 파일. 직접 고치지 말 것\nexport const ART = [\n'+''.join(f"  '{n}',\n" for n in sorted(ART))+']\n')
+    size=lambda n:os.path.getsize(os.path.join(OUT,n))
+    for n in sorted(ART): print(f'{size(n)/1024:7.1f}KB',n)
+    print(f'{len(ART)}장, 합계 {sum(map(size,ART))/1048576:.2f}MB')

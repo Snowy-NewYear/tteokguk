@@ -25,9 +25,8 @@ def layout(n):
     for j,c in enumerate(rows):
         for i in range(c): out.append((CX+(i-(c-1)/2)*dx,CY+(j-(len(rows)-1)/2)*dy,k))
     return out
-def scene(sel,items=None):
-    """items = [(이름, x, y, 크기, 떠 있는 높이)]. 없으면 고른 개수에 맞는 자리에 놓는다"""
-    items=items if items is not None else [(n,x,y,k,0) for n,(x,y,k) in zip(sel,layout(len(sel)))]
+def flowers():
+    """크림색 배경과 옅은 매화 무늬"""
     im=Image.new('RGBA',(W,H),(251,238,218,255)); d=ImageDraw.Draw(im)
     for r in range(8):                                   # 옅은 매화 무늬
         for c in range(18):
@@ -35,6 +34,8 @@ def scene(sel,items=None):
             for a in range(5):
                 t=a*2*np.pi/5-np.pi/2; px,py=x+13*np.cos(t),y+13*np.sin(t); d.ellipse((px-9,py-9,px+9,py+9),fill=(246,226,200))
             d.ellipse((x-5,y-5,x+5,y+5),fill=(251,238,218))
+    return im
+def tray(im):
     # 나무 쟁반
     m=Image.new('L',(W,H),0); ImageDraw.Draw(m).rounded_rectangle((316,90,1588,772),70,fill=255); shadow(im,m,0,16,14,.35)
     d=ImageDraw.Draw(im)
@@ -44,6 +45,10 @@ def scene(sel,items=None):
         a,b=rnd.uniform(0,6),rnd.uniform(3,8); gd.line([(x,y+b*np.sin(x/190+a)) for x in range(342,1563,10)],fill=((122,74,48,95) if rnd.random()<.6 else (168,114,78,80)),width=int(rnd.integers(2,7)))
     mm=Image.new('L',(W,H),0); ImageDraw.Draw(mm).rounded_rectangle((342,108,1562,734),48,fill=255); g.putalpha(ImageChops.multiply(g.getchannel('A'),mm)); im.alpha_composite(g)
     ImageDraw.Draw(im).rounded_rectangle((364,130,1540,712),34,outline=(206,164,92),width=4)                                # 안쪽 금색 선
+def scene(sel,items=None):
+    """items = [(이름, x, y, 크기, 떠 있는 높이)]. 없으면 고른 개수에 맞는 자리에 놓는다"""
+    items=items if items is not None else [(n,x,y,k,0) for n,(x,y,k) in zip(sel,layout(len(sel)))]
+    im=flowers(); tray(im)
     for n,cx,cy,k,up in sorted(items,key=lambda v:v[2]):
         P=pl(round(262*k)); cx=round(cx); cy=round(cy); t=Image.open(D+dict(N)[n]+'.png').convert('RGBA'); z=min(196/t.width,156/t.height)*k; t=t.resize((round(t.width*z),round(t.height*z)),Image.LANCZOS)
         l=Image.new('RGBA',(W,H),(0,0,0,0)); l.alpha_composite(P,(cx-P.width//2,cy-round(93*k))); far=1+up/60

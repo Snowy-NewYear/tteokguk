@@ -47,7 +47,8 @@ def knife_at(d,x,y,art):
     for j,row in enumerate(art):
         for i,c in enumerate(row):
             if c!='.': d.point((x+i,y+j),fill={'o':OUT,'h':DARK,'b':(226,233,242),'s':(168,180,200)}[c])
-def stage(front,knife,good,n,liq):
+def stage(front,knife,good,n,liq,part='all'):
+    """part: all=전부, back=칼과 손 없이, knife=칼과 손만 (게임 그림을 두 겹으로 구울 때)"""
     hi,lo=DOUGH[liq]; im=Image.new('RGBA',(W//K,81),(0,0,0,0)); d=ImageDraw.Draw(im)
     d.rectangle((0,46,192,81),fill=(243,236,246)); im.alpha_composite(fade(I('o_camC'),.42),(150,-8)); im.alpha_composite(fade(I('o_hay2'),.5),(28,6)); im.alpha_composite(fade(I('o_fenceB'),.62).crop((0,0,192,28)),(0,21))
     up=knife!='down'; ry=19 if up else 20
@@ -65,7 +66,9 @@ def stage(front,knife,good,n,liq):
         d.rectangle((-2,y0-1,front-2,y1+1),fill=OUT); d.ellipse((front-7,y0-1,front+1,y1+1),fill=OUT); d.rectangle((0,y0,front-3,y1),fill=hi); d.ellipse((front-7,y0,front,y1),fill=hi); d.rectangle((0,y1-1,front-4,y1),fill=lo)
         if up: d.rectangle((front-5,y0,front-4,y1),fill=(52,84,190))      # 앞부분 표시 띠
     if n: pieces(d,CUT+9,58,good,hi,lo,n)
-    if up: knife_at(d,CUT+6,34,KNIFE_UP); hand(d,CUT-12,42,HAND); hand(d,CUT+4,42,HAND)
+    if part=='knife': im=Image.new('RGBA',im.size,(0,0,0,0)); d=ImageDraw.Draw(im)
+    if part=='back': pass
+    elif up: knife_at(d,CUT+6,34,KNIFE_UP); hand(d,CUT-12,42,HAND); hand(d,CUT+4,42,HAND)
     else: knife_at(d,CUT-4,47,KNIFE_DOWN); hand(d,CUT-9,44,HAND); hand(d,CUT+5,44,HAND)
     return im.resize((W,810),Image.NEAREST)
 def scene(front=40,knife='up',good=True,n=0,liq='물',row=1,done=(),msg='파란 띠가 눈금에 닿을 때 한 번 눌러요!',guide=False):

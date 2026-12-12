@@ -61,6 +61,13 @@ BIG={'clam':1.28,'corn_cheese_tteok':1.28}                                      
 RIM={'beef':(84,50,40),'clam':(120,84,60),'corn_cheese_tteok':(176,120,44),'sausage':(150,52,50)}     # 국물에 묻히지 않게 두르는 얇은 테두리 색
 def rim(t,col):
     m=Image.new('L',(t.width+10,t.height+10),0); m.paste(t.getchannel('A'),(5,5)); e=Image.new('RGBA',m.size,col+(255,)); e.putalpha(m.filter(ImageFilter.MaxFilter(7))); e.alpha_composite(t,(5,5)); return e
+def cooked(k,n,w,r):
+    """고명 k의 조각 그림 n: 크기(BIG 포함), 테두리, 기울기까지 마친 그림"""
+    w=round(w*BIG.get(k,1.13)); t=C(n).convert('RGBA'); t=t.resize((w,round(t.height*w/t.width)),Image.LANCZOS)
+    if k=='beef':                                                                           # 작게 줄여도 깍둑 모양이 보이게 밝기 차이만 키운다 (갈색은 그대로)
+        a=np.asarray(t).astype(float).copy(); g=a[...,:3].mean(-1,keepdims=True); a[...,:3]*=((g-112)*1.6+112).clip(30,235)/g.clip(1); t=Image.fromarray(a.clip(0,255).astype('uint8'))
+    if k in RIM: t=rim(t,RIM[k])
+    return t.rotate(r,Image.BICUBIC,expand=True) if r else t
 ODDFOOD=['kadaif','sausage','corn_cheese_tteok','kimchi']; ORDER=ODDFOOD+['clam','beef','egg','seaweed','green_onion']
 def visible(tops):
     """국물 위에 보일 고명 (최대 4종). 넷을 넘으면 웃긴 재료부터. 마늘은 국물에 흩어지므로 세지 않는다"""
@@ -100,12 +107,7 @@ def bowl(broth='beef',tops=(),liq='물',rows=(True,True,True),px=580,dot=5,pat=0
     for k in sorted(vis,key=lambda k:(('seaweed','green_onion').index(k)+1 if k in ('seaweed','green_onion') else 0,put[k][1])):            # 김과 대파는 맨 위에 얹는다
         z=BIG.get(k,1.13)
         for n,w,dx,dy,r in COOK[k]:
-            w,dx,dy=round(w*z),dx*z,dy*z
-            t=C(n).convert('RGBA'); t=t.resize((w,round(t.height*w/t.width)),Image.LANCZOS)
-            if k=='beef':                                                                   # 작게 줄여도 깍둑 모양이 보이게 밝기 차이만 키운다 (갈색은 그대로)
-                a=np.asarray(t).astype(float).copy(); g=a[...,:3].mean(-1,keepdims=True); a[...,:3]*=((g-112)*1.6+112).clip(30,235)/g.clip(1); t=Image.fromarray(a.clip(0,255).astype('uint8'))
-            if k in RIM: t=rim(t,RIM[k])
-            if r: t=t.rotate(r,Image.BICUBIC,expand=True)
+            dx,dy=dx*z,dy*z; t=cooked(k,n,w,r)
             if k in SOAK: t=sink(t,soup,*SOAK[k])
             drop(im,t,put[k][0]+dx,put[k][1]+dy,75,8,9)
     o=down(im,px//dot,220); return o.resize((o.width*dot,o.height*dot),Image.NEAREST)
