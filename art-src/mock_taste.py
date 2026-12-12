@@ -16,7 +16,7 @@ FIN=Image.open(os.path.dirname(T[:-1])+'/cut/finished.png').convert('RGBA')     
 CUT3=[(158,490,100,72,35),(420,686,124,66,14),(922,611,122,72,-32)]                            # 그 그림에서 가려지지 않은 떡 세 개 (중심, 반지름, 기울기)
 TINT={'물':(255,255,255),'우유':(255,255,255),'꿀':(255,232,178),'불닭소스':(250,176,142)}; SOUP={'불닭소스':(255,218,194),'꿀':(255,246,224)}   # SOUP = 떡 색이 국물에 배어나는 정도
 # 떡 색. 너무 새빨가면 고추기름처럼 보인다
-def piece(k,liq,scale,thick,flip):
+def piece(k,liq,scale,thick,flip,rot=0):
     """완성 그림에서 떡 하나를 잘라 색·크기·두께를 바꾼다. 윤기(흰 부분)는 남긴다"""
     x,y,a,b,r=CUT3[k]; R=a+6; im=FIN.crop((x-R,y-R,x+R,y+R)); Y,X=np.mgrid[-R:R,-R:R]; c,v=np.cos(np.radians(r)),np.sin(np.radians(r))
     q=((X*c+Y*v)/(a-2))**2+((-X*v+Y*c)/(b-2))**2; al=np.clip((1-q)*40,0,1)
@@ -24,7 +24,7 @@ def piece(k,liq,scale,thick,flip):
     t*=(1-.10*np.clip((q-.55)/.45,0,1))[...,None]                                               # 가장자리를 살짝 어둡게 해서 도톰하게
     top=Image.fromarray(np.dstack([t,al*255]).clip(0,255).astype('uint8')); w=max(int(2*R*scale),8)
     if flip: top=top.transpose(Image.FLIP_LEFT_RIGHT)
-    top=top.resize((w,w),Image.LANCZOS); o=Image.new('RGBA',(w,w+thick+2),(0,0,0,0)); sd=np.asarray(top).astype(float); sd[...,:3]*=(.86,.80,.74); side=Image.fromarray(sd.astype('uint8'))
+    top=top.resize((w,w),Image.LANCZOS).rotate(rot,Image.BICUBIC); o=Image.new('RGBA',(w,w+thick+2),(0,0,0,0)); sd=np.asarray(top).astype(float); sd[...,:3]*=(.86,.80,.74); side=Image.fromarray(sd.astype('uint8'))
     for j in range(thick,0,-2): o.alpha_composite(side,(0,j))
     o.alpha_composite(top); return o
 def drop(im,t,cx,cy,dark=90,dy=10,blur=7,al=1.):
@@ -39,8 +39,15 @@ def sink(t,col,part,mix):
     k=np.clip(1-(bot-Y)/(h*part),0,1)*on; a[...,:3]=a[...,:3]*(1-k*mix)[...,None]+np.array(col)*(k*mix)[...,None]; a[...,3]*=1-np.clip(k*1.6-.6,0,1)*mix
     return Image.fromarray(a.clip(0,255).astype('uint8'))
 # 떡 자리 (x,y, 쓸 조각, 뒤집기, 잠김: 1=떠 있음, .8=아래 반이 잠김, 그보다 작으면 푹 잠김). 국물이 보이는 자리를 남긴다
-SPOT=[(420,232,2,0,1),(655,215,1,0,.5),(850,272,0,1,.8),(225,375,0,0,.8),(985,395,2,1,1),(400,345,2,0,1),(735,330,1,0,1),(330,545,1,0,1),
-      (905,540,1,0,.8),(500,520,2,0,.5),(475,660,2,0,.8),(690,545,0,1,1),(735,668,1,0,1)]
+# 배치 4종. 게임에서는 판마다 하나를 무작위로 고르고, 그 판이 끝날 때까지 바꾸지 않는다. 맨 끝 숫자는 돌리는 각도
+SPOTS=[[(420,232,2,0,1,0),(655,215,1,0,.5,0),(850,272,0,1,.8,0),(225,375,0,0,.8,0),(985,395,2,1,1,0),(400,345,2,0,1,0),(735,330,1,0,1,0),(330,545,1,0,1,0),
+        (905,540,1,0,.8,0),(500,520,2,0,.5,0),(475,660,2,0,.8,0),(690,545,0,1,1,0),(735,668,1,0,1,0)],
+       [(300,285,1,0,1,20),(520,222,0,0,.8,-30),(735,232,2,0,1,15),(930,330,1,1,.5,0),(190,440,2,1,.8,10),(430,360,0,1,1,25),(800,390,2,0,1,-20),(1000,470,0,0,1,15),
+        (270,580,0,1,.5,0),(440,590,2,0,1,-25),(860,590,1,0,1,12),(620,560,1,0,.8,30),(610,690,2,1,1,20)],
+       [(340,250,0,0,.5,10),(560,235,2,1,1,10),(790,245,1,0,.8,-15),(955,340,0,1,1,-20),(250,350,1,1,1,0),(700,350,0,0,1,40),(170,480,0,0,.8,-25),(400,480,2,0,1,20),
+        (1000,500,2,0,.8,25),(800,520,1,1,1,-10),(350,620,1,0,1,-18),(560,640,0,1,.5,0),(790,660,2,0,1,-30)],
+       [(380,245,1,1,.8,12),(610,210,0,1,1,30),(890,285,2,0,1,28),(220,345,2,0,1,-15),(760,310,2,1,.5,0),(470,345,1,0,1,-25),(985,430,0,0,.8,0),(310,480,0,1,.8,-20),
+        (840,450,0,0,1,-30),(220,560,1,0,1,22),(480,600,0,0,1,35),(930,600,1,1,.5,0),(700,640,1,0,1,-14)]]
 ODD=[(1.0,42),(.42,0),(.72,6),(.36,0),(.95,44),(.5,0),(.4,0),(.9,38),(.6,0)]                   # 잘못 썬 줄: 크기, 두께
 C=lambda n:Image.open(os.path.dirname(os.path.abspath(__file__))+'/cooked/'+n+'.png')
 # 고명 하나 = 조리 후 조각 [(그림, 가로 크기, dx, dy, 기울기)]
@@ -50,6 +57,7 @@ COOK={'beef':[('beef1',124,46,-48,0),('beef0',122,-66,-30,0),('beef2',128,48,42,
 WANT={'beef':'LRCF','clam':'LRCF','sausage':'RLFC','corn_cheese_tteok':'RLFC','egg':'RLCF','kimchi':'LRFC','kadaif':'CRLF','seaweed':'CFRL','green_onion':'FCRL'}   # 좋아하는 자리 순서
 AT={'L':(470,430),'R':(695,415),'C':(580,355),'F':(590,505)}                                    # 왼쪽, 오른쪽, 가운데 위, 앞. 서로 겹칠 만큼 가깝다
 SOAK={'beef':(.22,.45),'clam':(.24,.8),'corn_cheese_tteok':(.24,.8),'sausage':(.2,.6),'kimchi':(.2,.45),'egg':(.12,.35),'kadaif':(.15,.4)}  # 국물에 잠기는 높이, 진하기
+BIG={'clam':1.28,'corn_cheese_tteok':1.28}                                                  # 고명 크기. 기본 1.13배, 알아보기 어려운 것은 더 크게
 RIM={'beef':(84,50,40),'clam':(120,84,60),'corn_cheese_tteok':(176,120,44),'sausage':(150,52,50)}     # 국물에 묻히지 않게 두르는 얇은 테두리 색
 def rim(t,col):
     m=Image.new('L',(t.width+10,t.height+10),0); m.paste(t.getchannel('A'),(5,5)); e=Image.new('RGBA',m.size,col+(255,)); e.putalpha(m.filter(ImageFilter.MaxFilter(7))); e.alpha_composite(t,(5,5)); return e
@@ -71,16 +79,16 @@ def broth_fx(im,broth,tops,liq):
     if 'kimchi' in tops: scat(26,lambda x,y:(lambda r:d.ellipse((x-r,y-r*.6,x+r,y+r*.6),fill=(226,92,44,170)))(rnd.uniform(5,13)))
     if 'kadaif' in tops: scat(22,lambda x,y:(lambda t:d.line((x,y,x+46*np.cos(t),y+24*np.sin(t)),fill=(222,160,70,230),width=7))(rnd.uniform(0,3.14)))
     im.alpha_composite(l); return im
-def bowl(broth='beef',tops=(),liq='물',rows=(True,True,True),px=580,dot=5):
+def bowl(broth='beef',tops=(),liq='물',rows=(True,True,True),px=580,dot=5,pat=0):
     """완성 그릇. 완성 그림 크기(1155x1013)에서 겹친 뒤 화면 크기로 줄이고 도트(dot px)로 찍는다"""
     base=Image.open(T+f'broth_{broth}.png').convert('RGBA').resize(FIN.size,Image.LANCZOS)
     m=Image.new('L',FIN.size,0); ImageDraw.Draw(m).ellipse((56,157,1099,754),fill=255); m=m.filter(ImageFilter.GaussianBlur(2))       # 국물이 보이는 자리
-    im=broth_fx(base,broth,tops,liq); gar=0; soup=np.asarray(im)[560:640,500:700,:3].reshape(-1,3).mean(0)*.94       # 국물색
+    im=broth_fx(base,broth,tops,liq); gar=0; SPOT=SPOTS[pat]; soup=np.asarray(im)[560:640,500:700,:3].reshape(-1,3).mean(0)*.94       # 국물색
     for i in sorted(range(len(SPOT)),key=lambda i:(SPOT[i][4]>=.8,SPOT[i][1])):                # 잠긴 떡 먼저, 그다음 뒤에서 앞으로
         if SPOT[i][4]>=.8 and not gar and 'garlic' in tops:                                          # 다진 마늘은 떡 사이 국물에 흩어진다 (위쪽 떡보다 먼저)
             gar=1; rnd=np.random.default_rng(9)
             for j in range(64): t=j*2.4; q=np.sqrt((j+2)/66)*.95; g=C(f'garlic{j%4}').convert('RGBA'); z=rnd.uniform(.5,.75); drop(im,g.resize((int(g.width*z),int(g.height*z))),577+490*q*np.cos(t),455+270*q*np.sin(t),90,4,3)
-        x,y,k,f,al=SPOT[i]; sc,th=(.93,10) if rows[i%3] else ODD[i%9]; t=piece(k,liq,sc,th if al==1 else 0,f)
+        x,y,k,f,al,ro=SPOT[i]; sc,th=(.93,10) if rows[i%3] else ODD[i%9]; t=piece(k,liq,sc,th if al==1 else 0,f,ro)
         if al==.8: t=sink(t,soup,.6,.8)
         drop(im,t,x,y,95 if al==1 else 40,9,7,1 if al==.8 else al)
     base.paste(im,(0,0),m); im=base                                                         # 그릇 밖으로 나간 부분은 그릇에 가려진다
@@ -90,7 +98,9 @@ def bowl(broth='beef',tops=(),liq='물',rows=(True,True,True),px=580,dot=5):
         for k in vis: q=next(c for c in WANT[k] if c in free); free.remove(q); put[k]=AT[q]
         if put: mx=577-sum(v[0] for v in put.values())/len(put); my=425-sum(v[1] for v in put.values())/len(put); put={k:(v[0]+mx,v[1]+my) for k,v in put.items()}   # 전체를 가운데로
     for k in sorted(vis,key=lambda k:(('seaweed','green_onion').index(k)+1 if k in ('seaweed','green_onion') else 0,put[k][1])):            # 김과 대파는 맨 위에 얹는다
+        z=BIG.get(k,1.13)
         for n,w,dx,dy,r in COOK[k]:
+            w,dx,dy=round(w*z),dx*z,dy*z
             t=C(n).convert('RGBA'); t=t.resize((w,round(t.height*w/t.width)),Image.LANCZOS)
             if k=='beef':                                                                   # 작게 줄여도 깍둑 모양이 보이게 밝기 차이만 키운다 (갈색은 그대로)
                 a=np.asarray(t).astype(float).copy(); g=a[...,:3].mean(-1,keepdims=True); a[...,:3]*=((g-112)*1.6+112).clip(30,235)/g.clip(1); t=Image.fromarray(a.clip(0,255).astype('uint8'))
