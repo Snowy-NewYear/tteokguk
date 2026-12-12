@@ -12,11 +12,17 @@ def gb(a,r):
 def noise(n,r,seed):
     a=np.random.default_rng(seed).random((n,n)).astype('float32'); im=gb(a,r); im=im-im.mean(); return im/im.std()
 mix=lambda a,b,t:np.asarray(a,'float32')*(1-t)+np.asarray(b,'float32')*t
-LEV=.25; SX,SY,SRX,SRY=281,282-.25*175,243,146      # 액체가 차는 높이와 그 수면(그릇 원본 좌표)
+LEV=.15; SX,SY,SRX,SRY=281,268,226,118      # 액체가 차는 높이와 그 수면(그릇 원본 좌표)
+CLEAR={'물':.50,'꿀':.86,'불닭소스':.97,'우유':.96}       # 얼마나 속이 안 비치나
 def fill(p,l):
-    """가루 산을 높낮이로 계산해 그리고, 액체는 그릇에 차올라 가루 산 둘레를 감싼다 (그릇 원본 좌표 568 너비)"""
+    """가루 산을 높낮이로 계산해 그리고, 액체는 그릇 바닥에 고여 가루 산 아랫부분을 적신다 (그릇 원본 좌표 568 너비)"""
     bw=Image.open(D+'bowl_empty.png').convert('RGBA'); w,h=bw.size; big=bw.resize((w*S,h*S),Image.LANCZOS)
     clip=Image.new('L',big.size,0); ImageDraw.Draw(clip).ellipse([v*S for v in (281-254,195-175,281+254,195+175)],fill=255)
+    blur=lambda m,r:m.filter(ImageFilter.GaussianBlur(r*S))
+    def put(rgb,mask,k=1.):
+        L=Image.new('RGBA',big.size,tuple(rgb)+(0,)) if len(np.shape(rgb))==1 else Image.fromarray(np.clip(rgb,0,255).astype('uint8')).convert('RGBA')
+        L.putalpha(ImageChops.multiply(mask.point(lambda q:int(q*k)),clip)); big.alpha_composite(L)
+    isl=None
     if p:
         n=1800; g=np.linspace(-1.15,1.15,n,dtype='float32'); u,v=np.meshgrid(g,g); col,rough,sd=POW[p]; th=np.arctan2(v,u)
         edge=1+.030*np.sin(3*th+sd)+.018*np.sin(7*th+2*sd)+.008*noise(n,45,sd); r=np.hypot(u,v)/edge
@@ -24,26 +30,45 @@ def fill(p,l):
         z=z+body*(.5*rough*noise(n,14,sd+5)+.35*rough*noise(n,4,sd+9)+.010*noise(n,80,sd+3))*np.clip(t*6,0,1)
         gy,gx=np.gradient(gb(z,4),g[1]-g[0]); li=np.clip(((.52*gx+.10*gy+.82)/np.sqrt(gx**2+gy**2+1)-.18)/.68,0,1)[...,None]
         c=mix(np.array(col)*np.array([.865,.875,.905]),col,li)
-    if l:                                                     # 수면
-        lo,hi=LIQ[l]; yy,xx=np.mgrid[:h*S,:w*S].astype('float32'); q=np.hypot((xx/S-SX)/SRX,(yy/S-SY)/SRY)
-        cc=mix(hi,lo,(np.clip(q,0,1)**3*.75)[...,None])
-        if p:                                                 # 잠긴 가루가 물가에서 옅게 비치고, 물가에는 가는 그늘
-            rr=np.hypot((xx/S-281)/196,(yy/S-SY)/88); k=np.clip((.98-rr)/.30,0,1)[...,None]; cc=mix(cc,mix(lo,col,.5),k*(.55 if l in('물','우유') else .30))
-            if l=='우유': cc=mix(cc,(214,208,200),np.clip(1-np.abs(rr-.70)/.10,0,1)[...,None]*.75)
-        al=Image.fromarray((np.clip((1-q)*160,0,1)*255).astype('uint8')); sh=Image.new('RGBA',big.size,(86,100,136,0)); sh.putalpha(ImageChops.multiply(Image.fromarray((np.clip((1.03-q)*24,0,1)*70).astype('uint8')),clip)); big.alpha_composite(sh)
-        L=Image.fromarray(np.clip(cc,0,255).astype('uint8')).convert('RGBA'); L.putalpha(ImageChops.multiply(al,clip)); big.alpha_composite(L)
-    if p:
+        dry=None
         if l:
-            body=body&(z>LEV); wet=np.clip(1-(z-LEV)/.07,0,1)[...,None]; c=mix(c,mix(c*.93,LIQ[l][0],.35 if l!='우유' else .05),wet*.75)   # 물가의 젖은 가루
-        lay=np.zeros((h*S,w*S,4),'float32'); X=np.round((281+u*196)*S).astype(int); Y=np.round((282+v*88-z*175)*S).astype(int)
-        for i in range(n):
-            m=body[i]
-            for k in range(5): lay[np.clip(Y[i][m]+k,0,h*S-1),X[i][m]]=np.concatenate([c[i][m],np.full((m.sum(),1),255)],1)
-        L=Image.fromarray(np.clip(lay,0,255).astype('uint8')); a=L.getchannel('A').filter(ImageFilter.MedianFilter(5))
-        if not l:
-            s=Image.new('RGBA',big.size,(70,84,120,0)); s.putalpha(ImageChops.multiply(ImageChops.offset(a,6*S,5*S).filter(ImageFilter.GaussianBlur(7*S)).point(lambda q:int(q*.34)),clip)); big.alpha_composite(s)
-        o=Image.new('RGBA',big.size,(168,160,158,0)); o.putalpha(ImageChops.multiply(a.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1)).point(lambda q:int(q*(.5 if l else 1))),clip)); big.alpha_composite(o)
-        L.putalpha(ImageChops.multiply(a,clip)); big.alpha_composite(L)
+            lo,hi=LIQ[l]; dry=z-LEV+.010*noise(n,26,sd+11)+.005*noise(n,9,sd+12)         # 물가 선은 구불구불
+            soak=np.clip(1-(z-LEV)/.085+.22*noise(n,40,sd+13)+.10*noise(n,10,sd+14),0,1)[...,None]   # 가루가 빨아들여 젖은 띠
+            tone={'물':np.array(col)*np.array([.86,.875,.89]),'우유':np.array(col)*np.array([.93,.915,.885]),'꿀':mix(col,lo,.62),'불닭소스':mix(col,hi,.72)}[l]
+            c=mix(c,tone*(.90+.10*li),soak*soak*(3-2*soak)*.95)
+        X=np.round((281+u*196)*S).astype(int); Y=np.round((282+v*88-z*175)*S).astype(int)
+        def draw(m0):
+            lay=np.zeros((h*S,w*S,4),'float32')
+            for i in range(n):
+                m=m0[i]
+                for k in range(5): lay[np.clip(Y[i][m]+k,0,h*S-1),X[i][m]]=np.concatenate([c[i][m],np.full((m.sum(),1),255)],1)
+            L=Image.fromarray(np.clip(lay,0,255).astype('uint8')); return L,ImageChops.darker(L.getchannel('A'),L.getchannel('A').filter(ImageFilter.MedianFilter(5)))
+        L,a=draw(body)
+        if l:                                                 # 물에 잠긴 부분은 물 안쪽만, 테두리는 흐릿하게
+            m=Image.new('L',big.size,0); ImageDraw.Draw(m).ellipse([k*S for k in (SX-SRX+5,SY-SRY+3,SX+SRX-5,SY+SRY-3)],fill=255); a=ImageChops.multiply(blur(a.filter(ImageFilter.MinFilter(15)),4),blur(m,2))
+        put((70,84,120),blur(ImageChops.offset(a,6*S,5*S),7),.34)
+        if not l: put((168,160,158),a.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1)))
+        rgb=np.asarray(L)[...,:3]
+        if l: rgb=np.where((np.asarray(L)[...,3:]>0),rgb,np.array(tone)).astype('float32')
+        put(rgb,a)
+        if l: isl=draw(body&(dry>0))
+    if l:
+        lo,hi=LIQ[l]; yy,xx=np.mgrid[:h*S,:w*S].astype('float32'); q=np.hypot((xx/S-SX)/SRX,(yy/S-SY)/SRY)
+        cc=mix(hi,lo,(1-np.clip(q,0,1)**4*.6)[...,None] if l=='물' else (.25+.6*np.clip(q,0,1)**4)[...,None]); al=np.clip((1-q)*110,0,1)
+        dens=np.full_like(q,CLEAR[l])
+        if isl:                                               # 물가로 갈수록 얕아서 잠긴 가루가 비친다
+            near=np.asarray(blur(isl[1].filter(ImageFilter.MaxFilter(9)),7)).astype('float32')/255; dens=dens*(1-near*(.75 if l=='물' else .35 if l=='꿀' else .12))
+            cc=mix(cc,tone,(near*(.10 if l=='물' else .38))[...,None])
+        put(cc,Image.fromarray((al*dens*255).astype('uint8')))
+        rim=np.exp(-((q-.985)/.012)**2); put(np.array(lo)*.80//1 if False else tuple(int(v*.84) for v in lo),Image.fromarray((rim*95).astype('uint8')))   # 그릇 벽에 닿는 가는 선
+        if isl:
+            L,a=isl; put(tuple(int(v*.80) for v in (lo if l!='우유' else (206,198,186))),ImageChops.multiply(blur(ImageChops.offset(a,1*S,3*S),2.2),Image.fromarray((al*255).astype('uint8'))),.50)
+            put(np.asarray(L)[...,:3],a)
+            # 떨어져 나온 가루 덩이 몇 개가 물에 떠 있다
+            rnd=np.random.default_rng(sd+20); m=Image.new('L',big.size,0); d=ImageDraw.Draw(m)
+            for _ in range(13):
+                an=rnd.uniform(-.25,np.pi+.25); f=rnd.uniform(.90,1.06); x=281+196*.80*f*np.cos(an); y=SY+88*.82*f*np.sin(an)+3; e=rnd.uniform(1.3,3.6); d.ellipse([k*S for k in (x-e*1.5,y-e*.75,x+e*1.5,y+e*.75)],fill=255)
+            put(tuple(int(v*.82) for v in (lo if l!='우유' else (206,198,186))),blur(ImageChops.offset(m,0,S),.8),.5); put(tuple(int(v) for v in mix(col,tone,.6)),m.filter(ImageFilter.GaussianBlur(1)))
     return big
 def scene(p=None,l=None):
     im=Image.new('RGBA',(W,H),(251,238,218,255)); d=ImageDraw.Draw(im)
