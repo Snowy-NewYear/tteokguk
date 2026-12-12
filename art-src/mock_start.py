@@ -15,16 +15,19 @@ def peek(im,name,cx,top,col):
     for x in (cx-10,cx+9): d.rectangle((x,top-5,x,top),fill=EDGE)
 def button(d,box,text,size,fill=Y):
     x0,y0,x1,y1=box; d.rounded_rectangle((x0,y0+12,x1,y1+14),24,fill=DR); d.rounded_rectangle(box,24,fill=fill); d.text(((x0+x1)/2,(y0+y1)/2),text,font=J(size),fill=BN,anchor='mm')
-def start(map_=False):
-    """map_ = 맵 안에서 열렸을 때"""
-    im=mock_tray.flowers(); s=Image.new('RGBA',(192,108),(0,0,0,0)); d=ImageDraw.Draw(s)
+def yard():
+    """시작 화면의 도트 그림 (192x108): 마당, 두 토끼, 작업대"""
+    s=Image.new('RGBA',(192,108),(0,0,0,0)); d=ImageDraw.Draw(s)
     d.rectangle((0,62,192,108),fill=(243,236,246)); s.alpha_composite(fade(I('o_camC'),.42),(150,8)); s.alpha_composite(fade(I('o_hay2'),.5),(6,24)); s.alpha_composite(fade(I('o_fenceB'),.62).crop((0,0,192,28)),(0,38))
     mallet(d,42,72,132,24); peek(s,'rabB_idle',50,74,HAND); peek(s,'rabA_idle',142,74,WH)          # 떡메는 갈색 토끼 얼굴을 가리지 않게 뒤에
     d.rectangle((0,74,192,108),fill=OUT); d.rectangle((0,75,192,108),fill=MID); d.rectangle((0,75,192,75),fill=LITE)
     rnd=np.random.default_rng(8)
     for _ in range(44): x,y=int(rnd.integers(0,188)),int(rnd.integers(78,107)); d.line((x,y,x+int(rnd.integers(3,12)),y),fill=(164,100,60))
     for cx,col in ((50,HAND),(142,WH)): hand(d,cx-12,68,col); hand(d,cx+4,68,col)
-    d.ellipse((70,77,124,88),fill=DARK); im.alpha_composite(s.resize((W,H),Image.NEAREST))
+    d.ellipse((70,77,124,88),fill=DARK); return s
+def start(map_=False):
+    """map_ = 맵 안에서 열렸을 때"""
+    im=mock_tray.flowers(); im.alpha_composite(yard().resize((W,H),Image.NEAREST))
     b=t.bowl(px=580); im.alpha_composite(b,(960-b.width//2,346))                              # 고명 없는 떡국. 정답을 미리 보여 주지 않는다
     d=ImageDraw.Draw(im)
     for x in (520,1400): d.line((x,0,x,50),fill=(120,66,50),width=6)

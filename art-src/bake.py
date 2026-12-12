@@ -4,7 +4,7 @@
 import os, shutil
 import numpy as np
 from PIL import Image, ImageChops
-import mock_tray, mock_dough, mock_pound, mock_slice, mock_taste as t
+import mock_tray, mock_dough, mock_pound, mock_slice, mock_start, mock_taste as t
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','public','art'); ART=[]
 def dots(name,im): im.save(os.path.join(OUT,name+'.png'),optimize=True); ART.append(name+'.png')
 def smooth(name,im): im.save(os.path.join(OUT,name+'.webp'),quality=90,method=6); ART.append(name+'.webp')
@@ -12,6 +12,8 @@ small=lambda im:im.resize((im.width//10,im.height//10),Image.NEAREST)           
 toned=lambda n:Image.open(f'{HERE}/toned/{n}.png').convert('RGBA')
 COLOR={'white':'물','honey':'꿀','buldak':'불닭소스'}
 
+def start():
+    dots('start_yard',mock_start.yard()); b=t.bowl(px=580); dots('start_bowl',b.resize((b.width//5,b.height//5),Image.NEAREST))   # 그릇은 도트 하나가 5px
 def soup():
     bg=mock_tray.flowers(); smooth('bg_flowers',bg.convert('RGB')); smooth('bowl_empty',toned('bowl_empty'))
     for b in ('beef','anchovy','milk'): smooth('broth_'+b,toned('broth_'+b))
@@ -47,7 +49,7 @@ def bowl():
 
 if __name__=='__main__':
     shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
-    for f in (soup,dough,pound_slice,taste,bowl): f()
+    for f in (start,soup,dough,pound_slice,taste,bowl): f()
     with open(os.path.join(HERE,'..','src','art','manifest.js'),'w',encoding='utf-8',newline='\n') as f:
         f.write('// art-src/bake.py가 만드는 파일. 직접 고치지 말 것\nexport const ART = [\n'+''.join(f"  '{n}',\n" for n in sorted(ART))+']\n')
     size=lambda n:os.path.getsize(os.path.join(OUT,n))

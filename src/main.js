@@ -1,0 +1,105 @@
+// 게임의 시작점: 글꼴과 그림을 불러오고, 매 순간 지금 화면을 그린다
+import '@fontsource/jua/korean-400.css'
+import '@fontsource/jua/latin-400.css'
+import './style.css'
+import { loadArt } from './art/load.js'
+import { ART } from './art/manifest.js'
+import { listenTaps } from './input.js'
+import { makeClock } from './loop.js'
+import { makeManager } from './manager.js'
+import { makeSoon } from './scenes/soon.js'
+import { makeStart } from './scenes/start.js'
+import { H, W, fit, needTurn, toStage } from './screen.js'
+import { drawTurn } from './turn.js'
+import { COLOR, text } from './ui.js'
+import { askOrientation, exitToVillage, isInVillage } from './village.js'
+
+const canvas = document.getElementById('game')
+const c = canvas.getContext('2d')
+const touch = window.matchMedia('(pointer: coarse)')
+const clock = makeClock()
+
+let state = 'loading' // loading 불러오는 중, error 실패, play 게임 중
+let progress = 0
+
+const ctx = {
+  art: {},
+  inVillage: isInVillage(),
+  exit: () => exitToVillage(),
+  go: (name) => manager.go(name),
+}
+const manager = makeManager({ start: makeStart(), broth: makeSoon() }, ctx)
+
+const turned = () => needTurn(window.innerWidth, window.innerHeight, touch.matches)
+
+async function load() {
+  state = 'loading'
+  progress = 0
+  try {
+    // 글꼴은 실패해도 기본 글꼴로 할 수 있으니 기다리기만 한다
+    const font = document.fonts.load('40px Jua', '떡국 Aa').catch(() => {})
+    ctx.art = await loadArt(ART, (v) => (progress = v))
+    await font
+    state = 'play'
+    manager.go('start')
+  } catch (error) {
+    console.error(error)
+    state = 'error'
+  }
+}
+
+function resize() {
+  const ratio = Math.min(window.devicePixelRatio || 1, 2) // 아주 촘촘한 화면은 2배까지만 (느려지지 않게)
+  canvas.width = Math.round(window.innerWidth * ratio)
+  canvas.height = Math.round(window.innerHeight * ratio)
+}
+
+function draw() {
+  const w = window.innerWidth
+  const h = window.innerHeight
+  c.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0)
+  c.fillStyle = COLOR.bg
+  c.fillRect(0, 0, w, h)
+  if (state === 'play' && turned()) return drawTurn(c, w, h, ctx.art)
+  const f = fit(w, h)
+  c.translate(f.x, f.y)
+  c.scale(f.scale, f.scale)
+  c.beginPath()
+  c.rect(0, 0, W, H) // 게임 그림이 옆 여백으로 넘치지 않게
+  c.save()
+  c.clip()
+  if (state === 'play') manager.draw(c)
+  else if (state === 'loading') text(c, `불러오는 중... ${Math.round(progress * 100)}%`, 960, 540, 72, COLOR.brown)
+  else {
+    text(c, '그림을 불러오지 못했어요', 960, 490, 84, COLOR.brown)
+    text(c, '눌러서 다시 시도', 960, 610, 64, COLOR.red)
+  }
+  c.restore()
+}
+
+function frame(now) {
+  if (state === 'play') {
+    if (turned()) clock.pause()
+    else clock.resume()
+    manager.update(clock.tick(now))
+  }
+  draw()
+  requestAnimationFrame(frame)
+}
+
+listenTaps(canvas, (clientX, clientY) => {
+  if (state === 'error') load()
+  else if (state === 'play' && !turned()) {
+    const p = toStage(fit(window.innerWidth, window.innerHeight), clientX, clientY)
+    manager.tap(p.x, p.y)
+  }
+})
+// 다른 앱으로 가면 화면 그리기가 멈춘다. 돌아왔을 때 그동안의 시간이 한꺼번에 흐르지 않게 시계도 멈춘다
+document.addEventListener('visibilitychange', () => clock.pause())
+window.addEventListener('resize', resize)
+window.addEventListener('contextmenu', (e) => e.preventDefault())
+
+resize()
+askOrientation('landscape')
+load()
+requestAnimationFrame(frame)

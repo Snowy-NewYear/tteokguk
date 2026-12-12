@@ -75,6 +75,8 @@ export const ART = [
   'spoon_buldak.png',
   'spoon_honey.png',
   'spoon_white.png',
+  'start_bowl.png',
+  'start_yard.png',
   'taste_bg.png',
   'taste_table.png',
   'top_beef.webp',

@@ -13,6 +13,8 @@ test('목록과 실제 그림 파일이 정확히 같고, 이름이 겹치지 �
   expect(new Set(names).size).toBe(names.length)
 })
 
+test('시작 화면 그림이 있다', () => has(['start_yard', 'start_bowl']))
+
 test('국물, 고명 그림이 재료마다 있다', () => {
   has(ids(BROTHS).map((id) => `broth_${id}`))
   has(ids(TOPPINGS).map((id) => `top_${id}`))
