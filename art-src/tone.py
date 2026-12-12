@@ -53,4 +53,11 @@ for n in BOWL:
         box = (xx > 60) & (xx < 190) & (yy > 100) & (yy < 205) & soup
         lv = rgb.sum(-1)/3
         rgb = patch(rgb, box & (lv > np.median(lv[box])+(7 if n == 'broth_beef' else 42)), soup, 7)
+    # 메운 자리에 남은 얼룩을 벽 색끼리만 부드럽게 펴 준다
+    wall = (inside & (rgb[..., 2]-rgb[..., 0] > 12) & (al > 200)).astype('float32')
+    def soft(c): return np.asarray(Image.fromarray(np.clip(c, 0, 255).astype('uint8')).filter(ImageFilter.GaussianBlur(9))).astype('float32')
+    w = np.maximum(soft(wall*255), 1)/255
+    sm = np.stack([soft(rgb[..., i]*wall)/w for i in range(3)], -1)
+    k = (np.clip((235-xx)/30, 0, 1)*np.clip((165-yy)/30, 0, 1)*wall)[..., None]
+    rgb = rgb*(1-k)+sm*k
     save(n, grade(rgb, .84, .96, al), al)
