@@ -21,8 +21,12 @@ def mallet(d,px,py,ang,L=21):
     for w,col in ((4,OUT),(2,LITE)): d.line((px-4*c,py-4*s,hx,hy),fill=col,width=w)
     def box(a,b,col,off=0): d.polygon([(hx+c*(a*i)+nx*(b*j)+c*off,hy+s*(a*i)+ny*(b*j)+s*off) for i,j in ((-1,-1),(1,-1),(1,1),(-1,1))],fill=col)
     box(5,8.5,OUT); box(3.9,7.4,MID); box(1.4,7.4,LITE,-2.4); box(.7,7.4,DARK,3.2)
-def paw(d,x,y,col): d.ellipse((x-3,y-3,x+3,y+2),fill=OUT); d.ellipse((x-2,y-2,x+2,y+1),fill=col)
-BR,WH=(205,149,98),(240,232,232)
+HAND,WH=(224,170,114),(244,238,240)                       # 갈색 토끼 손, 흰 토끼 손
+def hand(d,x,y,col):
+    """동그란 픽셀 손 (8x8칸). x,y = 왼쪽 위"""
+    for j,(o,f) in enumerate(((2,9),(1,2),(0,1),(0,1),(0,1),(0,1),(1,2),(2,9))):
+        d.line((x+o,y+j,x+7-o,y+j),fill=OUT)
+        if f<9: d.line((x+f,y+j,x+7-f,y+j),fill=col)
 def rabbit(name,frame):
     """맵 토끼에서 몸통에 그려진 팔을 지운 그림. frame 0=앞, 2=왼쪽, 3=오른쪽"""
     a=np.asarray(I(name)).copy()[:,frame*32:frame*32+32]; body=a[22,15].copy()
@@ -53,12 +57,12 @@ def stage(pose,liq):
         d.polygon([(103,62),(105,53),(112,48),(119,49),(120,54),(114,58),(110,63)],fill=OUT); d.polygon([(105,61),(107,54),(113,50),(118,51),(118,53),(112,57),(108,62)],fill=hi); d.line((108,60,112,55),fill=lo); d.line((112,55,117,53),fill=lo)
     else: d.ellipse((92,49,114,64),fill=OUT); d.ellipse((93,50,113,63),fill=hi); d.arc((94,51,112,62),20,160,fill=lo); d.line((107,60,111,57),fill=lo)
     if hit:
-        mallet(d,84,66,27); paw(d,79,67,BR); paw(d,84,65,BR)
+        mallet(d,84,66,27); hand(d,74,64,HAND); hand(d,80,61,HAND)
         for a,b in (((88,50),(84,46)),((119,50),(123,46)),((94,46),(92,41)),((114,46),(116,41))): d.line(a+b,fill=(232,110,50),width=1)
         for x,y in ((90,48),(117,47),(112,43)): d.rectangle((x,y,x+1,y+1),fill=hi)
-    else: mallet(d,82,61,62 if pose=='up' else 78); paw(d,82,61,BR); paw(d,80,65,BR)
-    if flip: paw(d,118,51,WH); paw(d,121,57,WH)
-    else: paw(d,wx+6,wy+26,WH)
+    else: mallet(d,82,61,62 if pose=='up' else 78); hand(d,79,57,HAND); hand(d,75,62,HAND)
+    if flip: hand(d,114,46,WH); hand(d,117,53,WH)
+    else: hand(d,wx+3,wy+22,WH)
     return im.resize((W,810),Image.NEAREST)
 def scene(pose='up',liq='물',g=.0,left=8.0,acc=0.,guide=False):
     im=Image.new('RGBA',(W,H),(251,238,218,255)); d=ImageDraw.Draw(im)

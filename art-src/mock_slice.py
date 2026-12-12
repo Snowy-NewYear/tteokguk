@@ -2,7 +2,7 @@
 import sys
 import numpy as np
 from PIL import Image, ImageDraw
-from mock_pound import I, F, rabbit, W, H, K, OUT, DARK, MID, LITE, TOP, DOUGH
+from mock_pound import I, F, rabbit, hand, HAND, W, H, K, OUT, DARK, MID, LITE, TOP, DOUGH
 CUT=96                                        # 칼이 내려오는 자리(화면 가운데) = 도마 눈금
 def fade(im,k): a=np.asarray(im); return Image.fromarray(np.dstack([(a[...,:3]*(1-k)+np.array((251,238,218))*k).astype('uint8'),a[...,3]]))
 def oval(d,x,y,w,h,e,hi,lo):
@@ -13,21 +13,40 @@ def pieces(d,x,y,good,hi,lo,n):
         for i in range(n): oval(d,x+i*11,y,7,4,1,hi,lo)
     else:
         for w,h,e in [(2,3,0),(13,5,5),(3,3,0),(7,4,1),(2,3,0),(14,5,6),(3,3,0),(9,4,3)][:n]: oval(d,x,y-(e if e>2 else 0)+(1 if e==0 else 0),w,h,e,hi,lo); x+=w+4
-FUR,HAND,EDGE=(202,147,100),(224,170,114),(110,70,56)      # 털, 손, 토끼 테두리
-def hands(im,up):
-    """동그란 손과 작은 칼. 사용자가 보내 준 그림(5-slice-ref.webp)처럼 도트가 아닌 매끈한 선. 좌표 단위는 도트 한 칸"""
-    q=2; lay=Image.new('RGBA',(W*q,810*q),(0,0,0,0)); d=ImageDraw.Draw(lay); z=K*q
-    def poly(p,c): d.polygon([(x*z,y*z) for x,y in p],fill=c)
-    def knife(hx,hy,tx,ty,h):                                                      # 자루 시작 -> 칼끝, h = 자루 길이
-        n=np.hypot(tx-hx,ty-hy); c,v=(tx-hx)/n,(ty-hy)/n; P=lambda l:[(hx+c*a-v*b,hy+v*a+c*b) for a,b in l]
-        def blade(m):                                                              # 등은 곧고 배는 둥글게 휘는 날
-            w=2.0-m; t=np.linspace(0,1,14); e=n-m*1.6; return [(h+m,-w)]+[(h+m+(e-h-m)*(.55+.45*k),-w+(w*.9)*k**2) for k in t]+[(h+m+(e-h-m)*(1-.55*k),w*(1-(1-k)**2)-.1*w*(1-k)) for k in t]+[(h+m,w)]
-        poly(P([(0,-1.5),(h+.6,-1.5),(h+.6,1.5),(0,1.5)]),OUT); poly(P(blade(0)),(70,44,44)); poly(P(blade(.5)),(226,233,242)); poly(P([(h+.6,.5),(n-4,.5),(n-5,1.4),(h+.6,1.4)]),(186,198,216))
-    def hand(x,y,r=3.9):
-        for k,c in ((r,OUT),(r-.75,HAND)): d.ellipse(((x-k)*z,(y-k)*z,(x+k)*z,(y+k)*z),fill=c)
-    if up: knife(CUT+7.5,43.5,CUT+14.8,35,2.8); hand(CUT-8,46.2); hand(CUT+7.3,46.2)
-    else: knife(CUT+7,46.5,CUT-3.3,62.3,6); hand(CUT-4.6,47.6); hand(CUT+9.4,48.6)
-    im.alpha_composite(lay.resize((W,810),Image.LANCZOS)); return im
+FUR,EDGE=(202,147,100),(110,70,56)      # 털, 토끼 테두리
+# 칼 도트: o 테두리, h 자루, b 날, s 날 그늘
+KNIFE_UP=""".........oo
+........obo
+.......obbo
+......obbbo
+.....obbbo.
+....obbbso.
+...oobbso..
+..ohoosso..
+.ohhhooo...
+.ohhho.....
+..ooo......""".split()
+KNIFE_DOWN=""".........ooo
+........ohho
+.......ohhho
+.......ohho.
+......ohhho.
+......ooooo.
+.....osbbbo.
+.....osbbo..
+....osbbbo..
+....osbbo...
+...osbbbo...
+...osbbo....
+..osbbbo....
+..osbbo.....
+.osbbo......
+.osbo.......
+.ooo........""".split()
+def knife_at(d,x,y,art):
+    for j,row in enumerate(art):
+        for i,c in enumerate(row):
+            if c!='.': d.point((x+i,y+j),fill={'o':OUT,'h':DARK,'b':(226,233,242),'s':(168,180,200)}[c])
 def stage(front,knife,good,n,liq):
     hi,lo=DOUGH[liq]; im=Image.new('RGBA',(W//K,81),(0,0,0,0)); d=ImageDraw.Draw(im)
     d.rectangle((0,46,192,81),fill=(243,236,246)); im.alpha_composite(fade(I('o_camC'),.42),(150,-8)); im.alpha_composite(fade(I('o_hay2'),.5),(28,6)); im.alpha_composite(fade(I('o_fenceB'),.62).crop((0,0,192,28)),(0,21))
@@ -46,7 +65,9 @@ def stage(front,knife,good,n,liq):
         d.rectangle((-2,y0-1,front-2,y1+1),fill=OUT); d.ellipse((front-7,y0-1,front+1,y1+1),fill=OUT); d.rectangle((0,y0,front-3,y1),fill=hi); d.ellipse((front-7,y0,front,y1),fill=hi); d.rectangle((0,y1-1,front-4,y1),fill=lo)
         if up: d.rectangle((front-5,y0,front-4,y1),fill=(52,84,190))      # 앞부분 표시 띠
     if n: pieces(d,CUT+9,58,good,hi,lo,n)
-    return hands(im.resize((W,810),Image.NEAREST),up)
+    if up: knife_at(d,CUT+6,34,KNIFE_UP); hand(d,CUT-12,42,HAND); hand(d,CUT+4,42,HAND)
+    else: knife_at(d,CUT-4,47,KNIFE_DOWN); hand(d,CUT-9,44,HAND); hand(d,CUT+5,44,HAND)
+    return im.resize((W,810),Image.NEAREST)
 def scene(front=40,knife='up',good=True,n=0,liq='물',row=1,done=(),msg='파란 띠가 눈금에 닿을 때 한 번 눌러요!',guide=False):
     im=Image.new('RGBA',(W,H),(251,238,218,255)); d=ImageDraw.Draw(im)
     for r in range(3):
