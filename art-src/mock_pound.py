@@ -21,12 +21,13 @@ def mallet(d,px,py,ang,L=21):
     for w,col in ((4,OUT),(2,LITE)): d.line((px-4*c,py-4*s,hx,hy),fill=col,width=w)
     def box(a,b,col,off=0): d.polygon([(hx+c*(a*i)+nx*(b*j)+c*off,hy+s*(a*i)+ny*(b*j)+s*off) for i,j in ((-1,-1),(1,-1),(1,1),(-1,1))],fill=col)
     box(5,8.5,OUT); box(3.9,7.4,MID); box(1.4,7.4,LITE,-2.4); box(.7,7.4,DARK,3.2)
-HAND,WH=(224,170,114),(244,238,240)                       # 갈색 토끼 손, 흰 토끼 손
+HAND,WH=((242,198,148),(218,164,110),(188,130,84)),((255,253,251),(238,230,232),(208,194,206))   # 갈색·흰 토끼 손: 밝은 면, 바탕, 그늘
+HAND_ART="..oooo.. .ohhmmo. ohhmmmmo ohmmmmmo ommmmmso ommmmsso .osssso. ..oooo..".split()          # 빛은 왼쪽 위, 그늘은 오른쪽 아래
 def hand(d,x,y,col):
     """동그란 픽셀 손 (8x8칸). x,y = 왼쪽 위"""
-    for j,(o,f) in enumerate(((2,9),(1,2),(0,1),(0,1),(0,1),(0,1),(1,2),(2,9))):
-        d.line((x+o,y+j,x+7-o,y+j),fill=OUT)
-        if f<9: d.line((x+f,y+j,x+7-f,y+j),fill=col)
+    for j,row in enumerate(HAND_ART):
+        for i,c in enumerate(row):
+            if c!='.': d.point((x+i,y+j),fill=OUT if c=='o' else col['hms'.index(c)])
 def rabbit(name,frame):
     """맵 토끼에서 몸통에 그려진 팔을 지운 그림. frame 0=앞, 2=왼쪽, 3=오른쪽"""
     a=np.asarray(I(name)).copy()[:,frame*32:frame*32+32]; body=a[22,15].copy()
