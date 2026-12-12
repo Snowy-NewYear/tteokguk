@@ -67,3 +67,23 @@ export const SLICE = {
   speed: 32, // 1초에 움직이는 칸 수
   missAt: 112, // 누르지 않고 여기까지 가면 실패
 }
+
+// ── 훈장님 대사 (글자를 바꾸지 말 것) ──
+export const LINES = {
+  win: '역시 새해엔 떡국이지 ㅎㅎ',
+  // 실패한 단계 순서대로: 국물·고명, 반죽, 떡방아, 썰기
+  fail: [
+    '흠.... 내가 알던 떡국맛이 아닌데...',
+    '떡맛도 뭔가 이상해....',
+    '떡이 안쫄깃하고...',
+    '떡 크기도 이븐하지 않아',
+  ],
+}
+
+// ── 완성 떡국 그릇 ──
+export const BOWL = {
+  layouts: 4, // 떡 배치 가짓수
+  maxToppings: 4, // 그릇에 보이는 고명 가짓수
+  // 고명이 많을 때 먼저 보여 줄 순서 (웃긴 재료 먼저). 마늘은 국물에 흩어지므로 없다
+  order: ['kadaif', 'sausage', 'corn_cheese_tteok', 'kimchi', 'clam', 'beef', 'egg', 'seaweed', 'green_onion'],
+}
