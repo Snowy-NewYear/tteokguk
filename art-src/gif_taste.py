@@ -10,7 +10,7 @@ def steam(im,n,mid=True):
     얼굴을 가리지 않게 큰 김은 양옆으로 벌어지고 가운데 김은 짧다"""
     a=np.zeros((108,192)); Y,X=np.mgrid[:108,:192]; sd=np.zeros_like(a)
     for x,y,dx,up,st,r in PUFF if mid else PUFF[:6]:                                         # mid=False: 숟가락을 가리지 않게 가운데 김을 뺀다
-        p=(n/LOOP+st)%1; cx=x+dx*p+1.2*np.sin(p*9+st*7); cy=y-up*p; q=r*(.45+.55*np.sin(np.pi*min(p*1.15+.12,1))); v=np.ceil(min(p*6+.3,1)*(1-p)**.7*5)/5*.8
+        p=(n/LOOP+st)%1; cx=x+t.CX-123+dx*p+1.2*np.sin(p*9+st*7); cy=y-up*p; q=r*(.45+.55*np.sin(np.pi*min(p*1.15+.12,1))); v=np.ceil(min(p*6+.3,1)*(1-p)**.7*5)/5*.8
         for ox,oy,k in ((0,0,1),(-.75*r,.35*r,.65),(.7*r,.45*r,.6)):                          # 큰 동그라미 하나와 작은 동그라미 둘 = 뭉게뭉게
             m=(X-cx-ox*q/r)**2+((Y-cy-oy*q/r)*1.15)**2<=(q*k)**2; a[m]=np.maximum(a[m],v)
             m=(X-cx-ox*q/r)**2+((Y-1-cy-oy*q/r)*1.15)**2<=(q*k)**2; sd[m]=np.maximum(sd[m],v)

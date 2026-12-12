@@ -114,7 +114,7 @@ def tteok(d,x,y,w,h,e,hi,lo,ed):
     d.ellipse((x-1,y-1,x+w+1,y+h+e+1),fill=ed); d.ellipse((x,y,x+w,y+h),fill=hi)
 EDGE=(84,56,72)
 G0,G1=(173,164,179),(147,137,154); WHT,DK,PK=(253,246,238),(29,17,24),(255,176,176); MD,TG=(92,30,40),(226,96,100)   # 맵 훈장님 색, 입 안
-S=2; OX,OY=45,2                                                                             # 맵 그림을 S배로 키움. 그림을 놓는 자리(맵 도트 기준)
+S=2; OX,OY=32,2                                                                             # 맵 그림을 S배로 키움. 그림을 놓는 자리(맵 도트 기준)
 def teacher(face):
     """맵의 기니 훈장님(tg.png) 그대로. 눈과 입의 도트만 바꿔 표정을 만든다"""
     im=I('tg').crop((0,0,32,42)); d=ImageDraw.Draw(im); P=lambda c,*q:d.point(q,fill=c)
@@ -183,9 +183,9 @@ def scene(face='calm',say=(),end=False,note='',**bw):
     d.rectangle((46,46,196,366),fill=DR); d.rectangle((51,51,191,354),fill=R); d.rectangle((62,62,180,343),outline=(214,110,90),width=3)
     for c,y in (('시',150),('식',252)): d.text((121,y),c,font=F(78),fill=LT,anchor='mm')
     if say:                                                                                 # 말풍선
-        for k,c in ((7,BN),(0,CR)): d.rounded_rectangle((250-k,90-k,850+k,370+k),70,fill=c); d.polygon([(790-k,280-k),(985+k*2.5,420+k),(740-k*2,363+k)],fill=c)
-        d.rectangle((720,290,815,356),fill=CR)
-        for i,t in enumerate(say): d.text((550,230+(i-(len(say)-1)/2)*76),t,font=F(60),fill=BN,anchor='mm')
+        for k,c in ((7,BN),(0,CR)): d.rounded_rectangle((228-k,100-k,700+k,350+k),60,fill=c); d.polygon([(650-k,270-k),(768+k*2.5,424+k),(590-k*2,343+k)],fill=c)
+        d.rectangle((580,275,668,336),fill=CR)
+        for i,t in enumerate(say): d.text((464,225+(i-(len(say)-1)/2)*66),t,font=F(50),fill=BN,anchor='mm')
     if note: d.rounded_rectangle((1545,948,1885,1030),18,fill=DR); d.rounded_rectangle((1545,940,1885,1020),18,fill=CR); d.text((1715,979),note,font=F(38),fill=BN,anchor='mm')
     if end: d.rounded_rectangle((1545,906,1885,1040),22,fill=DR); d.rounded_rectangle((1545,894,1885,1026),22,fill=Y); d.text((1715,960),'다시 만들기',font=F(52),fill=BN,anchor='mm')
     return im.convert('RGB')
