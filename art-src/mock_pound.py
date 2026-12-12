@@ -21,14 +21,13 @@ def mallet(d,px,py,ang,L=21):
     for w,col in ((4,OUT),(2,LITE)): d.line((px-4*c,py-4*s,hx,hy),fill=col,width=w)
     def box(a,b,col,off=0): d.polygon([(hx+c*(a*i)+nx*(b*j)+c*off,hy+s*(a*i)+ny*(b*j)+s*off) for i,j in ((-1,-1),(1,-1),(1,1),(-1,1))],fill=col)
     box(5,8.5,OUT); box(3.9,7.4,MID); box(1.4,7.4,LITE,-2.4); box(.7,7.4,DARK,3.2)
-HAND,WH=((214,164,118),(202,147,100),(154,100,66)),((238,228,226),(222,205,200),(164,138,138))   # 갈색·흰 토끼 앞발: 윗면 빛, 털 색(몸과 같음), 발가락 금
-HAND_ART="..oooo.. .ohhhho. ohhmmhmo ommmmmmo ommmmmmo omsmmsmo .osmmso. ..oooo..".split()          # 발가락이 아래를 향한 앞발
-def hand(d,x,y,col,to='down'):
-    """동그란 픽셀 앞발 (8x8칸). x,y = 왼쪽 위, to = 발가락이 향하는 쪽"""
-    for j in range(8):
-        for i in range(8):
-            c=HAND_ART[j][i] if to=='down' else HAND_ART[i][j] if to=='right' else HAND_ART[7-i][j]
-            if c!='.': d.point((x+i,y+j),fill=OUT if c=='o' else col['hms'.index(c)])
+HAND,WH=((214,164,118),(202,147,100)),((238,228,226),(222,205,200))   # 갈색·흰 토끼 손: 윗면 빛, 털 색(몸과 같음)
+HAND_ART="..oooo.. .ohhhho. ohhmmhmo ommmmmmo ommmmmmo ommmmmmo .ommmmo. ..oooo..".split()
+def hand(d,x,y,col):
+    """동그란 픽셀 손 (8x8칸). x,y = 왼쪽 위"""
+    for j,row in enumerate(HAND_ART):
+        for i,c in enumerate(row):
+            if c!='.': d.point((x+i,y+j),fill=OUT if c=='o' else col['hm'.index(c)])
 def rabbit(name,frame):
     """맵 토끼에서 몸통에 그려진 팔을 지운 그림. frame 0=앞, 2=왼쪽, 3=오른쪽"""
     a=np.asarray(I(name)).copy()[:,frame*32:frame*32+32]; body=a[22,15].copy()
@@ -59,11 +58,11 @@ def stage(pose,liq):
         d.polygon([(103,62),(105,53),(112,48),(119,49),(120,54),(114,58),(110,63)],fill=OUT); d.polygon([(105,61),(107,54),(113,50),(118,51),(118,53),(112,57),(108,62)],fill=hi); d.line((108,60,112,55),fill=lo); d.line((112,55,117,53),fill=lo)
     else: d.ellipse((92,49,114,64),fill=OUT); d.ellipse((93,50,113,63),fill=hi); d.arc((94,51,112,62),20,160,fill=lo); d.line((107,60,111,57),fill=lo)
     if hit:
-        mallet(d,84,66,27); hand(d,74,64,HAND,'right'); hand(d,80,61,HAND,'right')
+        mallet(d,84,66,27); hand(d,74,64,HAND); hand(d,80,61,HAND)
         for a,b in (((88,50),(84,46)),((119,50),(123,46)),((94,46),(92,41)),((114,46),(116,41))): d.line(a+b,fill=(232,110,50),width=1)
         for x,y in ((90,48),(117,47),(112,43)): d.rectangle((x,y,x+1,y+1),fill=hi)
-    else: mallet(d,82,61,62 if pose=='up' else 78); hand(d,79,57,HAND,'right'); hand(d,75,62,HAND,'right')
-    if flip: hand(d,114,46,WH,'left'); hand(d,117,53,WH,'left')
+    else: mallet(d,82,61,62 if pose=='up' else 78); hand(d,79,57,HAND); hand(d,75,62,HAND)
+    if flip: hand(d,114,46,WH); hand(d,117,53,WH)
     else: hand(d,wx+3,wy+22,WH)
     return im.resize((W,810),Image.NEAREST)
 def scene(pose='up',liq='물',g=.0,left=8.0,acc=0.,guide=False):
