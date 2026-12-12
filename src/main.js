@@ -9,6 +9,7 @@ import { makeClock } from './loop.js'
 import { makeManager } from './manager.js'
 import { makeBroth } from './scenes/broth.js'
 import { makeDough } from './scenes/dough.js'
+import { makePound } from './scenes/pound.js'
 import { makeSoon } from './scenes/soon.js'
 import { makeStart } from './scenes/start.js'
 import { makeTray } from './scenes/tray.js'
@@ -32,7 +33,15 @@ const ctx = {
   exit: () => exitToVillage(),
   go: (name) => manager.go(name),
 }
-const manager = makeManager({ start: makeStart(), broth: makeBroth(), tray: makeTray(), dough: makeDough(), pound: makeSoon() }, ctx)
+const scenes = {
+  start: makeStart(),
+  broth: makeBroth(),
+  tray: makeTray(),
+  dough: makeDough(),
+  pound: makePound(),
+  slice: makeSoon(),
+}
+const manager = makeManager(scenes, ctx)
 
 const turned = () => needTurn(window.innerWidth, window.innerHeight, touch.matches)
 

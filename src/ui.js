@@ -89,3 +89,22 @@ export function nextButton(c, rect, enabled) {
   c.lineTo(rect.x + 230, rect.y + 64)
   c.fill()
 }
+
+// 시작 전 안내 카드. top = 카드 윗변. 화면 아무 데나 누르면 시작한다
+export function guideCard(c, top, title, lines) {
+  c.fillStyle = 'rgba(60,30,24,0.47)'
+  c.fillRect(0, 0, 1920, 808)
+  box(c, 440, top + 10, 1040, 660 - top - 10, 30, COLOR.redDark)
+  box(c, 440, top, 1040, 648 - top, 30, COLOR.tile)
+  c.strokeStyle = 'rgb(214,170,120)'
+  c.lineWidth = 4
+  c.beginPath()
+  c.roundRect(458, top + 18, 1004, 612 - top, 20)
+  c.stroke()
+  text(c, title, 960, top + 98, 80, COLOR.red)
+  const middle = (top + 143 + 484) / 2 // 제목과 버튼 사이의 가운데
+  lines.forEach((line, i) => text(c, line, 960, middle + (i - (lines.length - 1) / 2) * 62, 50, COLOR.brown))
+  box(c, 760, 496, 400, 106, 16, COLOR.redDark)
+  box(c, 760, 488, 400, 106, 16, COLOR.yellow)
+  text(c, '눌러서 시작', 960, 541, 64, COLOR.brown)
+}
