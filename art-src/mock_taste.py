@@ -126,7 +126,7 @@ def teacher(face):
         d.rectangle((14,23,18,28),fill=EDGE); d.rectangle((13,24,19,27),fill=EDGE); d.rectangle((14,24,18,27),fill=MD); d.rectangle((15,24,17,24),fill=WHT); d.rectangle((15,27,17,27),fill=TG)
     if face=='happy':
         P(DK,(9,21),(10,20),(11,20),(12,21),(20,21),(21,20),(22,20),(23,21))
-        d.rectangle((13,23,19,24),fill=EDGE); d.rectangle((14,25,18,26),fill=EDGE); d.rectangle((14,24,18,24),fill=MD); d.rectangle((15,24,17,24),fill=WHT); d.rectangle((15,25,17,25),fill=TG); P(EDGE,(14,26),(18,26)); P(WHT,(14,26),(18,26))
+        P(EDGE,(13,23),(16,23),(19,23),(14,24),(15,24),(17,24),(18,24))                       # 3을 눕힌 모양(ω) 입
     if face in ('cough','wince'): P(DK,(9,19),(10,19),(11,20),(10,21),(9,21),(23,19),(22,19),(21,20),(22,21),(23,21))
     if face=='cough':
         d.rectangle((15,23,17,23),fill=EDGE); d.rectangle((14,24,18,24),fill=EDGE); d.rectangle((13,25,19,26),fill=EDGE); d.rectangle((15,24,17,24),fill=MD); d.rectangle((14,25,18,25),fill=MD); d.rectangle((15,25,17,25),fill=TG)
