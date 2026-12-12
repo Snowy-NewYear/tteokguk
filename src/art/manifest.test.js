@@ -18,7 +18,7 @@ test('시작 화면 그림이 있다', () => has(['start_yard', 'start_bowl']))
 test('국물, 고명 그림이 재료마다 있다', () => {
   has(ids(BROTHS).map((id) => `broth_${id}`))
   has(ids(TOPPINGS).map((id) => `top_${id}`))
-  has(['bg_flowers', 'bowl_empty', 'tray', 'plate'])
+  has(['bg_flowers', 'bowl_empty', 'tray', 'plate', 'plate_shadow'])
 })
 
 test('반죽 그림 20장이 모든 조합에 있다', () => {

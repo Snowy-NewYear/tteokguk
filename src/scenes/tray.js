@@ -1,0 +1,91 @@
+// 1단계 둘째 쪽: 고명 고르기 (시안: docs/mockups/1-tray.png)
+// 누를 때마다 접시가 하나씩 내려와 놓이고, 있던 접시는 새 자리로 옮겨 간다
+import { TOPPINGS } from '../config.js'
+import { NEXT_BTN, TOP_BTN, trayLayout } from '../layout.js'
+import { toggleTopping } from '../rules/pick.js'
+import { inside, nextButton, panel, sign, tile } from '../ui.js'
+
+const MOVE = 0.28 // 접시가 움직이는 시간(초)
+const HIGH = 70 // 새 접시가 내려오기 시작하는 높이
+const BAKED = 1.6 // 접시와 재료 그림은 가장 큰 160% 크기로 구워 두었다
+
+const mix = (a, b, t) => a + (b - a) * t
+
+export function makeTray() {
+  let ctx
+  let moves = [] // 접시마다 {id, from, to}. from, to = {x, y, k, up}, up = 떠 있는 높이
+  let t = 1 // 움직인 정도 (0~1)
+
+  // 지금 순간의 접시들 (고른 순서)
+  const plates = () => {
+    const e = 1 - (1 - t) ** 3 // 처음엔 빠르게, 끝에는 살며시
+    return moves.map(({ id, from, to }) => {
+      const now = { id }
+      for (const key of ['x', 'y', 'k', 'up']) now[key] = t >= 1 ? to[key] : mix(from[key], to[key], e)
+      return now
+    })
+  }
+
+  // 고른 고명이 바뀌면 새 자리를 정한다. 있던 접시는 지금 있는 곳에서 출발한다
+  const arrange = () => {
+    const now = plates()
+    const ids = ctx.game.soup.toppings
+    const slots = trayLayout(ids.length)
+    moves = ids.map((id, i) => ({
+      id,
+      from: now.find((p) => p.id === id) ?? { ...slots[i], up: HIGH },
+      to: { ...slots[i], up: 0 },
+    }))
+    t = 0
+  }
+
+  const toggle = (id) => {
+    ctx.game.soup = toggleTopping(ctx.game.soup, id)
+    arrange()
+  }
+
+  return {
+    plates,
+    enter(context) {
+      ctx = context
+      moves = []
+      arrange()
+      t = 1
+    },
+    tap(x, y) {
+      const hit =
+        TOP_BTN.find((b) => inside(b, x, y)) ??
+        plates().find((p) => ((x - p.x) / (131 * p.k)) ** 2 + ((y - p.y) / (97 * p.k)) ** 2 <= 1)
+      if (hit) toggle(hit.id)
+      else if (inside(NEXT_BTN, x, y)) ctx.go('dough')
+    },
+    update(dt) {
+      t = Math.min(1, t + dt / MOVE)
+    },
+    draw(c) {
+      c.drawImage(ctx.art.bg_flowers, 0, 0)
+      c.drawImage(ctx.art.tray, 276, 50)
+      const order = plates().sort((a, b) => a.y - b.y) // 뒤에 있는 접시부터
+      for (const p of order) drawPlate(c, ctx.art, p)
+      sign(c, ['고', '명'])
+      panel(c)
+      const picked = ctx.game.soup.toppings
+      TOP_BTN.forEach((b, i) => tile(c, b, TOPPINGS[i].name, 60, picked.includes(b.id)))
+      nextButton(c, NEXT_BTN, true)
+    },
+  }
+}
+
+function drawPlate(c, art, { id, x, y, k, up }) {
+  const s = k / BAKED
+  const far = 1 + up / 60 // 높이 떠 있을수록 그림자가 멀고 옅다
+  const put = (img, left, top) => c.drawImage(img, left, top, img.width * s, img.height * s)
+  const left = x - (art.plate.width * s) / 2
+  const top = y - 93 * k
+  c.globalAlpha = 1 / far
+  put(art.plate_shadow, left - 40 * s, top - 40 * s + 10 * far)
+  c.globalAlpha = 1
+  put(art.plate, left, top - up)
+  const food = art[`top_${id}`] // 사방에 24칸 여백이 있다
+  put(food, x - (food.width * s) / 2, y + 58 * k - (food.height - 24) * s - up)
+}

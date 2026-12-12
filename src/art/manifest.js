@@ -58,6 +58,7 @@ export const ART = [
   'face_think.png',
   'face_wince.png',
   'plate.webp',
+  'plate_shadow.webp',
   'pound_flip_buldak.png',
   'pound_flip_honey.png',
   'pound_flip_white.png',

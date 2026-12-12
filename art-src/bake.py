@@ -1,9 +1,9 @@
-# 시안 그림을 게임에서 쓸 그림 파일로 굽는다. 사용: python art-src/bake.py
+# 시안 그림을 게임에서 쓸 그림 파일로 굽는다. 사용: python art-src/bake.py (전부) 또는 python art-src/bake.py soup (그 부분만)
 # 그림을 새로 그리지 않고 확정한 시안(mock_*.py)의 함수를 그대로 불러 쓴다
 # 도트 그림은 PNG(한 칸도 안 뭉개짐), 매끈한 그림은 WebP(용량이 작음)로 저장한다
-import os, shutil
+import os, shutil, sys
 import numpy as np
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageFilter, ImageOps
 import mock_tray, mock_dough, mock_pound, mock_slice, mock_start, mock_taste as t
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','public','art'); ART=[]
 def dots(name,im): im.save(os.path.join(OUT,name+'.png'),optimize=True); ART.append(name+'.png')
@@ -12,15 +12,20 @@ small=lambda im:im.resize((im.width//10,im.height//10),Image.NEAREST)           
 toned=lambda n:Image.open(f'{HERE}/toned/{n}.png').convert('RGBA')
 COLOR={'white':'물','honey':'꿀','buldak':'불닭소스'}
 
+def shade(im,c,a,r):
+    """그림 모양대로 흐린 그림자"""
+    o=Image.new('RGBA',im.size,c+(0,)); o.putalpha(im.getchannel('A').filter(ImageFilter.GaussianBlur(r)).point(lambda v:int(v*a))); return o
 def start():
     dots('start_yard',mock_start.yard()); b=t.bowl(px=580); dots('start_bowl',b.resize((b.width//5,b.height//5),Image.NEAREST))   # 그릇은 도트 하나가 5px
 def soup():
     bg=mock_tray.flowers(); smooth('bg_flowers',bg.convert('RGB')); smooth('bowl_empty',toned('bowl_empty'))
     for b in ('beef','anchovy','milk'): smooth('broth_'+b,toned('broth_'+b))
     im=Image.new('RGBA',bg.size,(0,0,0,0)); mock_tray.tray(im); smooth('tray',im.crop((276,50,1628,808)))   # 게임에서 (276,50)에 놓는다
-    smooth('plate',mock_tray.plate(round(262*1.6)))
+    pad=lambda im,p:ImageOps.expand(im,p,(0,0,0,0))
+    p=mock_tray.plate(round(262*1.6)); smooth('plate',p); smooth('plate_shadow',shade(pad(p,40),(40,20,12),.5,8))   # 그림자는 사방 40칸 여백
     for _,n in mock_tray.N:                                                                 # 1개일 때(160%) 크기. 더 많으면 화면에서 줄인다
-        p=toned(n); z=min(196/p.width,156/p.height)*1.6; smooth('top_'+n,p.resize((round(p.width*z),round(p.height*z)),Image.LANCZOS))
+        p=toned(n); z=min(196/p.width,156/p.height)*1.6; p=pad(p.resize((round(p.width*z),round(p.height*z)),Image.LANCZOS),24)
+        o=ImageChops.offset(shade(p,(60,60,90),.32,5),2,6); o.alpha_composite(p); smooth('top_'+n,o)   # 접시에 비치는 그림자까지. 사방 24칸 여백
 def dough():
     for p,pn in ((None,'none'),('밀가루','wheat'),('쌀가루','rice'),('타피오카 전분','tapioca')):
         for l,ln in ((None,'none'),('꿀','honey'),('물','water'),('우유','milk'),('불닭소스','buldak')):
@@ -48,8 +53,11 @@ def bowl():
     for i in range(4): smooth(f'ck_garlic_{i}',t.C(f'garlic{i}').convert('RGBA'))
 
 if __name__=='__main__':
-    shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
-    for f in (start,soup,dough,pound_slice,taste,bowl): f()
+    todo=[globals()[n] for n in sys.argv[1:]] or [start,soup,dough,pound_slice,taste,bowl]
+    if not sys.argv[1:]: shutil.rmtree(OUT,ignore_errors=True)
+    os.makedirs(OUT,exist_ok=True)
+    for f in todo: f()
+    ART=os.listdir(OUT)
     with open(os.path.join(HERE,'..','src','art','manifest.js'),'w',encoding='utf-8',newline='\n') as f:
         f.write('// art-src/bake.py가 만드는 파일. 직접 고치지 말 것\nexport const ART = [\n'+''.join(f"  '{n}',\n" for n in sorted(ART))+']\n')
     size=lambda n:os.path.getsize(os.path.join(OUT,n))

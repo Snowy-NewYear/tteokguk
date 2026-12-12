@@ -7,8 +7,10 @@ import { ART } from './art/manifest.js'
 import { listenTaps } from './input.js'
 import { makeClock } from './loop.js'
 import { makeManager } from './manager.js'
+import { makeBroth } from './scenes/broth.js'
 import { makeSoon } from './scenes/soon.js'
 import { makeStart } from './scenes/start.js'
+import { makeTray } from './scenes/tray.js'
 import { H, W, fit, needTurn, toStage } from './screen.js'
 import { drawTurn } from './turn.js'
 import { COLOR, text } from './ui.js'
@@ -24,11 +26,12 @@ let progress = 0
 
 const ctx = {
   art: {},
+  game: null, // 한 판의 상태. 시작 화면에 들어올 때 새로 만든다
   inVillage: isInVillage(),
   exit: () => exitToVillage(),
   go: (name) => manager.go(name),
 }
-const manager = makeManager({ start: makeStart(), broth: makeSoon() }, ctx)
+const manager = makeManager({ start: makeStart(), broth: makeBroth(), tray: makeTray(), dough: makeSoon() }, ctx)
 
 const turned = () => needTurn(window.innerWidth, window.innerHeight, touch.matches)
 

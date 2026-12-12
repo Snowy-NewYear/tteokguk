@@ -1,4 +1,5 @@
 // 시작 화면 (시안: art-src/mock_start.py)
+import { newGame } from '../rules/game.js'
 import { H, W } from '../screen.js'
 import { COLOR, button, inside, pixels, text } from '../ui.js'
 
@@ -11,6 +12,7 @@ export function makeStart() {
   return {
     enter(context) {
       ctx = context
+      ctx.game = newGame() // 들어올 때마다 새 판
     },
     tap(x, y) {
       if (inside(START, x, y)) ctx.go('broth')
