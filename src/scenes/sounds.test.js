@@ -51,7 +51,7 @@ test('반죽: 가루는 사락, 액체는 쪼르륵, 뺄 때는 조용', () => {
   expect(played).toEqual(['powder', 'liquid'])
 })
 
-test('떡방아: 칠 때마다 쿵, 네 번째 뒤에 철썩 한 번', () => {
+test('떡방아: 칠 때마다 쿵, 네 번째 뒤에 찰싹 한 번', () => {
   open(makePound)
   s.tap()
   expect(played).toEqual([])
