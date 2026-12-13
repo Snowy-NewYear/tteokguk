@@ -43,31 +43,16 @@ function noise(a, out, t, { freq, to = freq, q = 1, dur, gain, attack = 0.003, t
   n.start(t, Math.random() * 0.4, dur + 0.02)
 }
 
-// 기침 한 마디: 목이 트이며 터지는 숨 + 입 안에서 울리는 거친 숨 + 걸걸한 목소리 조금
-// breath 숨소리, growl 목소리, rough 목이 떨리는 빠르기(Hz), mouth 입 모양(울리는 높이들)
-function burst(a, out, t, { from, to, dur, breath, growl, rough, mouth }) {
-  noise(a, out, t, { freq: 2600, to: 1500, q: 0.5, dur: 0.035, gain: breath * 1.3, attack: 0.002 })
+// 목소리 한 마디: 떨리는 음 + 입 모양(두 군데 울림) + 숨소리
+function voice(a, out, t, { from, to, dur, gain, mouth }) {
   for (const [freq, share] of mouth) {
-    noise(a, out, t + 0.008, { freq, to: freq * 0.8, q: 2.2, dur, gain: breath * share * 2, attack: 0.006 })
     const f = a.createBiquadFilter()
     f.type = 'bandpass'
-    f.Q.value = 3
-    f.frequency.value = freq
-    const shake = a.createGain() // 목소리를 빠르게 떨어서 걸걸하게
-    shake.gain.value = 0.55
-    const lfo = a.createOscillator()
-    lfo.type = 'square'
-    lfo.frequency.setValueAtTime(rough, t)
-    lfo.frequency.linearRampToValueAtTime(rough * 0.6, t + dur)
-    const depth = a.createGain()
-    depth.gain.value = 0.45
-    lfo.connect(depth)
-    depth.connect(shake.gain)
-    lfo.start(t)
-    lfo.stop(t + dur + 0.05)
-    f.connect(shake)
-    shake.connect(out)
-    tone(a, f, t + 0.006, { from, to, dur: dur * 0.75, gain: growl * share, attack: 0.008, type: 'sawtooth' })
+    f.Q.value = 4
+    f.frequency.setValueAtTime(freq, t)
+    f.connect(out)
+    tone(a, f, t, { from, to, dur, gain: gain * share, attack: 0.012, type: 'sawtooth' })
+    noise(a, f, t, { freq, q: 0.7, dur: dur * 0.8, gain: gain * share * 1.4, attack: 0.006 })
   }
 }
 
@@ -107,12 +92,14 @@ export const SOUNDS = {
     noise(a, out, t + 0.03, { freq: 1300, q: 1.5, dur: 0.045, gain: 0.85 })
     tone(a, out, t + 0.03, { from: 420, to: 230, dur: 0.05, gain: 0.57, type: 'triangle' })
   },
-  // 켈록: 기침 한 번 (두 마디)
+  // 콜록: 기침 한 번 (콜 + 록). 작고 귀여운 목소리
   cough(a, out, t) {
-    const open = [[700, 1], [1700, 0.8], [2900, 0.3]]
-    const closed = [[540, 1], [1050, 0.6], [2500, 0.2]]
-    burst(a, out, t, { from: 460, to: 260, dur: 0.15, breath: 0.75, growl: 1.8, rough: 52, mouth: open })
-    burst(a, out, t + 0.18, { from: 330, to: 200, dur: 0.13, breath: 0.45, growl: 1.2, rough: 46, mouth: closed })
+    const pitch = 1.45 // 목소리 높이. 작아질수록 낮고 굵다
+    const mouth = (f1, f2) => [[f1 * pitch, 1], [f2 * pitch, 0.55]]
+    noise(a, out, t, { freq: 1700 * pitch, to: 1100 * pitch, q: 0.8, dur: 0.05, gain: 0.95 })
+    voice(a, out, t + 0.02, { from: 330 * pitch, to: 235 * pitch, dur: 0.13, gain: 2.09, mouth: mouth(560, 1150) })
+    noise(a, out, t + 0.17, { freq: 1300 * pitch, to: 900 * pitch, q: 0.8, dur: 0.04, gain: 0.57 })
+    voice(a, out, t + 0.18, { from: 280 * pitch, to: 190 * pitch, dur: 0.14, gain: 1.61, mouth: mouth(480, 980) })
   },
 }
 
