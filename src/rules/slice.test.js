@@ -14,10 +14,10 @@ test('누르지 않고 지나가면 실패', () => {
 })
 
 test('가래떡은 1초에 32칸 움직이고, 화면 속도와 상관없다', () => {
-  expect(slide(newSlice(), 1).front).toBeCloseTo(52, 6)
+  expect(slide(newSlice(), 1).front).toBeCloseTo(26, 6)
   let s = newSlice()
   for (let i = 0; i < 120; i++) s = slide(s, 1 / 120)
-  expect(s.front).toBeCloseTo(52, 6)
+  expect(s.front).toBeCloseTo(26, 6)
 })
 
 test('한 줄에 두 번 눌러도 처음 결과 그대로', () => {
@@ -42,7 +42,7 @@ test('세 줄이 끝나면 done, 그 뒤에는 변화 없다', () => {
   expect(nextRow(s)).toEqual(s) // 아직 안 썰었으면 다음 줄로 가지 않는다
   for (let i = 0; i < 3; i++) {
     expect(s.row).toBe(i)
-    expect(s.front).toBe(20)
+    expect(s.front).toBe(-6)
     s = nextRow(cut(s))
   }
   expect(s.done).toBe(true)

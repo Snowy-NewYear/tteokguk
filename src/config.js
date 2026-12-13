@@ -61,7 +61,7 @@ export const POUND = {
 export const SLICE = {
   rows: 3, // 가래떡 줄 수
   need: 2, // 성공해야 하는 줄 수
-  start: 20, // 가래떡 앞부분이 나타나는 자리
+  start: -6, // 가래떡이 출발하는 자리 (화면 왼쪽 밖)
   target: 96, // 도마 가운데 눈금
   half: 4, // 눈금에서 이만큼 벗어나도 성공
   speed: 32, // 1초에 움직이는 칸 수
