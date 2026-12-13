@@ -4,6 +4,8 @@
 // 신호 모양은 맵과 정한 약속을 따른다: { sv: 1, type: ... }
 //   - { sv: 1, type: 'exit' }: 게임을 닫고 마을로 돌아가기
 //   - { sv: 1, type: 'orient', value: 'landscape' | 'portrait' }: 화면을 가로/세로로 잠가 달라
+//   - { sv: 1, type: 'bgm' }: 게임 음악을 틀 테니 마을 음악은 쉬어 달라. 맵은 { sv: 1, type: 'bgm', on }으로
+//     배경음을 켜 두었는지 알려 준다 (맵이 답하지 않으면 켜 둔 것으로 본다)
 
 // 맵 안(iframe)에서 열렸는지. 주소로 바로 열었으면 부모 창이 자기 자신이다
 export function isInVillage(win = window) {
@@ -26,3 +28,13 @@ export const exitToVillage = (win = window) => sendToVillage({ type: 'exit' }, w
 
 // 맵에게 화면 방향을 부탁한다 ('landscape' 가로, 'portrait' 세로)
 export const askOrientation = (value, win = window) => sendToVillage({ type: 'orient', value }, win)
+
+// 음악은 게임이 맡겠다고 맵에 알리고, 맵의 배경음 설정을 전해 듣는다
+export function askMusic(onAnswer, win = window) {
+  if (!isInVillage(win)) return
+  win.addEventListener('message', (e) => {
+    if (e.source !== win.parent || e.origin !== win.location.origin) return
+    if (e.data?.sv === 1 && e.data.type === 'bgm') onAnswer(e.data.on !== false)
+  })
+  sendToVillage({ type: 'bgm' }, win)
+}

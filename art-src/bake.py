@@ -4,7 +4,7 @@
 import os, shutil, sys
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
-import mock_tray, mock_dough, mock_pound, mock_slice, mock_start, mock_taste as t
+import mock_tray, mock_dough, mock_pound, mock_slice, mock_start_pot, mock_taste as t
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','public','art'); ART=[]
 def dots(name,im): im.save(os.path.join(OUT,name+'.png'),optimize=True); ART.append(name+'.png')
 def smooth(name,im): im.save(os.path.join(OUT,name+'.webp'),quality=90,method=6); ART.append(name+'.webp')
@@ -16,7 +16,7 @@ def shade(im,c,a,r):
     """그림 모양대로 흐린 그림자"""
     o=Image.new('RGBA',im.size,c+(0,)); o.putalpha(im.getchannel('A').filter(ImageFilter.GaussianBlur(r)).point(lambda v:int(v*a))); return o
 def start():
-    dots('start_yard',mock_start.yard()); b=t.bowl(px=580); dots('start_bowl',b.resize((b.width//5,b.height//5),Image.NEAREST))   # 그릇은 도트 하나가 5px
+    dots('start_yard',mock_start_pot.yard(mock_start_pot.I('o_cauldron'),None)); b=t.bowl(px=580); dots('start_bowl',b.resize((b.width//5,b.height//5),Image.NEAREST))   # 그릇(세로로 든 폰 안내)은 도트 하나가 5px
 def soup():
     bg=mock_tray.flowers(); smooth('bg_flowers',bg.convert('RGB')); smooth('bowl_empty',toned('bowl_empty'))
     for b in ('beef','anchovy','milk'): smooth('broth_'+b,toned('broth_'+b))

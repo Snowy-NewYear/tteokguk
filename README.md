@@ -22,6 +22,7 @@ npm run dev
 | 규칙 (화면과 무관) | `src/rules/` |
 | 화면 하나하나 | `src/scenes/` |
 | 효과음 | `src/sound.js` |
+| 배경음악 | `public/music/`, 크기는 `src/music.js` |
 | 그림 | `art-src/`의 시안을 고친 뒤 `python art-src/bake.py` (Pillow, numpy 필요) |
 
 `public/art/`와 `src/art/manifest.js`는 `bake.py`가 만든다. 직접 고치지 않는다.
@@ -34,6 +35,7 @@ npm run dev
 
 - `{ sv: 1, type: 'orient', value: 'landscape' }` 가로로 잠가 달라
 - `{ sv: 1, type: 'exit' }` 마을로 돌아가기
+- `{ sv: 1, type: 'bgm' }` 마을 음악은 쉬어 달라 (맵이 `on`으로 배경음 설정을 알려 준다)
 
 ## 글꼴
 

@@ -1,14 +1,15 @@
-// 시작 화면 (시안: art-src/mock_start.py)
+// 시작 화면: 눈 마당의 떡국 솥 (시안: art-src/mock_start_pot.py)
+import { drawFire, drawSteam } from '../art/hearth.js'
 import { newGame } from '../rules/game.js'
 import { H, W } from '../screen.js'
 import { COLOR, button, inside, pixels, text } from '../ui.js'
 
-const START = { x: 760, y: 914, w: 400, h: 126 }
+const START = { x: 760, y: 930, w: 400, h: 120 }
 const VILLAGE = { x: 40, y: 40, w: 230, h: 100 }
-const DOT = 5 // 그릇 그림의 도트 하나 크기
 
 export function makeStart() {
   let ctx
+  let time = 0 // 불과 김을 움직이는 시간(초)
   return {
     enter(context) {
       ctx = context
@@ -18,12 +19,15 @@ export function makeStart() {
       if (inside(START, x, y)) ctx.go('broth')
       else if (ctx.inVillage && inside(VILLAGE, x, y)) ctx.exit()
     },
-    update() {},
+    update(dt) {
+      time += dt
+    },
     draw(c) {
-      const { bg_flowers: bg, start_yard: yard, start_bowl: bowl } = ctx.art
+      const { bg_flowers: bg, start_yard: yard } = ctx.art
       c.drawImage(bg, 0, 0)
       pixels(c, yard, 0, 0, W, H)
-      pixels(c, bowl, 960 - (bowl.width * DOT) / 2, 346, bowl.width * DOT, bowl.height * DOT)
+      drawFire(c, time)
+      drawSteam(c, time)
       sign(c)
       button(c, START, '시작', 84)
       if (ctx.inVillage) button(c, VILLAGE, '마을로', 50, COLOR.cream)

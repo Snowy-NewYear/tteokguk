@@ -7,6 +7,7 @@ import { ART } from './art/manifest.js'
 import { listenTaps } from './input.js'
 import { makeClock } from './loop.js'
 import { makeManager } from './manager.js'
+import { makeMusic } from './music.js'
 import { makeBroth } from './scenes/broth.js'
 import { makeDough } from './scenes/dough.js'
 import { makePound } from './scenes/pound.js'
@@ -18,13 +19,14 @@ import { H, W, fit, needTurn, toStage } from './screen.js'
 import { makeSound } from './sound.js'
 import { drawTurn } from './turn.js'
 import { COLOR, text } from './ui.js'
-import { askOrientation, exitToVillage, isInVillage } from './village.js'
+import { askMusic, askOrientation, exitToVillage, isInVillage } from './village.js'
 
 const canvas = document.getElementById('game')
 const c = canvas.getContext('2d')
 const touch = window.matchMedia('(pointer: coarse)')
 const clock = makeClock()
 const sound = makeSound()
+const music = makeMusic(`${import.meta.env.BASE_URL}music/game_tteokguk.mp3`)
 
 let state = 'loading' // loading 불러오는 중, error 실패, play 게임 중
 let progress = 0
@@ -60,6 +62,7 @@ async function load() {
     await font
     state = 'play'
     manager.go('start')
+    music.start() // 맵에서 들어왔으면 바로 나오고, 막혀 있으면 처음 누를 때 나온다
   } catch (error) {
     console.error(error)
     state = 'error'
@@ -112,14 +115,22 @@ listenTaps(canvas, (clientX, clientY) => {
     manager.tap(p.x, p.y)
   }
 })
+const wake = () => {
+  sound.unlock()
+  if (state === 'play') music.start()
+}
 // 손가락은 뗄 때, 마우스는 누를 때 소리가 풀린다 (브라우저마다 달라서 둘 다 듣는다)
-for (const type of ['pointerdown', 'pointerup', 'touchend']) window.addEventListener(type, () => sound.unlock())
+for (const type of ['pointerdown', 'pointerup', 'touchend']) window.addEventListener(type, wake)
 // 다른 앱으로 가면 화면 그리기가 멈춘다. 돌아왔을 때 그동안의 시간이 한꺼번에 흐르지 않게 시계도 멈춘다
-document.addEventListener('visibilitychange', () => clock.pause())
+document.addEventListener('visibilitychange', () => {
+  clock.pause()
+  music.setHidden(document.hidden)
+})
 window.addEventListener('resize', resize)
 window.addEventListener('contextmenu', (e) => e.preventDefault())
 
 resize()
 askOrientation('landscape')
+askMusic((on) => music.setOn(on))
 load()
 requestAnimationFrame(frame)
