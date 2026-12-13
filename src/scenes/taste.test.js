@@ -37,3 +37,26 @@ test.each([
   expect(ctx.exit).toHaveBeenCalledTimes(times)
   expect(ctx.go).not.toHaveBeenCalled()
 })
+
+test('하나만 실패해도, 넷 다 실패해도 마지막 대사 뒤에 마을로 나갈 수 있다', () => {
+  const good = {
+    soup: { broth: 'beef', toppings: ['green_onion', 'egg', 'beef'] },
+    dough: { powder: 'rice', liquid: 'water' },
+    pound: { ...newGame().pound, acc: 4, done: true },
+    slice: { ...newGame().slice, results: ['good', 'good', 'good'], done: true },
+  }
+  const parts = Object.keys(good)
+  for (let bits = 0; bits < 16; bits++) {
+    const game = newGame()
+    parts.forEach((part, i) => bits & (1 << i) || (game[part] = good[part])) // 켜진 자리만 실패로 남긴다
+    const failed = parts.filter((_, i) => bits & (1 << i)).length
+    const ctx = { game, go: vi.fn(), play: vi.fn(), exit: vi.fn(), inVillage: true }
+    const s = makeTaste()
+    s.enter(ctx)
+    s.tap(500, 500)
+    s.update(7)
+    for (let i = 1; i < failed; i++) s.tap(500, 500)
+    s.tap(EXIT_BTN.x + 10, EXIT_BTN.y + 10)
+    expect(ctx.exit, `실패 ${failed}개`).toHaveBeenCalledTimes(1)
+  }
+})
