@@ -17,6 +17,10 @@ function fakeAudio(state = 'running') {
       this.sampleRate = 100
       this.destination = {}
     }
+    suspend() {
+      this.state = 'suspended'
+      return Promise.resolve()
+    }
     resume() {
       made.resumed++
       return Promise.reject(new Error('막힘'))
@@ -78,4 +82,28 @@ test('소리를 못 쓰는 곳이나 모르는 이름에서도 오류가 나지 
   const sound = makeSound(Audio)
   sound.unlock()
   expect(() => sound.play('없는 소리')).not.toThrow()
+})
+
+test('꺼 두면 소리를 내지 않고, 다른 앱으로 가면 장치를 재운다', () => {
+  const { Audio, made } = fakeAudio()
+  const sound = makeSound(Audio)
+  sound.unlock()
+  sound.setVolume(0)
+  sound.play('plate')
+  expect(made.started).toBe(0)
+  sound.setVolume(0.5)
+  sound.play('plate')
+  expect(made.started).toBeGreaterThan(0)
+  sound.setHidden(true)
+  expect(sound.context().state).toBe('suspended')
+  sound.setHidden(false)
+  expect(made.resumed).toBe(1)
+})
+
+test('누르기 전에 크기를 바꾸거나 숨겨도 오류가 없다', () => {
+  const sound = makeSound(fakeAudio().Audio)
+  sound.setVolume(0.3)
+  sound.setHidden(true)
+  sound.setHidden(false)
+  expect(sound.context()).toBe(null)
 })

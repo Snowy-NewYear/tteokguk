@@ -103,17 +103,23 @@ export const SOUNDS = {
   },
 }
 
+const NORMAL = 0.8 // 설정 막대가 여기일 때
+const LOUD = 0.6 // 이 크기로 낸다
+
 export function makeSound(Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext) {
   let a = null
   let out
+  let level = NORMAL
   return {
+    // 배경음악도 같은 장치를 쓴다. 아직 없으면 null
+    context: () => a,
     // 브라우저는 사람이 누르기 전에는 소리를 막는다. 누를 때마다 불러서 깨워 둔다
     unlock() {
       try {
         if (!a) {
           a = new Audio()
           const volume = a.createGain()
-          volume.gain.value = 0.6
+          volume.gain.value = (LOUD * level) / NORMAL
           out = a.createDynamicsCompressor() // 소리가 겹쳐도 찢어지지 않게
           volume.connect(out)
           out.connect(a.destination)
@@ -124,9 +130,18 @@ export function makeSound(Audio = globalThis.AudioContext ?? globalThis.webkitAu
         a = null
       }
     },
+    // 0 = 꺼짐, 1 = 가장 크게
+    setVolume(v) {
+      level = v
+      if (a) out.gain.value = (LOUD * level) / NORMAL
+    },
+    // 다른 앱으로 가면 음악까지 모두 멈추고, 돌아오면 이어진다
+    setHidden(hidden) {
+      if (a) (hidden ? a.suspend() : a.resume()).catch(() => {})
+    },
     play(name) {
       try {
-        if (a?.state === 'running') SOUNDS[name]?.(a, out, a.currentTime)
+        if (level > 0 && a?.state === 'running') SOUNDS[name]?.(a, out, a.currentTime)
       } catch {
         // 소리만 빠지고 게임은 계속된다
       }

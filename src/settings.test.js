@@ -1,0 +1,72 @@
+import { beforeEach, expect, test, vi } from 'vitest'
+import { makePrefs } from './prefs.js'
+import { GEAR_BTN, makeSettings } from './settings.js'
+
+let s, prefs, on
+const setup = (inVillage = true) => {
+  prefs = makePrefs({ getItem: () => null, setItem() {} })
+  on = { change: vi.fn(), leave: vi.fn(), sample: vi.fn() }
+  s = makeSettings({ prefs, inVillage, ...on })
+}
+const gear = () => s.tap(GEAR_BTN.x + 50, GEAR_BTN.y + 50)
+beforeEach(() => setup())
+
+test('닫혀 있을 때는 톱니바퀴만 누름을 받고 나머지는 게임으로 보낸다', () => {
+  expect(s.tap(960, 540)).toBe(false)
+  expect(s.open).toBe(false)
+  expect(gear()).toBe(true)
+  expect(s.open).toBe(true)
+})
+
+test('열려 있으면 아무 데나 눌러도 게임까지 눌리지 않고, 계속하기나 톱니바퀴로 닫는다', () => {
+  gear()
+  expect(s.tap(100, 1000)).toBe(true)
+  expect(s.open).toBe(true)
+  expect(s.tap(1170, 780)).toBe(true)
+  expect(s.open).toBe(false)
+  gear()
+  gear()
+  expect(s.open).toBe(false)
+})
+
+test('손잡이를 끌면 크기가 따라오고, 끝을 벗어나도 0과 1 사이다', () => {
+  gear()
+  s.tap(1000, 396)
+  expect(prefs.get('bgm').v).toBe(0.5)
+  s.move(1100, 900) // 끄는 동안에는 위아래로 벗어나도 된다
+  expect(prefs.get('bgm').v).toBe(0.75)
+  s.move(5000, 396)
+  expect(prefs.get('bgm').v).toBe(1)
+  s.move(0, 396)
+  expect(prefs.get('bgm').v).toBe(0)
+  s.up()
+  s.move(1000, 396)
+  expect(prefs.get('bgm').v).toBe(0)
+  expect(on.change).toHaveBeenCalled()
+  expect(on.sample).not.toHaveBeenCalled()
+})
+
+test('효과음은 손을 뗄 때 한 번 들려준다', () => {
+  gear()
+  s.tap(900, 574)
+  s.move(950, 574)
+  expect(on.sample).not.toHaveBeenCalled()
+  s.up()
+  s.up()
+  expect(on.sample).toHaveBeenCalledTimes(1)
+})
+
+test('스위치로 켜고 끄고, 꺼진 소리의 손잡이를 움직이면 다시 켜진다', () => {
+  gear()
+  s.tap(1318, 396)
+  expect(prefs.get('bgm')).toEqual({ on: false, v: 0.6 })
+  s.tap(1000, 396)
+  expect(prefs.get('bgm')).toEqual({ on: true, v: 0.5 })
+})
+
+test('나가기를 누르면 창을 닫고 나간다', () => {
+  gear()
+  s.tap(735, 780)
+  expect(on.leave).toHaveBeenCalledOnce()
+  expect(s.open).toBe(false)
+})

@@ -1,73 +1,66 @@
 import { expect, test, vi } from 'vitest'
 import { makeMusic } from './music.js'
 
-// 음악 재생기를 흉내 낸 것
-function fake(blocked = false) {
-  const made = []
-  class Audio {
-    constructor(url) {
-      this.url = url
-      this.paused = true
-      made.push(this)
-    }
-    play() {
-      if (blocked) return Promise.reject(new Error('막힘'))
-      this.paused = false
-      return Promise.resolve()
-    }
-    pause() {
-      this.paused = true
-    }
+// 소리 장치를 흉내 낸 것
+function fake() {
+  const made = { gains: [], sources: [] }
+  const ctx = {
+    destination: {},
+    createGain: () => (made.gains.push({ gain: { value: 1 }, connect() {} }), made.gains.at(-1)),
+    createBufferSource: () => (made.sources.push({ connect() {}, start: vi.fn() }), made.sources.at(-1)),
+    decodeAudioData: async (data) => data,
   }
-  return { Audio, made }
+  return { ctx, made }
 }
+const wait = () => new Promise((r) => setTimeout(r))
 
-test('시작하면 되풀이해서 나오고, 여러 번 불러도 한 곡만 나온다', () => {
-  const { Audio, made } = fake()
-  const music = makeMusic('a.mp3', Audio)
-  expect(made).toHaveLength(0)
+test('한 번만 불러와서 되풀이해 튼다', async () => {
+  const { ctx, made } = fake()
+  const load = vi.fn(async () => 'song')
+  const music = makeMusic('a.mp3', () => ctx, load)
   music.start()
   music.start()
-  expect(made).toHaveLength(1)
-  expect(made[0]).toMatchObject({ url: 'a.mp3', loop: true, paused: false })
-  expect(made[0]).not.toHaveProperty('volume') // 아이폰은 이 값을 무시해서, 파일 자체를 작게 만들어 쓴다
+  await wait()
+  music.start()
+  expect(load).toHaveBeenCalledTimes(1)
+  expect(made.sources).toHaveLength(1)
+  expect(made.sources[0]).toMatchObject({ buffer: 'song', loop: true })
+  expect(made.sources[0].start).toHaveBeenCalledOnce()
 })
 
-test('다른 앱으로 가면 멈추고 돌아오면 이어진다', () => {
-  const { Audio, made } = fake()
-  const music = makeMusic('a.mp3', Audio)
-  music.setHidden(true)
-  music.setHidden(false)
-  expect(made).toHaveLength(0) // 시작하기 전에는 돌아와도 나오지 않는다
+test('크기를 바꾸면 바로 바뀌고, 0.6이 원래 크기다', async () => {
+  const { ctx, made } = fake()
+  const music = makeMusic('a.mp3', () => ctx, async () => 'song')
+  music.setVolume(0.6)
   music.start()
-  music.setHidden(true)
-  expect(made[0].paused).toBe(true)
-  music.start()
-  expect(made[0].paused).toBe(true)
-  music.setHidden(false)
-  expect(made[0].paused).toBe(false)
+  expect(made.gains[0].gain.value).toBeCloseTo(1)
+  music.setVolume(0.3)
+  expect(made.gains[0].gain.value).toBeCloseTo(0.5)
+  music.setVolume(0)
+  expect(made.gains[0].gain.value).toBe(0)
 })
 
-test('마을에서 배경음을 꺼 두었으면 나오지 않는다', () => {
-  const { Audio, made } = fake()
-  const music = makeMusic('a.mp3', Audio)
+test('꺼 두었으면 불러오지도 않다가 켜면 나온다', async () => {
+  const { ctx, made } = fake()
+  const load = vi.fn(async () => 'song')
+  const music = makeMusic('a.mp3', () => ctx, load)
+  music.setVolume(0)
   music.start()
-  music.setOn(false)
-  expect(made[0].paused).toBe(true)
-  music.start()
-  expect(made[0].paused).toBe(true)
+  expect(load).not.toHaveBeenCalled()
+  music.setVolume(0.5)
+  await wait()
+  expect(made.sources).toHaveLength(1)
 })
 
-test('막혀 있거나 음악을 못 쓰는 곳에서도 오류가 나지 않는다', async () => {
-  const broken = vi.fn(() => {
-    throw new Error('없음')
-  })
-  for (const Audio of [fake(true).Audio, undefined, broken]) {
-    const music = makeMusic('a.mp3', Audio)
-    expect(() => {
-      music.start()
-      music.setHidden(true)
-    }).not.toThrow()
-  }
-  await Promise.resolve()
+test('불러오지 못하면 다음에 누를 때 다시 해 보고, 소리 장치가 없어도 오류가 없다', async () => {
+  const { ctx, made } = fake()
+  const load = vi.fn().mockRejectedValueOnce(new Error('끊김')).mockResolvedValue('song')
+  const music = makeMusic('a.mp3', () => ctx, load)
+  music.start()
+  await wait()
+  expect(made.sources).toHaveLength(0)
+  music.start()
+  await wait()
+  expect(made.sources).toHaveLength(1)
+  expect(() => makeMusic('a.mp3', () => null, load).start()).not.toThrow()
 })

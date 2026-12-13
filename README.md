@@ -22,6 +22,7 @@ npm run dev
 | 규칙 (화면과 무관) | `src/rules/` |
 | 화면 하나하나 | `src/scenes/` |
 | 효과음 | `src/sound.js` |
+| 설정 창 | `src/settings.js`, 처음 소리 크기는 `src/prefs.js` |
 | 배경음악 | `public/music/`. 크기는 원본(맵 저장소 `assets/music/game_tteokguk.mp3`)을 `art-src/quiet_mp3.py`로 줄여서 바꾼다 (지금 7칸) |
 | 그림 | `art-src/`의 시안을 고친 뒤 `python art-src/bake.py` (Pillow, numpy 필요) |
 
