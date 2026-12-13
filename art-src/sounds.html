@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<title>떡국 소리 들어 보기</title>
+<!-- 소리를 확인하는 화면 (게임 아님). 게임과 똑같은 src/sound.js를 쓴다. http://localhost:5180/art-src/sounds.html -->
+<link rel="stylesheet" href="/node_modules/@fontsource/jua/korean-400.css" />
+<style>
+  body { margin: 0; padding: 20px; background: #fbeeda; color: #4a2c24; font: 18px Jua, sans-serif; }
+  h1 { font-size: 28px; font-weight: 400; margin: 0 0 14px; }
+  h2 { font-size: 20px; font-weight: 400; margin: 22px 0 8px; color: #ad3e32; }
+  div { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  button { font: inherit; color: inherit; background: #fff7e4; border: 0; border-radius: 12px; padding: 14px 8px; box-shadow: 0 5px 0 #742e26; cursor: pointer; }
+  button:active { background: #ffc856; transform: translateY(3px); box-shadow: 0 2px 0 #742e26; }
+  small { display: block; opacity: 0.7; margin-top: 3px; }
+</style>
+<h1>소리 들어 보기</h1>
+<h2>하나씩</h2>
+<div id="one"></div>
+<h2>게임에서처럼 이어서</h2>
+<div id="many"></div>
+<h2>훈장님 기침 고르기</h2>
+<div id="cough"></div>
+<script type="module">
+  import { CHOP } from '/src/art/rowPieces.js'
+  import { SOUNDS } from '/src/sound.js'
+  let a
+  let out
+  const audio = () => {
+    if (!a) {
+      a = new AudioContext()
+      out = a.createGain()
+      out.gain.value = 0.6
+      out.connect(a.destination)
+    }
+    return a.resume()
+  }
+  const add = (box, name, note, list) => {
+    const b = document.createElement('button')
+    b.innerHTML = `${name}<small>${note}</small>`
+    b.onclick = async () => {
+      await audio()
+      const t = a.currentTime + 0.03
+      for (const [sound, at, ...more] of list) SOUNDS[sound](a, out, t + at, ...more)
+    }
+    document.getElementById(box).append(b)
+  }
+  const times = (n, gap, sound) => Array.from({ length: n }, (_, i) => [sound, i * gap])
+  add('one', '톡', '접시 놓기', [['plate', 0]])
+  add('one', '사락', '가루', [['powder', 0]])
+  add('one', '쪼르륵', '국물, 액체', [['liquid', 0]])
+  add('one', '쿵', '떡메', [['thump', 0]])
+  add('one', '철썩', '떡 뒤집기', [['flip', 0]])
+  add('one', '촥', '떡 썰기', [['chop', 0]])
+  add('many', '떡방아', '쿵쿵쿵쿵 철썩', [...times(12, 0.2, 'thump'), ['flip', 0.69], ['flip', 1.49], ['flip', 2.29]])
+  add('many', '한 줄 썰기', '촥촥촥촥', times(17, CHOP, 'chop'))
+  for (const [name, note, pitch] of [['가', '보통 목소리', 1], ['나', '낮고 굵게', 0.68], ['다', '작고 귀엽게', 1.45]]) {
+    add('cough', name, note, [['cough', 0, pitch], ['cough', 0.6, pitch]])
+  }
+</script>
+</html>

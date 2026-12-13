@@ -9,7 +9,7 @@ const run = (sec) => {
   for (let i = 0; i < Math.round(sec * 60); i++) s.update(1 / 60)
 }
 beforeEach(() => {
-  ctx = { game: newGame(), go: vi.fn() }
+  ctx = { game: newGame(), go: vi.fn(), play: vi.fn() }
   s = makeSlice()
   s.enter(ctx)
 })

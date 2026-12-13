@@ -29,10 +29,13 @@ export function makePound() {
       if (ctx.game.pound.done) return
       ctx.game.pound = hit(ctx.game.pound)
       pose = poseHit(pose, ctx.game.pound.hits)
+      ctx.play('thump')
     },
     update(dt) {
       if (guide) return
+      const was = pose.name
       pose = poseTick(pose, dt)
+      if (pose.name === 'flip' && was !== 'flip') ctx.play('flip')
       if (!ctx.game.pound.done) {
         ctx.game.pound = advance(ctx.game.pound, dt)
         return

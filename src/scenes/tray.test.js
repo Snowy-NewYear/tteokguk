@@ -10,7 +10,7 @@ const tapOn = (id) => {
   s.tap(b.x + b.w / 2, b.y + b.h / 2)
 }
 beforeEach(() => {
-  ctx = { game: newGame(), go: vi.fn() }
+  ctx = { game: newGame(), go: vi.fn(), play: vi.fn() }
   s = makeTray()
   s.enter(ctx)
 })

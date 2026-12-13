@@ -6,7 +6,7 @@ import { makePound } from './pound.js'
 let s
 let ctx
 beforeEach(() => {
-  ctx = { game: newGame(), go: vi.fn() }
+  ctx = { game: newGame(), go: vi.fn(), play: vi.fn() }
   s = makePound()
   s.enter(ctx)
 })

@@ -34,7 +34,9 @@ export function makeTaste() {
     },
     update(dt) {
       time += dt
+      const was = tasteView(show).face
       show = tickTaste(show, dt)
+      if (tasteView(show).face === 'cough' && was !== 'cough') ctx.play('cough')
     },
     draw(c) {
       const { art } = ctx

@@ -9,7 +9,7 @@ const tapOn = (b) => s.tap(b.x + b.w / 2, b.y + b.h / 2)
 const powder = (id) => tapOn(POWDER_BTN.find((b) => b.id === id))
 const liquid = (id) => tapOn(LIQUID_BTN.find((b) => b.id === id))
 beforeEach(() => {
-  ctx = { game: newGame(), go: vi.fn() }
+  ctx = { game: newGame(), go: vi.fn(), play: vi.fn() }
   s = makeDough()
   s.enter(ctx)
 })

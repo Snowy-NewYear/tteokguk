@@ -5,7 +5,7 @@ import { makeTaste } from './taste.js'
 
 test('마지막 대사 뒤에만 다시 만들 수 있고, 모든 기록이 새로 시작된다', () => {
   const game = { ...newGame(), soup: { broth: 'milk', toppings: ['kimchi'] } } // 네 단계 모두 실패
-  const ctx = { game, go: vi.fn() }
+  const ctx = { game, go: vi.fn(), play: vi.fn() }
   const s = makeTaste()
   s.enter(ctx)
   const x = RESTART_BTN.x + 10

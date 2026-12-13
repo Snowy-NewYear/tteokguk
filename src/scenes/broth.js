@@ -24,6 +24,7 @@ export function makeBroth() {
         before = soup.broth
         t = 0
         ctx.game.soup = pickBroth(soup, hit.id)
+        ctx.play('liquid')
       } else if (canNextBroth(soup) && inside(NEXT_BTN, x, y)) ctx.go('tray')
     },
     update(dt) {

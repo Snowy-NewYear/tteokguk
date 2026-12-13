@@ -60,7 +60,9 @@ export function makeTray() {
       else if (inside(NEXT_BTN, x, y)) ctx.go('dough')
     },
     update(dt) {
+      if (t >= 1) return
       t = Math.min(1, t + dt / MOVE)
+      if (t === 1 && moves.some((m) => m.from.up > 0)) ctx.play('plate') // 새 접시가 놓이는 순간
     },
     draw(c) {
       c.drawImage(ctx.art.bg_flowers, 0, 0)

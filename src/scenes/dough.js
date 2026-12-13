@@ -29,9 +29,13 @@ export function makeDough() {
       const { dough } = ctx.game
       const p = POWDER_BTN.find((b) => inside(b, x, y))
       const l = LIQUID_BTN.find((b) => inside(b, x, y))
-      if (p) change(pickPowder(dough, p.id))
-      else if (l) change(pickLiquid(dough, l.id))
-      else if (canNextDough(dough) && inside(NEXT_BTN, x, y)) ctx.go('pound')
+      if (p) {
+        change(pickPowder(dough, p.id))
+        if (ctx.game.dough.powder) ctx.play('powder') // 뺄 때는 조용하다
+      } else if (l) {
+        change(pickLiquid(dough, l.id))
+        if (ctx.game.dough.liquid) ctx.play('liquid')
+      } else if (canNextDough(dough) && inside(NEXT_BTN, x, y)) ctx.go('pound')
     },
     update(dt) {
       t = Math.min(1, t + dt / FADE)

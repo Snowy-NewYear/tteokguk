@@ -39,8 +39,11 @@ export function makeSlice() {
         judged(slide(s, dt))
         return
       }
+      const good = s.cut === 'good'
+      const before = chopsAt(good, t)
       t += dt
-      if (t < doneAt(s.cut === 'good')) return // 가래떡을 끝까지 다 썰고 나서 다음 줄
+      if (chopsAt(good, t) > before) ctx.play('chop')
+      if (t < doneAt(good)) return // 가래떡을 끝까지 다 썰고 나서 다음 줄
       t = 0
       ctx.game.slice = nextRow(s)
       if (ctx.game.slice.done) ctx.go('taste')
