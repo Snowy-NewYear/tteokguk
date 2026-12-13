@@ -2,7 +2,7 @@
 import { drawBowl } from '../art/bowl.js'
 import { bowlPlan } from '../art/bowlPlan.js'
 import { makeSteam } from '../art/steam.js'
-import { RESTART_BTN } from '../layout.js'
+import { EXIT_BTN, RESTART_BTN } from '../layout.js'
 import { doughColor, newGame, reviewLines } from '../rules/game.js'
 import { newTaste, splitLine, tapTaste, tasteView, tickTaste } from '../rules/tasteShow.js'
 import { COLOR, box, inside, pixels, sign, text } from '../ui.js'
@@ -27,9 +27,10 @@ export function makeTaste() {
     },
     tap(x, y) {
       if (tasteView(show).canRestart) {
-        if (!inside(RESTART_BTN, x, y)) return
-        ctx.game = newGame()
-        ctx.go('broth')
+        if (inside(RESTART_BTN, x, y)) {
+          ctx.game = newGame()
+          ctx.go('broth')
+        } else if (ctx.inVillage && inside(EXIT_BTN, x, y)) ctx.exit()
       } else show = tapTaste(show)
     },
     update(dt) {
@@ -66,8 +67,10 @@ export function makeTaste() {
       sign(c, ['시', '식'], 442)
       c.restore()
       if (line >= 0) bubble(c, splitLine(review.lines[line]))
-      if (canRestart) restart(c)
-      else if (face === 'calm') note(c, '누르면 한 입!')
+      if (canRestart) {
+        endButton(c, RESTART_BTN, '다시 만들기', 62, COLOR.yellow)
+        if (ctx.inVillage) endButton(c, EXIT_BTN, '마을로', 58, COLOR.cream)
+      } else if (face === 'calm') note(c, '누르면 한 입!')
       else if (line >= 0) note(c, '누르면 다음 말씀')
     },
   }
@@ -104,9 +107,8 @@ function note(c, str) {
   text(c, str, 1715, 980, 44, COLOR.brown)
 }
 
-function restart(c) {
-  const { x, y, w, h } = RESTART_BTN
+function endButton(c, { x, y, w, h }, str, size, color) {
   box(c, x, y + 12, w, h + 2, 22, COLOR.redDark)
-  box(c, x, y, w, h, 22, COLOR.yellow)
-  text(c, '다시 만들기', x + w / 2, y + h / 2, 62, COLOR.brown)
+  box(c, x, y, w, h, 22, color)
+  text(c, str, x + w / 2, y + h / 2, size, COLOR.brown)
 }

@@ -56,3 +56,5 @@ export function trayLayout(n) {
 
 // 시식 화면의 "다시 만들기" 버튼
 export const RESTART_BTN = { x: 1545, y: 894, w: 340, h: 132 }
+// 그 왼쪽의 "마을로" 버튼 (맵에서 들어왔을 때만)
+export const EXIT_BTN = { x: 1290, y: 894, w: 230, h: 132 }

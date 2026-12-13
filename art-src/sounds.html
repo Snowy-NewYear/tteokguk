@@ -15,47 +15,40 @@
   small { display: block; opacity: 0.7; margin-top: 3px; }
 </style>
 <h1>소리 들어 보기</h1>
-<h2>하나씩</h2>
-<div id="one"></div>
-<h2>게임에서처럼 이어서</h2>
-<div id="many"></div>
-<h2>훈장님 기침 고르기</h2>
+<h2>훈장님 기침</h2>
 <div id="cough"></div>
+<h2>떡 뒤집기</h2>
+<div id="flip"></div>
+<h2>떡방아에서 이어서 들어 보기</h2>
+<div id="pound"></div>
 <script type="module">
-  import { CHOP } from '/src/art/rowPieces.js'
   import { SOUNDS } from '/src/sound.js'
+  import { COUGHS, FLIPS } from './sound_candidates.js'
   let a
   let out
-  const audio = () => {
-    if (!a) {
-      a = new AudioContext()
-      out = a.createGain()
-      out.gain.value = 0.6
-      out.connect(a.destination)
-    }
-    return a.resume()
-  }
-  const add = (box, name, note, list) => {
+  const add = (box, name, note, put) => {
     const b = document.createElement('button')
     b.innerHTML = `${name}<small>${note}</small>`
     b.onclick = async () => {
-      await audio()
-      const t = a.currentTime + 0.03
-      for (const [sound, at, ...more] of list) SOUNDS[sound](a, out, t + at, ...more)
+      if (!a) {
+        a = new AudioContext()
+        out = a.createGain()
+        out.gain.value = 0.6
+        out.connect(a.destination)
+      }
+      await a.resume()
+      put(a, out, a.currentTime + 0.03)
     }
     document.getElementById(box).append(b)
   }
-  const times = (n, gap, sound) => Array.from({ length: n }, (_, i) => [sound, i * gap])
-  add('one', '톡', '접시 놓기', [['plate', 0]])
-  add('one', '사락', '가루', [['powder', 0]])
-  add('one', '쪼르륵', '국물, 액체', [['liquid', 0]])
-  add('one', '쿵', '떡메', [['thump', 0]])
-  add('one', '철썩', '떡 뒤집기', [['flip', 0]])
-  add('one', '촥', '떡 썰기', [['chop', 0]])
-  add('many', '떡방아', '쿵쿵쿵쿵 철썩', [...times(12, 0.2, 'thump'), ['flip', 0.69], ['flip', 1.49], ['flip', 2.29]])
-  add('many', '한 줄 썰기', '촥촥촥촥', times(17, CHOP, 'chop'))
-  for (const [name, note, pitch] of [['가', '보통 목소리', 1], ['나', '낮고 굵게', 0.68], ['다', '작고 귀엽게', 1.45]]) {
-    add('cough', name, note, [['cough', 0, pitch], ['cough', 0.6, pitch]])
+  // 게임에서처럼 0.6초 간격으로 두 번 기침한다
+  for (const [name, note, put] of COUGHS) add('cough', name, note, (a, out, t) => [0, 0.6].forEach((d) => put(a, out, t + d)))
+  for (const [name, note, put] of FLIPS) {
+    add('flip', name, note, put)
+    add('pound', name, '쿵쿵쿵쿵 + ' + note, (a, out, t) => {
+      for (let i = 0; i < 12; i++) SOUNDS.thump(a, out, t + i * 0.2)
+      for (const at of [0.69, 1.49, 2.29]) put(a, out, t + at)
+    })
   }
 </script>
 </html>

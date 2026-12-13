@@ -12,7 +12,7 @@ function shape(a, out, t, dur, gain, attack) {
 }
 
 // 음이 있는 소리. 높이가 from에서 to로 변한다
-function tone(a, out, t, { from, to = from, dur, gain, attack = 0.004, type = 'sine' }) {
+export function tone(a, out, t, { from, to = from, dur, gain, attack = 0.004, type = 'sine' }) {
   const o = a.createOscillator()
   o.type = type
   o.frequency.setValueAtTime(from, t)
@@ -24,7 +24,7 @@ function tone(a, out, t, { from, to = from, dur, gain, attack = 0.004, type = 's
 
 // 바람 같은 "치익" 소리를 걸러서 쓴다. freq 근처의 소리만 남긴다
 const noises = new WeakMap()
-function noise(a, out, t, { freq, to = freq, q = 1, dur, gain, attack = 0.003, type = 'bandpass' }) {
+export function noise(a, out, t, { freq, to = freq, q = 1, dur, gain, attack = 0.003, type = 'bandpass' }) {
   if (!noises.has(a)) {
     const buffer = a.createBuffer(1, a.sampleRate, a.sampleRate)
     const data = buffer.getChannelData(0)

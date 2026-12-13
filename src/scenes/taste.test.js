@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { RESTART_BTN } from '../layout.js'
+import { EXIT_BTN, RESTART_BTN } from '../layout.js'
 import { newGame } from '../rules/game.js'
 import { makeTaste } from './taste.js'
 
@@ -19,4 +19,21 @@ test('마지막 대사 뒤에만 다시 만들 수 있고, 모든 기록이 새�
   s.tap(x, y)
   expect(ctx.go).toHaveBeenCalledExactlyOnceWith('broth')
   expect(ctx.game).toEqual({ ...newGame(), layout: ctx.game.layout })
+})
+
+test.each([
+  [true, 1],
+  [false, 0],
+])('마지막 대사 뒤의 "마을로"는 맵에서 들어왔을 때만 눌린다 (맵 안 %s)', (inVillage, times) => {
+  const ctx = { game: newGame(), go: vi.fn(), play: vi.fn(), exit: vi.fn(), inVillage }
+  const s = makeTaste()
+  s.enter(ctx)
+  const press = () => s.tap(EXIT_BTN.x + 10, EXIT_BTN.y + 10)
+  press() // 한 입
+  s.update(7)
+  for (let i = 0; i < 3; i++) press() // 남은 대사
+  expect(ctx.exit).not.toHaveBeenCalled()
+  press()
+  expect(ctx.exit).toHaveBeenCalledTimes(times)
+  expect(ctx.go).not.toHaveBeenCalled()
 })
