@@ -26,7 +26,7 @@ const c = canvas.getContext('2d')
 const touch = window.matchMedia('(pointer: coarse)')
 const clock = makeClock()
 const sound = makeSound()
-const music = makeMusic(`${import.meta.env.BASE_URL}music/game_tteokguk.mp3`)
+const music = makeMusic(`${import.meta.env.BASE_URL}music/tteokguk_soft.mp3`)
 
 let state = 'loading' // loading 불러오는 중, error 실패, play 게임 중
 let progress = 0

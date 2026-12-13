@@ -22,7 +22,7 @@ function fake(blocked = false) {
   return { Audio, made }
 }
 
-test('시작하면 작은 소리로 되풀이해서 나오고, 여러 번 불러도 한 곡만 나온다', () => {
+test('시작하면 되풀이해서 나오고, 여러 번 불러도 한 곡만 나온다', () => {
   const { Audio, made } = fake()
   const music = makeMusic('a.mp3', Audio)
   expect(made).toHaveLength(0)
@@ -30,7 +30,7 @@ test('시작하면 작은 소리로 되풀이해서 나오고, 여러 번 불러
   music.start()
   expect(made).toHaveLength(1)
   expect(made[0]).toMatchObject({ url: 'a.mp3', loop: true, paused: false })
-  expect(made[0].volume).toBeLessThan(0.5)
+  expect(made[0]).not.toHaveProperty('volume') // 아이폰은 이 값을 무시해서, 파일 자체를 작게 만들어 쓴다
 })
 
 test('다른 앱으로 가면 멈추고 돌아오면 이어진다', () => {
