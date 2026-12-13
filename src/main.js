@@ -11,8 +11,8 @@ import { makeBroth } from './scenes/broth.js'
 import { makeDough } from './scenes/dough.js'
 import { makePound } from './scenes/pound.js'
 import { makeSlice } from './scenes/slice.js'
-import { makeSoon } from './scenes/soon.js'
 import { makeStart } from './scenes/start.js'
+import { makeTaste } from './scenes/taste.js'
 import { makeTray } from './scenes/tray.js'
 import { H, W, fit, needTurn, toStage } from './screen.js'
 import { drawTurn } from './turn.js'
@@ -41,7 +41,7 @@ const scenes = {
   dough: makeDough(),
   pound: makePound(),
   slice: makeSlice(),
-  taste: makeSoon(),
+  taste: makeTaste(),
 }
 const manager = makeManager(scenes, ctx)
 

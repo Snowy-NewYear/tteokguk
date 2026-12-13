@@ -1,0 +1,110 @@
+// 5단계: 시식. 기니 훈장님이 한 입 먹고 평가한다 (시안: docs/mockups/5-taste.png, 5-taste-*.gif)
+import { drawBowl } from '../art/bowl.js'
+import { bowlPlan } from '../art/bowlPlan.js'
+import { makeSteam } from '../art/steam.js'
+import { RESTART_BTN } from '../layout.js'
+import { doughColor, newGame, reviewLines } from '../rules/game.js'
+import { newTaste, splitLine, tapTaste, tasteView, tickTaste } from '../rules/tasteShow.js'
+import { COLOR, box, inside, pixels, sign, text } from '../ui.js'
+
+const DOT = 10
+const CRUMB = { white: 'rgb(252,240,230)', honey: 'rgb(252,218,160)', buldak: 'rgb(247,165,128)' }
+
+export function makeTaste() {
+  let ctx
+  let review
+  let show
+  let bowl // 완성 떡국 그림. 처음 그릴 때 한 번만 만든다
+  let steam
+  let time
+  return {
+    enter(context) {
+      ctx = context
+      review = reviewLines(ctx.game)
+      show = newTaste(review.ok, review.lines.length)
+      bowl = null
+      time = 0
+    },
+    tap(x, y) {
+      if (tasteView(show).canRestart) {
+        if (!inside(RESTART_BTN, x, y)) return
+        ctx.game = newGame()
+        ctx.go('broth')
+      } else show = tapTaste(show)
+    },
+    update(dt) {
+      time += dt
+      show = tickTaste(show, dt)
+    },
+    draw(c) {
+      const { art } = ctx
+      const color = doughColor(ctx.game.dough.liquid)
+      const { face, hop, line, canRestart } = tasteView(show)
+      bowl ??= drawBowl(bowlPlan(ctx.game), art)
+      steam ??= makeSteam()
+      const full = (img) => pixels(c, img, 0, 0, 1920, 1080)
+
+      c.drawImage(art.bg_flowers, 0, 0)
+      full(art.taste_bg)
+      pixels(c, art[`face_${face}`], 640, (2 + hop) * 20, 640, 840)
+      full(art.taste_table) // 작업대가 훈장님 앞에 온다
+      pixels(c, bowl, 680, 625, bowl.width * 5, bowl.height * 5)
+      if (face === 'bite') full(art[`spoon_${color}`])
+      if (face === 'cough') {
+        full(art.cough_puff)
+        crumbs(c, CRUMB[color])
+      }
+      if (face === 'happy') full(art.sparkle)
+      full(steam(time, face !== 'bite'))
+
+      // 간판은 훈장님이 잘 보이게 조금 작게
+      c.save()
+      c.translate(-34, 0)
+      c.scale(0.83, 0.83)
+      sign(c, ['시', '식'], 442)
+      c.restore()
+      if (line >= 0) bubble(c, splitLine(review.lines[line]))
+      if (canRestart) restart(c)
+      else if (face === 'calm') note(c, '누르면 한 입!')
+      else if (line >= 0) note(c, '누르면 다음 말씀')
+    },
+  }
+}
+
+// 기침할 때 튀는 떡 부스러기
+function crumbs(c, color) {
+  for (const [x, y, w] of [[47, 53, 3], [43, 62, 2], [50, 68, 2], [37, 57, 2]]) {
+    const rect = (dx, dy, ww, hh) => c.fillRect((x + dx) * DOT, (y + dy) * DOT, ww * DOT, hh * DOT)
+    c.fillStyle = 'rgb(115,61,46)'
+    rect(0, -1, w + 1, w + 2)
+    rect(-1, 0, w + 3, w)
+    c.fillStyle = color
+    rect(0, 0, w + 1, w)
+  }
+}
+
+// 말풍선. 꼬리는 훈장님 얼굴을 향한다
+function bubble(c, lines) {
+  for (const [k, color] of [[7, COLOR.brown], [0, COLOR.cream]]) {
+    box(c, 228 - k, 100 - k, 472 + k * 2, 250 + k * 2, 60, color)
+    c.beginPath()
+    c.moveTo(650 - k, 270 - k)
+    c.lineTo(768 + k * 2.5, 424 + k)
+    c.lineTo(590 - k * 2, 343 + k)
+    c.fill()
+  }
+  lines.forEach((line, i) => text(c, line, 464, 225 + (i - (lines.length - 1) / 2) * 70, 56, COLOR.brown))
+}
+
+function note(c, str) {
+  box(c, 1545, 948, 340, 82, 18, COLOR.redDark)
+  box(c, 1545, 940, 340, 80, 18, COLOR.cream)
+  text(c, str, 1715, 980, 44, COLOR.brown)
+}
+
+function restart(c) {
+  const { x, y, w, h } = RESTART_BTN
+  box(c, x, y + 12, w, h + 2, 22, COLOR.redDark)
+  box(c, x, y, w, h, 22, COLOR.yellow)
+  text(c, '다시 만들기', x + w / 2, y + h / 2, 62, COLOR.brown)
+}
