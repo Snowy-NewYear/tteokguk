@@ -8,6 +8,7 @@ import { newTaste, splitLine, tapTaste, tasteView, tickTaste } from '../rules/ta
 import { COLOR, box, inside, pixels, sign, text } from '../ui.js'
 
 const DOT = 10
+const READ = 0.6 // 마지막 말씀이 나오고 나서 버튼을 잠가 두는 시간(초). 빨리 누르다 말씀을 놓치지 않게
 const CRUMB = { white: 'rgb(252,240,230)', honey: 'rgb(252,218,160)', buldak: 'rgb(247,165,128)' }
 
 export function makeTaste() {
@@ -17,6 +18,7 @@ export function makeTaste() {
   let bowl // 완성 떡국 그림. 처음 그릴 때 한 번만 만든다
   let steam
   let time
+  let shownFor // 마지막 말씀이 나와 있던 시간
   return {
     enter(context) {
       ctx = context
@@ -24,9 +26,11 @@ export function makeTaste() {
       show = newTaste(review.ok, review.lines.length)
       bowl = null
       time = 0
+      shownFor = 0
     },
     tap(x, y) {
       if (tasteView(show).canRestart) {
+        if (shownFor < READ) return
         if (inside(RESTART_BTN, x, y)) {
           ctx.game = newGame()
           ctx.go('broth')
@@ -35,6 +39,7 @@ export function makeTaste() {
     },
     update(dt) {
       time += dt
+      if (tasteView(show).canRestart) shownFor += dt
       const was = tasteView(show).face
       show = tickTaste(show, dt)
       if (tasteView(show).face === 'cough' && was !== 'cough') ctx.play('cough')

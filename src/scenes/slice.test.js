@@ -12,6 +12,7 @@ beforeEach(() => {
   ctx = { game: newGame(), go: vi.fn(), play: vi.fn() }
   s = makeSlice()
   s.enter(ctx)
+  run(0.7) // 안내가 뜨고 잠깐은 누름을 받지 않는다
 })
 
 test('안내를 누르면 시작하고, 그 누름이나 바로 이어진 누름은 썰기로 세지 않는다', () => {
@@ -41,4 +42,18 @@ test('딱 맞게, 너무 일찍, 안 누름 → 결과가 차례로 남고 시�
   run(7.5)
   expect(ctx.game.slice.results).toEqual(['good', 'bad', 'bad'])
   expect(ctx.go).toHaveBeenCalledExactlyOnceWith('taste')
+})
+
+test('떡방아를 연타하던 손이 안내를 바로 닫지 않는다', () => {
+  s.enter(ctx)
+  for (let i = 0; i < 5; i++) {
+    s.tap()
+    run(0.1)
+  }
+  run(0.1)
+  expect(ctx.game.slice.front).toBe(-6)
+  run(0.2)
+  s.tap()
+  run(0.1)
+  expect(ctx.game.slice.front).toBeGreaterThan(-6)
 })

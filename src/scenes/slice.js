@@ -8,6 +8,7 @@ import { COLOR, box, guideCard, panel, pixels, sign, text } from '../ui.js'
 const DOT = 10
 const TIP = 4.5 // 파란 띠에서 가래떡 앞끝까지의 길이(칸)
 const WAIT = 0.3 // 안내를 닫고 나서 누름을 무시하는 시간(초)
+const READ = 0.6 // 안내가 뜨고 나서 누름을 무시하는 시간(초). 떡방아를 연타하던 손이 바로 닫지 않게
 
 export function makeSlice() {
   let ctx
@@ -24,17 +25,20 @@ export function makeSlice() {
       ctx = context
       ctx.game.slice = newSlice()
       guide = true
-      wait = WAIT
+      wait = READ
       t = 0
     },
     tap() {
-      if (guide) guide = false
-      else if (wait <= 0) judged(cut(ctx.game.slice))
+      if (wait > 0) return
+      if (guide) {
+        guide = false
+        wait = WAIT
+      } else judged(cut(ctx.game.slice))
     },
     update(dt) {
       const s = ctx.game.slice
-      if (guide || s.done) return
       wait -= dt
+      if (guide || s.done) return
       if (!s.cut) {
         judged(slide(s, dt))
         return
