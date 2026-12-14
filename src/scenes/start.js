@@ -2,10 +2,13 @@
 import { drawFire, drawSteam } from '../art/hearth.js'
 import { newGame } from '../rules/game.js'
 import { H, W } from '../screen.js'
-import { COLOR, button, inside, pixels, text } from '../ui.js'
+import { COLOR, button, pixels, soft, text, touched, zoom } from '../ui.js'
 
 const START = { x: 760, y: 930, w: 400, h: 120 }
 const VILLAGE = { x: 40, y: 40, w: 230, h: 100 }
+// 휴대폰에서 줄어들 때 붙어 있을 자리
+const START_AT = [960, 1050]
+const VILLAGE_AT = [40, 40]
 
 export function makeStart() {
   let ctx
@@ -16,8 +19,8 @@ export function makeStart() {
       ctx.game = newGame() // 들어올 때마다 새 판
     },
     tap(x, y) {
-      if (inside(START, x, y)) ctx.go('broth')
-      else if (ctx.inVillage && inside(VILLAGE, x, y)) ctx.exit()
+      if (touched(START, x, y, ...START_AT, 30)) ctx.go('broth')
+      else if (ctx.inVillage && touched(VILLAGE, x, y, ...VILLAGE_AT, 30)) ctx.exit()
     },
     update(dt) {
       time += dt
@@ -28,9 +31,9 @@ export function makeStart() {
       pixels(c, yard, 0, 0, W, H)
       drawFire(c, time)
       drawSteam(c, time)
-      sign(c)
-      button(c, START, '시작', 84)
-      if (ctx.inVillage) button(c, VILLAGE, '마을로', 50, COLOR.cream)
+      zoom(c, 960, 0, () => sign(c), soft())
+      zoom(c, ...START_AT, () => button(c, START, '시작', 84))
+      if (ctx.inVillage) zoom(c, ...VILLAGE_AT, () => button(c, VILLAGE, '마을로', 50, COLOR.cream))
     },
   }
 }

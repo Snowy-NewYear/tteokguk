@@ -5,9 +5,10 @@ import { makeSteam } from '../art/steam.js'
 import { EXIT_BTN, RESTART_BTN } from '../layout.js'
 import { doughColor, newGame, reviewLines } from '../rules/game.js'
 import { newTaste, splitLine, tapTaste, tasteView, tickTaste } from '../rules/tasteShow.js'
-import { COLOR, box, inside, pixels, plate, sign, shrunk, text } from '../ui.js'
+import { COLOR, box, pixels, plate, sign, soft, text, touched, zoom } from '../ui.js'
 
 const DOT = 10
+const END_AT = [1885, 1040] // 휴대폰에서 오른쪽 아래 버튼들이 줄어들 때 붙어 있을 자리
 const READ = 0.6 // 마지막 말씀이 나오고 나서 버튼을 잠가 두는 시간(초). 빨리 누르다 말씀을 놓치지 않게
 const CRUMB = { white: 'rgb(252,240,230)', honey: 'rgb(252,218,160)', buldak: 'rgb(247,165,128)' }
 
@@ -31,10 +32,10 @@ export function makeTaste() {
     tap(x, y) {
       if (tasteView(show).canRestart) {
         if (shownFor < READ) return
-        if (inside(RESTART_BTN, x, y)) {
+        if (touched(RESTART_BTN, x, y, ...END_AT, 12)) {
           ctx.game = newGame()
           ctx.go('broth')
-        } else if (ctx.inVillage && inside(EXIT_BTN, x, y)) ctx.exit()
+        } else if (ctx.inVillage && touched(EXIT_BTN, x, y, ...END_AT, 12)) ctx.exit()
       } else show = tapTaste(show)
     },
     update(dt) {
@@ -71,12 +72,14 @@ export function makeTaste() {
       c.scale(0.83, 0.83)
       sign(c, ['시', '식'], 442)
       c.restore()
-      if (line >= 0) bubble(c, splitLine(review.lines[line]))
-      if (canRestart) {
-        endButton(c, RESTART_BTN, '다시 만들기', 62, COLOR.yellow)
-        if (ctx.inVillage) endButton(c, EXIT_BTN, '마을로', 58, COLOR.cream)
-      } else if (face === 'calm') note(c, '누르면 한 입!')
-      else if (line >= 0) note(c, '누르면 다음 말씀')
+      if (line >= 0) zoom(c, 768, 424, () => bubble(c, splitLine(review.lines[line])), soft()) // 꼬리 끝은 그 자리
+      zoom(c, ...END_AT, () => {
+        if (canRestart) {
+          endButton(c, RESTART_BTN, '다시 만들기', 62, COLOR.yellow)
+          if (ctx.inVillage) endButton(c, EXIT_BTN, '마을로', 58, COLOR.cream)
+        } else if (face === 'calm') note(c, '누르면 한 입!')
+        else if (line >= 0) note(c, '누르면 다음 말씀')
+      })
     },
   }
 }
@@ -113,8 +116,6 @@ function note(c, str) {
 }
 
 function endButton(c, rect, str, size, color) {
-  shrunk(c, rect, () => {
-    plate(c, rect, color)
-    text(c, str, rect.x + rect.w / 2, rect.y + rect.h / 2, size, COLOR.brown)
-  })
+  plate(c, rect, color)
+  text(c, str, rect.x + rect.w / 2, rect.y + rect.h / 2, size, COLOR.brown)
 }

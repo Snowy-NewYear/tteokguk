@@ -3,7 +3,7 @@ import { CHOP, chopsAt, doneAt, leadIn, piecesAt, ropeAt, rowPieces } from '../a
 import { SLICE } from '../config.js'
 import { doughColor } from '../rules/game.js'
 import { cut, newSlice, nextRow, slide } from '../rules/slice.js'
-import { COLOR, box, guideCard, panel, pixels, sign, text } from '../ui.js'
+import { COLOR, box, floor, guideCard, panel, pixels, sign, text } from '../ui.js'
 
 const DOT = 10
 const TIP = 4.5 // 파란 띠에서 가래떡 앞끝까지의 길이(칸)
@@ -63,6 +63,7 @@ export function makeSlice() {
       const put = (img, x, y) => pixels(c, img, x * DOT, y * DOT, img.width * DOT, img.height * DOT)
 
       c.drawImage(art.bg_flowers, 0, 0)
+      floor(c, art[`slice_${knife}`])
       put(art[`slice_${knife}`], 0, 0)
       const tip = s.front + TIP
       const rope = s.cut ? ropeAt(good, t, tip) : { tip, tail: -Infinity }
@@ -80,15 +81,16 @@ export function makeSlice() {
       put(art[`slice_knife_${knife}`], 0, 0)
 
       sign(c, ['썰', '기'], 455) // 가래떡을 가리지 않게 짧게
-      panel(c)
-      text(c, '가래떡', 170, 862, 46, COLOR.signText)
-      box(c, 40, 896, 260, 148, 14, COLOR.redDark)
-      text(c, `${s.row + 1} / ${SLICE.rows}줄`, 170, 968, 72, COLOR.tile)
-      box(c, 350, 896, 940, 148, 18, COLOR.redDark)
-      box(c, 350, 888, 940, 146, 18, COLOR.tile)
-      text(c, s.cut ? '가래떡을 썰고 있어요' : '파란 띠가 눈금에 닿을 때 한 번 눌러요!', 820, 960, 54, COLOR.brown)
-      // 다 썬 줄만 아래 판에 놓는다
-      dishes(c, art, color, s.cut && count < rowPieces(good).length ? s.results.slice(0, -1) : s.results)
+      panel(c, () => {
+        text(c, '가래떡', 170, 862, 46, COLOR.signText)
+        box(c, 40, 896, 260, 148, 14, COLOR.redDark)
+        text(c, `${s.row + 1} / ${SLICE.rows}줄`, 170, 968, 72, COLOR.tile)
+        box(c, 350, 896, 940, 148, 18, COLOR.redDark)
+        box(c, 350, 888, 940, 146, 18, COLOR.tile)
+        text(c, s.cut ? '가래떡을 썰고 있어요' : '파란 띠가 눈금에 닿을 때 한 번 눌러요!', 820, 960, 54, COLOR.brown)
+        // 다 썬 줄만 아래 판에 놓는다
+        dishes(c, art, color, s.cut && count < rowPieces(good).length ? s.results.slice(0, -1) : s.results)
+      })
       if (guide) {
         guideCard(c, 120, '딱 맞춰 한 번만 눌러요!', [
           '가래떡이 왼쪽에서 밀려와요.',

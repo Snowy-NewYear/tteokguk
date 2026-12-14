@@ -1,6 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { makePrefs } from './prefs.js'
 import { GEAR_BTN, makeSettings } from './settings.js'
+import { setUiScale, soft } from './ui.js'
 
 let s, prefs, on
 const setup = (inVillage = true) => {
@@ -69,4 +70,16 @@ test('나가기를 누르면 창을 닫고 나간다', () => {
   s.tap(735, 780)
   expect(on.leave).toHaveBeenCalledOnce()
   expect(s.open).toBe(false)
+})
+
+test('휴대폰: 창이 가운데로 줄어들고, 보이는 자리에서 눌린다', () => {
+  setUiScale(0.7)
+  s.tap(1880 - 50 * 0.7, 40 + 50 * 0.7) // 톱니바퀴
+  expect(s.open).toBe(true)
+  const k = soft()
+  s.tap(960 + (1000 - 960) * k, 545 + (396 - 545) * k)
+  expect(prefs.get('bgm').v).toBeCloseTo(0.5)
+  s.tap(960 + (1170 - 960) * k, 545 + (780 - 545) * k)
+  expect(s.open).toBe(false)
+  setUiScale(1)
 })

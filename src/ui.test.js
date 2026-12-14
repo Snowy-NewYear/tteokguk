@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest'
-import { plate, setButtonScale, shrunk } from './ui.js'
+import { midShift, panelTop, plate, setUiScale, touched, zoom } from './ui.js'
 
 // 크기 바꾸기만 흉내 내는 붓: 그린 자리가 실제로 어디에 놓이는지 계산한다
 function brush() {
@@ -13,33 +13,38 @@ function brush() {
     at: (x, y) => [m.x + x * m.k, m.y + y * m.k],
   }
 }
-const rect = { x: 100, y: 200, w: 400, h: 100 }
-const corners = (c) => [...c.at(100, 200), ...c.at(500, 300)].map(Math.round)
+afterEach(() => setUiScale(1))
 
-afterEach(() => setButtonScale(1))
-
-it('줄이면 버튼이 가운데로 모인다', () => {
+it('zoom: 정한 자리에 붙은 채로 줄고, 다음 그림에는 영향이 없다', () => {
   const c = brush()
   let got
-  setButtonScale(0.8)
-  shrunk(c, rect, () => (got = corners(c)))
-  expect(got).toEqual([140, 210, 460, 290])
-  expect(corners(c)).toEqual([100, 200, 500, 300]) // 다음 그림에는 영향이 없다
-})
-
-it('구석 버튼은 정한 구석에 붙여서 줄인다', () => {
-  const c = brush()
-  let got
-  setButtonScale(0.8)
-  shrunk(c, rect, () => (got = corners(c)), 1, 0) // 오른쪽 위
-  expect(got).toEqual([180, 200, 500, 280])
+  setUiScale(0.7)
+  zoom(c, 960, 1080, () => (got = [...c.at(960, 1080), ...c.at(0, 808)].map(Math.round)))
+  expect(got).toEqual([960, 1080, 288, 890])
+  expect(c.at(0, 808)).toEqual([0, 808])
 })
 
 it('PC에서는 원래 크기로 그린다', () => {
   const c = brush()
   let got
-  shrunk(c, rect, () => (got = corners(c)))
-  expect(got).toEqual([100, 200, 500, 300])
+  zoom(c, 960, 1080, () => (got = c.at(0, 808)))
+  expect(got).toEqual([0, 808])
+  expect(panelTop()).toBe(808)
+  expect(midShift()).toBe(0)
+})
+
+it('휴대폰에서는 아래 빨간 판도 같이 낮아진다', () => {
+  setUiScale(0.7)
+  expect(Math.round(panelTop())).toBe(890)
+  expect(Math.round(midShift())).toBe(41)
+})
+
+it('touched: 줄어든 버튼은 보이는 그 자리에서 눌린다', () => {
+  const r = { x: 240, y: 860, w: 448, h: 144 }
+  expect(touched(r, 464, 932, 960, 1080)).toBe(true)
+  setUiScale(0.7)
+  expect(touched(r, 960 + (464 - 960) * 0.7, 1080 + (932 - 1080) * 0.7, 960, 1080)).toBe(true)
+  expect(touched(r, 250, 932, 960, 1080)).toBe(false) // 예전 왼쪽 끝. 이제는 빈 자리
 })
 
 // 칠한 네모를 실제 화면의 점 자리로 적어 두는 붓

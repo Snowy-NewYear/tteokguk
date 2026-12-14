@@ -32,23 +32,39 @@ export function text(c, str, x, y, size, color) {
   c.fillText(str, x, y + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2)
 }
 
-// ── 휴대폰에서 버튼 줄이기 ──
-// 보이는 크기만 줄인다. 누르는 범위(rect)는 그대로라서 손가락으로 누르기 어려워지지 않는다
-let buttonK = 1
-export const setButtonScale = (k) => (buttonK = k)
+// ── 휴대폰에서 줄이기 ──
+// 간판, 아래 판, 버튼을 통째로 같은 비율로 줄인다. 저마다 붙어 있을 자리 (ax, ay)를 정해 그쪽으로 모은다
+let K = 1
+export const setUiScale = (k) => (K = k)
+export const soft = () => 1 - (1 - K) * 0.6 // 글이 많은 창은 읽을 수 있게 덜 줄인다
 
-// draw가 그리는 버튼을 줄인다. (ax, ay) = 줄일 때 붙어 있을 자리 (0.5, 0.5 가운데 / 1, 0 오른쪽 위)
-export function shrunk(c, rect, draw, ax = 0.5, ay = 0.5) {
-  if (buttonK === 1) return draw()
-  const x = rect.x + rect.w * ax
-  const y = rect.y + rect.h * ay
+// draw가 그리는 것을 (ax, ay)에 붙인 채로 줄인다
+export function zoom(c, ax, ay, draw, k = K) {
+  if (k === 1) return draw()
   c.save()
-  c.translate(x, y)
-  c.scale(buttonK, buttonK)
-  c.translate(-x, -y)
+  c.translate(ax, ay)
+  c.scale(k, k)
+  c.translate(-ax, -ay)
   draw()
   c.restore()
 }
+
+// 누른 자리 → 줄이기 전의 자리
+export const unzoom = (x, y, ax, ay, k = K) => ({ x: ax + (x - ax) / k, y: ay + (y - ay) / k })
+
+// 줄어든 버튼을 눌렀는지. pad = 작아진 만큼 누르기 쉽게 둘레를 넓혀 주는 폭 (PC에서는 안 넓힌다)
+export function touched(rect, x, y, ax, ay, pad = 0) {
+  const p = unzoom(x, y, ax, ay)
+  const m = K < 1 ? pad : 0
+  return inside({ x: rect.x - m, y: rect.y - m, w: rect.w + m * 2, h: rect.h + m * 2 }, p.x, p.y)
+}
+
+// 아래 빨간 판. 판 속은 화면 아래 가운데에, "다음" 버튼은 오른쪽 아래에 붙어서 줄어든다
+export const PANEL_AT = [960, 1080]
+export const NEXT_AT = [1896, 1080]
+export const panelTop = () => 1080 - 272 * K
+// 판이 낮아진 만큼 가운데 그림(그릇, 쟁반)을 내려서 위아래 빈 곳을 똑같이 맞춘다
+export const midShift = () => (panelTop() - 808) / 2
 
 // 버튼 판: 금빛 테두리를 두른 도트 판. 화면의 점에 딱 맞춰 칠해서 어떤 크기에서도 또렷하다
 // 모서리는 계단 모양이라 가로로 긴 네모 몇 개로 칠한다. dim = 아직 누를 수 없는 버튼
@@ -93,10 +109,6 @@ export function plate(c, rect, color, dim = false) {
 
 // 큰 버튼. rect = {x, y, w, h}
 export function button(c, rect, str, size, color = COLOR.yellow) {
-  shrunk(c, rect, () => drawButton(c, rect, str, size, color))
-}
-
-function drawButton(c, rect, str, size, color) {
   plate(c, rect, color)
   text(c, str, rect.x + rect.w / 2, rect.y + rect.h / 2, size, COLOR.brown)
 }
@@ -110,6 +122,10 @@ export function pixels(c, img, x, y, w, h) {
 
 // 왼쪽 위 세로 간판. letters = 한 글자씩 ['국', '물'], bottom = 간판 아랫변
 export function sign(c, letters, bottom = 605) {
+  zoom(c, 40, 0, () => drawSign(c, letters, bottom))
+}
+
+function drawSign(c, letters, bottom) {
   c.fillStyle = COLOR.rope
   for (const x of [144, 224]) c.fillRect(x, 0, 4, 60)
   c.fillStyle = COLOR.redDark
@@ -123,27 +139,34 @@ export function sign(c, letters, bottom = 605) {
   letters.forEach((letter, i) => text(c, letter, 186, first + i * 128, 104, COLOR.signText))
 }
 
-// 버튼이 놓이는 아래 빨간 판
-export function panel(c) {
+// 버튼이 놓이는 아래 빨간 판. draw = 판 속에 그릴 것
+export function panel(c, draw) {
+  const top = panelTop()
   c.fillStyle = COLOR.red
-  c.fillRect(0, 808, 1920, 272)
+  c.fillRect(0, top, 1920, 1080 - top)
   c.fillStyle = COLOR.redDark
-  c.fillRect(0, 808, 1920, 9)
+  c.fillRect(0, top, 1920, 9 * K)
+  zoom(c, ...PANEL_AT, draw)
+}
+
+// 휴대폰에서 판이 낮아지면 그림(높이 810)과 판 사이가 빈다. 그림 왼쪽 아래 끝의 바닥 색으로 잇는다 (그림자는 두 칸만 더 내려와서 끝난다)
+export function floor(c, img) {
+  if (K === 1) return
+  c.imageSmoothingEnabled = false
+  c.drawImage(img, 0, img.height - 1, 1, 1, 0, 800, 1920, panelTop() - 800)
+  c.drawImage(img, 0, img.height - 1, img.width, 1, 0, 800, 1920, 30)
+  c.imageSmoothingEnabled = true
 }
 
 // 재료 이름 버튼. 고르면 노란색 (정답인지 아닌지는 알려 주지 않는다)
 export function tile(c, rect, str, size, on) {
-  shrunk(c, rect, () => drawTile(c, rect, str, size, on))
-}
-
-function drawTile(c, rect, str, size, on) {
   plate(c, rect, on ? COLOR.yellow : COLOR.tile)
   text(c, str, rect.x + rect.w / 2, rect.y + rect.h / 2, size, COLOR.brown)
 }
 
 // "다음" 버튼. 아직 누를 수 없으면 흐리게
 export function nextButton(c, rect, enabled) {
-  shrunk(c, rect, () => drawNext(c, rect, enabled), 1, 1)
+  zoom(c, ...NEXT_AT, () => drawNext(c, rect, enabled))
 }
 
 function drawNext(c, rect, enabled) {
@@ -161,7 +184,11 @@ function drawNext(c, rect, enabled) {
 // 시작 전 안내 카드. top = 카드 윗변. 화면 아무 데나 누르면 시작한다
 export function guideCard(c, top, title, lines) {
   c.fillStyle = 'rgba(60,30,24,0.47)'
-  c.fillRect(0, 0, 1920, 808)
+  c.fillRect(0, 0, 1920, panelTop())
+  zoom(c, 960, 404, () => drawGuide(c, top, title, lines), soft())
+}
+
+function drawGuide(c, top, title, lines) {
   box(c, 440, top + 10, 1040, 660 - top - 10, 30, COLOR.redDark)
   box(c, 440, top, 1040, 648 - top, 30, COLOR.tile)
   c.strokeStyle = 'rgb(214,170,120)'
@@ -173,8 +200,6 @@ export function guideCard(c, top, title, lines) {
   const middle = (top + 143 + 484) / 2 // 제목과 버튼 사이의 가운데
   lines.forEach((line, i) => text(c, line, 960, middle + (i - (lines.length - 1) / 2) * 62, 50, COLOR.brown))
   const start = { x: 760, y: 488, w: 400, h: 106 }
-  shrunk(c, start, () => {
-    plate(c, start, COLOR.yellow)
-    text(c, '눌러서 시작', 960, 541, 64, COLOR.brown)
-  })
+  plate(c, start, COLOR.yellow)
+  text(c, '눌러서 시작', 960, 541, 64, COLOR.brown)
 }

@@ -2,7 +2,7 @@
 import { LIQUIDS, POWDERS } from '../config.js'
 import { LIQUID_BTN, NEXT_BTN, POWDER_BTN } from '../layout.js'
 import { canNextDough, pickLiquid, pickPowder } from '../rules/pick.js'
-import { COLOR, inside, nextButton, panel, sign, text, tile } from '../ui.js'
+import { COLOR, NEXT_AT, PANEL_AT, midShift, nextButton, panel, sign, text, tile, touched } from '../ui.js'
 
 const FADE = 0.2 // 그릇 속이 바뀌는 시간(초)
 const BOTTOM = 768 // 그릇 바닥의 높이
@@ -27,15 +27,15 @@ export function makeDough() {
     },
     tap(x, y) {
       const { dough } = ctx.game
-      const p = POWDER_BTN.find((b) => inside(b, x, y))
-      const l = LIQUID_BTN.find((b) => inside(b, x, y))
+      const p = POWDER_BTN.find((b) => touched(b, x, y, ...PANEL_AT, 7))
+      const l = LIQUID_BTN.find((b) => touched(b, x, y, ...PANEL_AT, 7))
       if (p) {
         change(pickPowder(dough, p.id))
         if (ctx.game.dough.powder) ctx.play('powder') // 뺄 때는 조용하다
       } else if (l) {
         change(pickLiquid(dough, l.id))
         if (ctx.game.dough.liquid) ctx.play('liquid')
-      } else if (canNextDough(dough) && inside(NEXT_BTN, x, y)) ctx.go('pound')
+      } else if (canNextDough(dough) && touched(NEXT_BTN, x, y, ...NEXT_AT, 30)) ctx.go('pound')
     },
     update(dt) {
       t = Math.min(1, t + dt / FADE)
@@ -47,17 +47,21 @@ export function makeDough() {
         c.drawImage(img, 960 - img.width / 2, BOTTOM - img.height)
       }
       c.drawImage(ctx.art.bg_flowers, 0, 0)
+      c.save()
+      c.translate(0, midShift())
       bowlShadow(c)
       if (t < 1) put(before)
       c.globalAlpha = t
       put(nameOf(dough))
       c.globalAlpha = 1
+      c.restore()
       sign(c, ['반', '죽'])
-      panel(c)
-      text(c, '가루', 122, 886, 58, COLOR.signText)
-      text(c, '액체', 122, 1010, 58, COLOR.signText)
-      POWDER_BTN.forEach((b, i) => tile(c, b, POWDERS[i].name, 60, b.id === dough.powder))
-      LIQUID_BTN.forEach((b, i) => tile(c, b, LIQUIDS[i].name, 60, b.id === dough.liquid))
+      panel(c, () => {
+        text(c, '가루', 122, 886, 58, COLOR.signText)
+        text(c, '액체', 122, 1010, 58, COLOR.signText)
+        POWDER_BTN.forEach((b, i) => tile(c, b, POWDERS[i].name, 60, b.id === dough.powder))
+        LIQUID_BTN.forEach((b, i) => tile(c, b, LIQUIDS[i].name, 60, b.id === dough.liquid))
+      })
       nextButton(c, NEXT_BTN, canNextDough(dough))
     },
   }

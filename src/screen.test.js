@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { buttonScale, fit, needTurn, toStage } from './screen.js'
+import { fit, needTurn, toStage, uiScaleFor } from './screen.js'
 
 test('화면 맞추기: 비율 유지, 가운데', () => {
   expect(fit(1920, 1080)).toEqual({ scale: 1, x: 0, y: 0 })
@@ -23,13 +23,13 @@ test('세로로 든 터치 기기만 돌려 달라고 한다', () => {
   expect(needTurn(700, 900, false)).toBe(false) // 컴퓨터의 좁은 창은 돌릴 수 없다
 })
 
-test('휴대폰에서만 버튼을 65%로 줄인다', () => {
-  expect(buttonScale(844, 390, true)).toBe(0.65)
-  expect(buttonScale(390, 844, true)).toBe(0.65)
+test('휴대폰에서만 화면 부품을 70%로 줄인다', () => {
+  expect(uiScaleFor(844, 390, true)).toBe(0.7)
+  expect(uiScaleFor(390, 844, true)).toBe(0.7)
 })
 
 test('PC와 태블릿은 그대로 둔다', () => {
-  expect(buttonScale(1280, 720, false)).toBe(1)
-  expect(buttonScale(844, 390, false)).toBe(1)
-  expect(buttonScale(1024, 768, true)).toBe(1)
+  expect(uiScaleFor(1280, 720, false)).toBe(1)
+  expect(uiScaleFor(844, 390, false)).toBe(1)
+  expect(uiScaleFor(1024, 768, true)).toBe(1)
 })

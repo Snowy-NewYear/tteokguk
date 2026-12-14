@@ -3,7 +3,7 @@ import { POUND } from '../config.js'
 import { doughColor } from '../rules/game.js'
 import { advance, hit, newPound } from '../rules/pound.js'
 import { newPose, poseHit, poseTick } from '../rules/poundPose.js'
-import { COLOR, box, guideCard, panel, pixels, sign, text } from '../ui.js'
+import { COLOR, box, floor, guideCard, panel, pixels, sign, text } from '../ui.js'
 
 const REST = 0.8 // 시간이 끝난 뒤 다음 화면까지 쉬는 시간(초)
 const BAR = { x: 360, y: 912, w: 1120, h: 118 } // 떡메 힘 게이지
@@ -47,12 +47,15 @@ export function makePound() {
     draw(c) {
       const { pound, dough } = ctx.game
       c.drawImage(ctx.art.bg_flowers, 0, 0)
-      pixels(c, ctx.art[`pound_${pose.name}_${doughColor(dough.liquid)}`], 0, 0, 1920, 810)
+      const art = ctx.art[`pound_${pose.name}_${doughColor(dough.liquid)}`]
+      floor(c, art)
+      pixels(c, art, 0, 0, 1920, 810)
       sign(c, ['떡', '방', '아'])
-      panel(c)
-      timer(c, pound.left)
-      gauge(c, pound.gauge)
-      progress(c, Math.min(pound.acc, POUND.need))
+      panel(c, () => {
+        timer(c, pound.left)
+        gauge(c, pound.gauge)
+        progress(c, Math.min(pound.acc, POUND.need))
+      })
       if (guide) {
         guideCard(c, 140, '화면을 빠르게 두드려요!', [
           '두드릴 때마다 떡메를 한 번 쳐요.',

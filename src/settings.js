@@ -1,5 +1,5 @@
 // 설정 창: 오른쪽 위 톱니바퀴를 누르면 게임이 멈추고 열린다 (시안: art-src/mock_settings.py의 "다")
-import { COLOR, box, inside, plate, shrunk, text } from './ui.js'
+import { COLOR, box, inside, plate, soft, text, touched, unzoom, zoom } from './ui.js'
 
 export const GEAR_BTN = { x: 1770, y: 40, w: 110, h: 100 }
 const LEAVE = { x: 540, y: 728, w: 390, h: 112 }
@@ -10,6 +10,9 @@ const ROWS = [
 ]
 const BAR = { x: 800, w: 400 } // 크기 막대
 const SWITCH_X = 1318
+// 휴대폰에서 줄어들 때 붙어 있을 자리
+const GEAR_AT = [1880, 40]
+const CARD_AT = [960, 545]
 const GRAY = 'rgb(176,158,138)'
 
 const GEAR = '....ooo.... .oo.ooo.oo. .ooooooooo. ..ooooooo.. oooo...oooo oooo...oooo oooo...oooo ..ooooooo.. .ooooooooo. .oo.ooo.oo. ....ooo....'.split(' ')
@@ -31,12 +34,13 @@ export function makeSettings({ prefs, inVillage, change, sample, leave }) {
       return open
     },
     // 설정이 받은 누름이면 true (게임으로 보내지 않는다)
-    tap(x, y) {
-      if (inside(GEAR_BTN, x, y)) {
+    tap(sx, sy) {
+      if (touched(GEAR_BTN, sx, sy, ...GEAR_AT, 30)) {
         open = !open
         return true
       }
       if (!open) return false
+      const { x, y } = unzoom(sx, sy, ...CARD_AT, soft())
       if (inside(RESUME, x, y)) open = false
       else if (inside(LEAVE, x, y)) {
         open = false
@@ -54,21 +58,24 @@ export function makeSettings({ prefs, inVillage, change, sample, leave }) {
       return true
     },
     move(x) {
-      if (held) slide(x)
+      if (held) slide(unzoom(x, 0, ...CARD_AT, soft()).x)
     },
     up() {
       if (held?.name === 'fx') sample()
       held = null
     },
     draw(c) {
-      shrunk(c, GEAR_BTN, () => drawGear(c), 1, 0)
+      zoom(c, ...GEAR_AT, () => drawGear(c))
       if (!open) return
       c.fillStyle = 'rgba(60,30,24,0.51)'
       c.fillRect(0, 0, 1920, 1080)
-      card(c)
-      for (const row of ROWS) drawRow(c, row, prefs.get(row.name))
-      bigButton(c, LEAVE, inVillage ? '마을로' : '처음으로', 'rgb(246,226,192)')
-      bigButton(c, RESUME, '계속하기', COLOR.yellow)
+      const draw = () => {
+        card(c)
+        for (const row of ROWS) drawRow(c, row, prefs.get(row.name))
+        bigButton(c, LEAVE, inVillage ? '마을로' : '처음으로', 'rgb(246,226,192)')
+        bigButton(c, RESUME, '계속하기', COLOR.yellow)
+      }
+      zoom(c, ...CARD_AT, draw, soft())
     },
   }
 }
@@ -135,8 +142,6 @@ function drawGear(c) {
 }
 
 function bigButton(c, r, str, color) {
-  shrunk(c, r, () => {
-    plate(c, r, color)
-    text(c, str, r.x + r.w / 2, r.y + r.h / 2, 62, COLOR.brown)
-  })
+  plate(c, r, color)
+  text(c, str, r.x + r.w / 2, r.y + r.h / 2, 62, COLOR.brown)
 }
