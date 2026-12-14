@@ -16,11 +16,11 @@ import { makeSlice } from './scenes/slice.js'
 import { makeStart } from './scenes/start.js'
 import { makeTaste } from './scenes/taste.js'
 import { makeTray } from './scenes/tray.js'
-import { H, W, fit, needTurn, toStage } from './screen.js'
+import { H, W, buttonScale, fit, needTurn, toStage } from './screen.js'
 import { makeSettings } from './settings.js'
 import { makeSound } from './sound.js'
 import { drawTurn } from './turn.js'
-import { COLOR, text } from './ui.js'
+import { COLOR, setButtonScale, text } from './ui.js'
 import { askMusic, askOrientation, exitToVillage, isInVillage } from './village.js'
 
 const canvas = document.getElementById('game')
@@ -100,6 +100,7 @@ function draw() {
   c.fillStyle = COLOR.bg
   c.fillRect(0, 0, w, h)
   if (state === 'play' && turned()) return drawTurn(c, w, h, ctx.art)
+  setButtonScale(buttonScale(w, h, touch.matches))
   const f = fit(w, h)
   c.translate(f.x, f.y)
   c.scale(f.scale, f.scale)

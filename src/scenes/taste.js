@@ -5,7 +5,7 @@ import { makeSteam } from '../art/steam.js'
 import { EXIT_BTN, RESTART_BTN } from '../layout.js'
 import { doughColor, newGame, reviewLines } from '../rules/game.js'
 import { newTaste, splitLine, tapTaste, tasteView, tickTaste } from '../rules/tasteShow.js'
-import { COLOR, box, inside, pixels, sign, text } from '../ui.js'
+import { COLOR, box, inside, pixels, sign, shrunk, text } from '../ui.js'
 
 const DOT = 10
 const READ = 0.6 // 마지막 말씀이 나오고 나서 버튼을 잠가 두는 시간(초). 빨리 누르다 말씀을 놓치지 않게
@@ -112,8 +112,11 @@ function note(c, str) {
   text(c, str, 1715, 980, 44, COLOR.brown)
 }
 
-function endButton(c, { x, y, w, h }, str, size, color) {
-  box(c, x, y + 12, w, h + 2, 22, COLOR.redDark)
-  box(c, x, y, w, h, 22, color)
-  text(c, str, x + w / 2, y + h / 2, size, COLOR.brown)
+function endButton(c, rect, str, size, color) {
+  const { x, y, w, h } = rect
+  shrunk(c, rect, () => {
+    box(c, x, y + 12, w, h + 2, 22, COLOR.redDark)
+    box(c, x, y, w, h, 22, color)
+    text(c, str, x + w / 2, y + h / 2, size, COLOR.brown)
+  })
 }

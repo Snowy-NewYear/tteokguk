@@ -32,8 +32,30 @@ export function text(c, str, x, y, size, color) {
   c.fillText(str, x, y + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2)
 }
 
+// ── 휴대폰에서 버튼 줄이기 ──
+// 보이는 크기만 줄인다. 누르는 범위(rect)는 그대로라서 손가락으로 누르기 어려워지지 않는다
+let buttonK = 1
+export const setButtonScale = (k) => (buttonK = k)
+
+// draw가 그리는 버튼을 줄인다. (ax, ay) = 줄일 때 붙어 있을 자리 (0.5, 0.5 가운데 / 1, 0 오른쪽 위)
+export function shrunk(c, rect, draw, ax = 0.5, ay = 0.5) {
+  if (buttonK === 1) return draw()
+  const x = rect.x + rect.w * ax
+  const y = rect.y + rect.h * ay
+  c.save()
+  c.translate(x, y)
+  c.scale(buttonK, buttonK)
+  c.translate(-x, -y)
+  draw()
+  c.restore()
+}
+
 // 큰 버튼. rect = {x, y, w, h}
 export function button(c, rect, str, size, color = COLOR.yellow) {
+  shrunk(c, rect, () => drawButton(c, rect, str, size, color))
+}
+
+function drawButton(c, rect, str, size, color) {
   box(c, rect.x, rect.y + 13, rect.w, rect.h, 24, COLOR.redDark)
   box(c, rect.x, rect.y, rect.w, rect.h, 24, color)
   text(c, str, rect.x + rect.w / 2, rect.y + rect.h / 2, size, COLOR.brown)
@@ -71,6 +93,10 @@ export function panel(c) {
 
 // 재료 이름 버튼. 고르면 노란색 (정답인지 아닌지는 알려 주지 않는다)
 export function tile(c, rect, str, size, on) {
+  shrunk(c, rect, () => drawTile(c, rect, str, size, on))
+}
+
+function drawTile(c, rect, str, size, on) {
   box(c, rect.x, rect.y + 8, rect.w, rect.h, 12, COLOR.redDark)
   box(c, rect.x, rect.y, rect.w, rect.h, 12, on ? COLOR.yellow : COLOR.tile)
   text(c, str, rect.x + rect.w / 2, rect.y + rect.h / 2, size, COLOR.brown)
@@ -78,6 +104,10 @@ export function tile(c, rect, str, size, on) {
 
 // "다음" 버튼. 아직 누를 수 없으면 흐리게
 export function nextButton(c, rect, enabled) {
+  shrunk(c, rect, () => drawNext(c, rect, enabled), 1, 1)
+}
+
+function drawNext(c, rect, enabled) {
   const ink = enabled ? COLOR.brown : 'rgb(166,148,132)'
   box(c, rect.x, rect.y + 8, rect.w, rect.h, 12, enabled ? COLOR.redDark : 'rgb(190,172,152)')
   box(c, rect.x, rect.y, rect.w, rect.h, 12, enabled ? COLOR.yellow : 'rgb(226,212,192)')
@@ -104,7 +134,9 @@ export function guideCard(c, top, title, lines) {
   text(c, title, 960, top + 98, 80, COLOR.red)
   const middle = (top + 143 + 484) / 2 // 제목과 버튼 사이의 가운데
   lines.forEach((line, i) => text(c, line, 960, middle + (i - (lines.length - 1) / 2) * 62, 50, COLOR.brown))
-  box(c, 760, 496, 400, 106, 16, COLOR.redDark)
-  box(c, 760, 488, 400, 106, 16, COLOR.yellow)
-  text(c, '눌러서 시작', 960, 541, 64, COLOR.brown)
+  shrunk(c, { x: 760, y: 488, w: 400, h: 106 }, () => {
+    box(c, 760, 496, 400, 106, 16, COLOR.redDark)
+    box(c, 760, 488, 400, 106, 16, COLOR.yellow)
+    text(c, '눌러서 시작', 960, 541, 64, COLOR.brown)
+  })
 }
