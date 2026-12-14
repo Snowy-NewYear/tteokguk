@@ -72,7 +72,7 @@ export function makeTray() {
       const order = plates().sort((a, b) => a.y - b.y) // 뒤에 있는 접시부터
       for (const p of order) drawPlate(c, ctx.art, p)
       c.restore()
-      sign(c, ['고', '명'])
+      sign(c, ['재', '료'])
       const picked = ctx.game.soup.toppings
       panel(c, () => TOP_BTN.forEach((b, i) => tile(c, b, TOPPINGS[i].name, 60, picked.includes(b.id))))
       nextButton(c, NEXT_BTN, true)
