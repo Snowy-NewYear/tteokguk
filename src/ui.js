@@ -50,14 +50,54 @@ export function shrunk(c, rect, draw, ax = 0.5, ay = 0.5) {
   c.restore()
 }
 
+// 버튼 판: 금빛 테두리를 두른 도트 판. 화면의 점에 딱 맞춰 칠해서 어떤 크기에서도 또렷하다
+// 모서리는 계단 모양이라 가로로 긴 네모 몇 개로 칠한다. dim = 아직 누를 수 없는 버튼
+const DOT = 6 // 도트 하나의 크기
+const CORNER = [3, 1, 1] // 위에서부터 한 줄마다 안으로 들어간 도트 개수
+export function plate(c, rect, color, dim = false) {
+  const m = c.getTransform()
+  const u = Math.max(1, Math.round(DOT * m.a))
+  const left = Math.round(rect.x * m.a + m.e)
+  const top = Math.round(rect.y * m.d + m.f)
+  const w = Math.round((rect.x + rect.w) * m.a + m.e) - left
+  const h = Math.round((rect.y + rect.h) * m.d + m.f) - top
+  // 가장자리에서 d도트 들어간 판. from~to = 그중 칠할 높이
+  const fill = (d, style, dy = 0, from = 0, to = Infinity) => {
+    c.fillStyle = style
+    const high = h - d * u * 2
+    const row = (y, tall, cut) => {
+      const a = Math.max(y, from)
+      const b = Math.min(y + tall, to)
+      if (b > a) c.fillRect(left + (d + cut) * u, top + d * u + a + dy, w - (d + cut) * u * 2, b - a)
+    }
+    CORNER.forEach((cut, i) => {
+      row(i * u, u, cut)
+      row(high - (i + 1) * u, u, cut)
+    })
+    row(CORNER.length * u, high - CORNER.length * u * 2, 0)
+  }
+  c.save()
+  c.setTransform(1, 0, 0, 1, 0, 0)
+  const line = dim ? 'rgb(176,158,140)' : COLOR.brown
+  fill(0, dim ? 'rgb(176,158,140)' : COLOR.redDark, u) // 그림자
+  fill(0, line)
+  fill(1, dim ? 'rgb(206,190,170)' : 'rgb(226,160,84)') // 테두리
+  if (!dim) fill(1, 'rgb(255,226,164)', 0, 0, u) // 테두리 윗줄
+  fill(2, color)
+  if (!dim) {
+    fill(2, 'rgba(255,255,255,0.55)', 0, 0, u) // 윗면의 빛
+    fill(2, 'rgba(150,84,40,0.22)', 0, h - u * 5, h) // 아랫면의 그늘
+  }
+  c.restore()
+}
+
 // 큰 버튼. rect = {x, y, w, h}
 export function button(c, rect, str, size, color = COLOR.yellow) {
   shrunk(c, rect, () => drawButton(c, rect, str, size, color))
 }
 
 function drawButton(c, rect, str, size, color) {
-  box(c, rect.x, rect.y + 13, rect.w, rect.h, 24, COLOR.redDark)
-  box(c, rect.x, rect.y, rect.w, rect.h, 24, color)
+  plate(c, rect, color)
   text(c, str, rect.x + rect.w / 2, rect.y + rect.h / 2, size, COLOR.brown)
 }
 
@@ -97,8 +137,7 @@ export function tile(c, rect, str, size, on) {
 }
 
 function drawTile(c, rect, str, size, on) {
-  box(c, rect.x, rect.y + 8, rect.w, rect.h, 12, COLOR.redDark)
-  box(c, rect.x, rect.y, rect.w, rect.h, 12, on ? COLOR.yellow : COLOR.tile)
+  plate(c, rect, on ? COLOR.yellow : COLOR.tile)
   text(c, str, rect.x + rect.w / 2, rect.y + rect.h / 2, size, COLOR.brown)
 }
 
@@ -109,8 +148,7 @@ export function nextButton(c, rect, enabled) {
 
 function drawNext(c, rect, enabled) {
   const ink = enabled ? COLOR.brown : 'rgb(166,148,132)'
-  box(c, rect.x, rect.y + 8, rect.w, rect.h, 12, enabled ? COLOR.redDark : 'rgb(190,172,152)')
-  box(c, rect.x, rect.y, rect.w, rect.h, 12, enabled ? COLOR.yellow : 'rgb(226,212,192)')
+  plate(c, rect, enabled ? COLOR.yellow : 'rgb(226,212,192)', !enabled)
   text(c, '다음', rect.x + 106, rect.y + 64, 62, ink)
   c.fillStyle = ink
   c.beginPath()
@@ -134,9 +172,9 @@ export function guideCard(c, top, title, lines) {
   text(c, title, 960, top + 98, 80, COLOR.red)
   const middle = (top + 143 + 484) / 2 // 제목과 버튼 사이의 가운데
   lines.forEach((line, i) => text(c, line, 960, middle + (i - (lines.length - 1) / 2) * 62, 50, COLOR.brown))
-  shrunk(c, { x: 760, y: 488, w: 400, h: 106 }, () => {
-    box(c, 760, 496, 400, 106, 16, COLOR.redDark)
-    box(c, 760, 488, 400, 106, 16, COLOR.yellow)
+  const start = { x: 760, y: 488, w: 400, h: 106 }
+  shrunk(c, start, () => {
+    plate(c, start, COLOR.yellow)
     text(c, '눌러서 시작', 960, 541, 64, COLOR.brown)
   })
 }

@@ -23,9 +23,9 @@ test('세로로 든 터치 기기만 돌려 달라고 한다', () => {
   expect(needTurn(700, 900, false)).toBe(false) // 컴퓨터의 좁은 창은 돌릴 수 없다
 })
 
-test('휴대폰에서만 버튼을 80%로 줄인다', () => {
-  expect(buttonScale(844, 390, true)).toBe(0.8)
-  expect(buttonScale(390, 844, true)).toBe(0.8)
+test('휴대폰에서만 버튼을 65%로 줄인다', () => {
+  expect(buttonScale(844, 390, true)).toBe(0.65)
+  expect(buttonScale(390, 844, true)).toBe(0.65)
 })
 
 test('PC와 태블릿은 그대로 둔다', () => {

@@ -88,7 +88,7 @@ async function load() {
 }
 
 function resize() {
-  const ratio = Math.min(window.devicePixelRatio || 1, 2) // 아주 촘촘한 화면은 2배까지만 (느려지지 않게)
+  const ratio = Math.min(window.devicePixelRatio || 1, 3) // 요즘 휴대폰은 3배로 촘촘하다. 그보다 낮게 그리면 흐려 보인다
   canvas.width = Math.round(window.innerWidth * ratio)
   canvas.height = Math.round(window.innerHeight * ratio)
 }

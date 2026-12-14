@@ -17,5 +17,5 @@ export const toStage = (f, clientX, clientY) => ({
 // "가로로 돌려 주세요"를 띄울지. 돌릴 수 있는 터치 기기에서만
 export const needTurn = (winW, winH, touch) => touch && winH > winW
 
-// 버튼을 얼마나 줄여 보일지: 휴대폰에서는 버튼이 너무 커 보여서 80%로 줄인다 (PC와 태블릿은 그대로)
-export const buttonScale = (winW, winH, touch) => (touch && Math.min(winW, winH) < 500 ? 0.8 : 1)
+// 버튼을 얼마나 줄여 보일지: 휴대폰에서는 버튼이 너무 커 보여서 65%로 줄인다 (PC와 태블릿은 그대로)
+export const buttonScale = (winW, winH, touch) => (touch && Math.min(winW, winH) < 500 ? 0.65 : 1)

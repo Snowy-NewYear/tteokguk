@@ -1,5 +1,5 @@
 // 설정 창: 오른쪽 위 톱니바퀴를 누르면 게임이 멈추고 열린다 (시안: art-src/mock_settings.py의 "다")
-import { COLOR, box, inside, shrunk, text } from './ui.js'
+import { COLOR, box, inside, plate, shrunk, text } from './ui.js'
 
 export const GEAR_BTN = { x: 1770, y: 40, w: 110, h: 100 }
 const LEAVE = { x: 540, y: 728, w: 390, h: 112 }
@@ -130,15 +130,13 @@ function drawRow(c, { name, label, y }, { on, v }) {
 
 function drawGear(c) {
   const { x, y, w, h } = GEAR_BTN
-  box(c, x, y + 13, w, h, 24, COLOR.redDark)
-  box(c, x, y, w, h, 24, COLOR.cream)
+  plate(c, GEAR_BTN, COLOR.cream)
   dots(c, GEAR, x + w / 2, y + h / 2, 6, COLOR.brown)
 }
 
 function bigButton(c, r, str, color) {
   shrunk(c, r, () => {
-    box(c, r.x, r.y + 14, r.w, r.h, 30, COLOR.redDark)
-    box(c, r.x, r.y, r.w, r.h, 30, color)
+    plate(c, r, color)
     text(c, str, r.x + r.w / 2, r.y + r.h / 2, 62, COLOR.brown)
   })
 }
