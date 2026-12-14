@@ -106,13 +106,13 @@ function bubble(c, lines) {
     c.lineTo(590 - k * 2, 343 + k)
     c.fill()
   }
-  lines.forEach((line, i) => text(c, line, 464, 225 + (i - (lines.length - 1) / 2) * 70, 56, COLOR.brown))
+  lines.forEach((line, i) => text(c, line, 464, 225 + (i - (lines.length - 1) / 2) * 76, 72, COLOR.brown, 'hand'))
 }
 
 function note(c, str) {
   box(c, 1545, 948, 340, 82, 18, COLOR.redDark)
   box(c, 1545, 940, 340, 80, 18, COLOR.cream)
-  text(c, str, 1715, 980, 44, COLOR.brown)
+  text(c, str, 1715, 980, 40, COLOR.brown, 'body')
 }
 
 function endButton(c, rect, str, size, color) {

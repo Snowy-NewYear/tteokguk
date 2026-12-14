@@ -40,4 +40,8 @@ npm run dev
 
 ## 글꼴
 
-[Jua](https://fonts.google.com/specimen/Jua) (SIL Open Font License)
+눈꽃마을 맵과 같은 파일 세 가지 (`src/fonts`)
+
+- 배민 을지로체: 제목, 간판, 버튼
+- [프리텐다드](https://github.com/orioncactus/pretendard) (SIL Open Font License): 안내 글, 숫자
+- 학교안심 꼬꼬마: 훈장님 말씀

@@ -1,6 +1,5 @@
 // 게임의 시작점: 글꼴과 그림을 불러오고, 매 순간 지금 화면을 그린다
-import '@fontsource/jua/korean-400.css'
-import '@fontsource/jua/latin-400.css'
+import './fonts/fonts.css'
 import './style.css'
 import { loadArt } from './art/load.js'
 import { ART } from './art/manifest.js'
@@ -20,7 +19,7 @@ import { H, W, fit, needTurn, toStage, uiScaleFor } from './screen.js'
 import { makeSettings } from './settings.js'
 import { makeSound } from './sound.js'
 import { drawTurn } from './turn.js'
-import { COLOR, setUiScale, text } from './ui.js'
+import { COLOR, FONT, setUiScale, text } from './ui.js'
 import { askMusic, askOrientation, exitToVillage, isInVillage } from './village.js'
 
 const canvas = document.getElementById('game')
@@ -74,7 +73,7 @@ async function load() {
   progress = 0
   try {
     // 글꼴은 실패해도 기본 글꼴로 할 수 있으니 기다리기만 한다
-    const font = document.fonts.load('40px Jua', '떡국 Aa').catch(() => {})
+    const font = Promise.all(Object.values(FONT).map((f) => document.fonts.load(f, '떡국 Aa'))).catch(() => {})
     ctx.art = await loadArt(ART, (v) => (progress = v))
     await font
     state = 'play'
@@ -111,7 +110,7 @@ function draw() {
   if (state === 'play') {
     manager.draw(c)
     settings.draw(c)
-  } else if (state === 'loading') text(c, `불러오는 중... ${Math.round(progress * 100)}%`, 960, 540, 72, COLOR.brown)
+  } else if (state === 'loading') text(c, `불러오는 중... ${Math.round(progress * 100)}%`, 960, 540, 64, COLOR.brown, 'body')
   else {
     text(c, '그림을 불러오지 못했어요', 960, 490, 84, COLOR.brown)
     text(c, '눌러서 다시 시도', 960, 610, 64, COLOR.red)

@@ -22,14 +22,23 @@ export function box(c, x, y, w, h, r, color) {
   c.fill()
 }
 
+// 글씨체 세 가지: title 을지로체(제목·간판·버튼), body 프리텐다드(안내·숫자), hand 꼬꼬마(훈장님 말씀)
+export const FONT = { title: '400 1px Title, sans-serif', body: '700 1px Body, sans-serif', hand: '400 1px Hand, sans-serif' }
+
 // (x, y)를 글자의 가운데로 해서 쓴다
-export function text(c, str, x, y, size, color) {
-  c.font = `${size}px Jua`
+export function text(c, str, x, y, size, color, font = 'title') {
+  c.font = FONT[font].replace('1px', `${size}px`)
   c.textAlign = 'center'
   c.textBaseline = 'alphabetic'
   c.fillStyle = color
-  const m = c.measureText(str)
-  c.fillText(str, x, y + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2)
+  // 글씨체마다 위아래 여백이 달라서, 꽉 찬 글자 "를"의 실제 높이로 가운데를 맞춘다
+  const m = c.measureText('를')
+  const down = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2
+  c.fillText(str, x, y + down)
+  if (font !== 'hand') return
+  c.strokeStyle = color // 손글씨는 획이 가늘어서 살짝 두껍게
+  c.lineWidth = size / 40
+  c.strokeText(str, x, y + down)
 }
 
 // ── 휴대폰에서 줄이기 ──
@@ -198,7 +207,7 @@ function drawGuide(c, top, title, lines) {
   c.stroke()
   text(c, title, 960, top + 98, 80, COLOR.red)
   const middle = (top + 143 + 484) / 2 // 제목과 버튼 사이의 가운데
-  lines.forEach((line, i) => text(c, line, 960, middle + (i - (lines.length - 1) / 2) * 62, 50, COLOR.brown))
+  lines.forEach((line, i) => text(c, line, 960, middle + (i - (lines.length - 1) / 2) * 62, 46, COLOR.brown, 'body'))
   const start = { x: 760, y: 488, w: 400, h: 106 }
   plate(c, start, COLOR.yellow)
   text(c, '눌러서 시작', 960, 541, 64, COLOR.brown)

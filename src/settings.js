@@ -119,7 +119,7 @@ function card(c) {
 function drawRow(c, { name, label, y }, { on, v }) {
   const ink = on ? COLOR.brown : GRAY
   dots(c, ICON[name], 572, y, 5, ink)
-  text(c, label, 680, y, 50, ink)
+  text(c, label, 680, y, 46, ink, 'body')
   // 크기 막대와 손잡이
   const x = BAR.x + BAR.w * v
   box(c, BAR.x, y - 9, BAR.w, 18, 9, 'rgb(228,208,176)')

@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest'
-import { midShift, panelTop, plate, setUiScale, touched, zoom } from './ui.js'
+import { midShift, panelTop, plate, setUiScale, text, touched, zoom } from './ui.js'
 
 // 크기 바꾸기만 흉내 내는 붓: 그린 자리가 실제로 어디에 놓이는지 계산한다
 function brush() {
@@ -74,4 +74,21 @@ it('판은 정한 자리 안에 그리고, 그림자만 아래로 조금 나온�
   expect(Math.max(...c.rects.map((r) => r[0] + r[2]))).toBe(500)
   expect(Math.min(...c.rects.map((r) => r[1]))).toBe(200)
   expect(Math.max(...c.rects.map((r) => r[1] + r[3]))).toBeLessThanOrEqual(312)
+})
+
+it('글씨체를 골라 쓰고, 글자를 정한 자리의 가운데에 놓는다', () => {
+  const drawn = []
+  const c = {
+    measureText: () => ({ actualBoundingBoxAscent: 30, actualBoundingBoxDescent: 10 }),
+    fillText: (str, x, y) => drawn.push([c.font, x, y]),
+    strokeText() {},
+  }
+  text(c, '시작', 100, 200, 40, 'red')
+  text(c, '안내', 100, 200, 40, 'red', 'body')
+  text(c, '말씀', 100, 200, 40, 'red', 'hand')
+  expect(drawn).toEqual([
+    ['400 40px Title, sans-serif', 100, 210],
+    ['700 40px Body, sans-serif', 100, 210],
+    ['400 40px Hand, sans-serif', 100, 210],
+  ])
 })

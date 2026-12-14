@@ -67,15 +67,15 @@ export function makePound() {
 }
 
 function timer(c, left) {
-  text(c, '남은 시간', 170, 862, 46, COLOR.signText)
+  text(c, '남은 시간', 170, 862, 42, COLOR.signText, 'body')
   box(c, 40, 896, 260, 148, 14, COLOR.redDark)
-  text(c, `${left.toFixed(1)}초`, 170, 968, 92, COLOR.tile)
+  text(c, `${left.toFixed(1)}초`, 170, 968, 80, COLOR.tile, 'body')
 }
 
 function gauge(c, value) {
   const { x, y, w, h } = BAR
   const line = x + w * POUND.line
-  text(c, '떡메 힘', 430, 862, 46, COLOR.signText)
+  text(c, '떡메 힘', 430, 862, 42, COLOR.signText, 'body')
   box(c, x - 10, y - 10, w + 20, h + 20, 26, COLOR.redDark)
   c.save()
   c.beginPath()
@@ -90,12 +90,12 @@ function gauge(c, value) {
   c.fillStyle = COLOR.brown
   c.fillRect(line - 5, y - 26, 10, h + 36)
   box(c, line - 84, y - 82, 168, 60, 12, COLOR.brown)
-  text(c, '목표선', line, y - 52, 44, COLOR.tile)
+  text(c, '목표선', line, y - 52, 40, COLOR.tile, 'body')
 }
 
 // 목표선 위에 있던 시간. 한 칸이 1초
 function progress(c, acc) {
-  text(c, '목표선 위 시간', 1710, 862, 46, COLOR.signText)
+  text(c, '목표선 위 시간', 1710, 862, 42, COLOR.signText, 'body')
   for (let i = 0; i < POUND.need; i++) {
     const x = 1540 + i * 88
     const full = Math.min(Math.max(acc - i, 0), 1)
@@ -104,5 +104,5 @@ function progress(c, acc) {
     c.fillStyle = COLOR.yellow
     c.fillRect(x + 6, 918 + 66 * (1 - full), 66, 66 * full)
   }
-  text(c, `${acc.toFixed(1)} / ${POUND.need}초`, 1710, 1024, 46, COLOR.tile)
+  text(c, `${acc.toFixed(1)} / ${POUND.need}초`, 1710, 1024, 42, COLOR.tile, 'body')
 }

@@ -25,7 +25,7 @@ export function drawTurn(c, w, h, art) {
   pixels(c, bowl, -150, -bh / 2, 300, bh)
   turnArrow(c)
   text(c, '가로로 돌려 주세요', 0, 580, 118, COLOR.brown)
-  text(c, '떡국은 넓은 상에서 만들어요', 0, 710, 58, COLOR.brownSoft)
+  text(c, '떡국은 넓은 상에서 만들어요', 0, 710, 68, COLOR.brownSoft, 'hand')
   c.restore()
 }
 

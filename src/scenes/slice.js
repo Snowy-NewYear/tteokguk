@@ -82,12 +82,12 @@ export function makeSlice() {
 
       sign(c, ['썰', '기'], 455) // 가래떡을 가리지 않게 짧게
       panel(c, () => {
-        text(c, '가래떡', 170, 862, 46, COLOR.signText)
+        text(c, '가래떡', 170, 862, 42, COLOR.signText, 'body')
         box(c, 40, 896, 260, 148, 14, COLOR.redDark)
-        text(c, `${s.row + 1} / ${SLICE.rows}줄`, 170, 968, 72, COLOR.tile)
+        text(c, `${s.row + 1} / ${SLICE.rows}줄`, 170, 968, 64, COLOR.tile, 'body')
         box(c, 350, 896, 940, 148, 18, COLOR.redDark)
         box(c, 350, 888, 940, 146, 18, COLOR.tile)
-        text(c, s.cut ? '가래떡을 썰고 있어요' : '파란 띠가 눈금에 닿을 때 한 번 눌러요!', 820, 960, 54, COLOR.brown)
+        text(c, s.cut ? '가래떡을 썰고 있어요' : '파란 띠가 눈금에 닿을 때 한 번 눌러요!', 820, 960, 48, COLOR.brown, 'body')
         // 다 썬 줄만 아래 판에 놓는다
         dishes(c, art, color, s.cut && count < rowPieces(good).length ? s.results.slice(0, -1) : s.results)
       })
@@ -121,7 +121,7 @@ function drawRope(c, img, { tip, tail }) {
 }
 
 function dishes(c, art, color, results) {
-  text(c, '지금까지 썬 떡', 1610, 862, 46, COLOR.signText)
+  text(c, '지금까지 썬 떡', 1610, 862, 42, COLOR.signText, 'body')
   for (let i = 0; i < SLICE.rows; i++) {
     const x = 1340 + i * 184
     box(c, x, 896, 172, 148, 14, COLOR.redDark)
