@@ -76,11 +76,10 @@ test('썰기: 칼이 닿을 때마다 촥. 잘 썬 부분과 잘못 썬 부분 �
   expect(played).toHaveLength(good + partPieces(1, false).length)
 })
 
-test('시식: 기침할 때마다 콜록 두 번, 누르기 전에는 조용', () => {
+test('시식: 실패해도 소리 없이 입만 가린다', () => {
   open(makeTaste)
   run(2)
-  expect(played).toEqual([])
   s.tap()
   run(7)
-  expect(played).toEqual(['cough', 'cough'])
+  expect(played).toEqual([])
 })

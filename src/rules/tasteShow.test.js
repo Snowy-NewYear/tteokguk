@@ -25,9 +25,10 @@ test('결과가 나오기 전 얼굴은 성공과 실패가 같다', () => {
   expect(faces(true, 3.7)).toEqual(faces(false, 3.7))
 })
 
-test('실패하면 두 번 기침하고 못마땅한 얼굴로 말한다', () => {
+test('실패하면 손으로 입을 가렸다가 못마땅한 얼굴로 말한다', () => {
   const seen = faces(false, 6)
-  expect(seen.filter((f, i) => f === 'cough' && seen[i - 1] !== 'cough')).toHaveLength(2)
+  expect(seen).toContain('cover')
+  expect(seen.indexOf('cover')).toBeLessThan(seen.indexOf('hmm'))
   expect(seen.at(-1)).toBe('hmm')
 })
 
@@ -43,9 +44,9 @@ test('대사가 하나뿐이면 바로 다시 만들기', () => {
   expect(tasteView(toLines(newTaste(false, 1)))).toMatchObject({ line: 0, canRestart: true })
 })
 
-test('성공이면 기침하지 않고 웃은 뒤 몇 숟갈 더 먹는다', () => {
+test('성공이면 입을 가리지 않고 웃은 뒤 몇 숟갈 더 먹는다', () => {
   const seen = faces(true, 40)
-  expect(seen).not.toContain('cough')
+  expect(seen).not.toContain('cover')
   expect(seen).not.toContain('hmm')
   expect(seen.filter((f, i) => f === 'bite' && seen[i - 1] !== 'bite').length).toBeGreaterThan(2)
   expect(seen.at(-1)).toBe('happy')

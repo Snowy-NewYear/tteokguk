@@ -10,7 +10,6 @@ import { COLOR, FONT, box, pixels, plate, sign, soft, text, touched, zoom } from
 const DOT = 10
 const END_AT = [1885, 1040] // 휴대폰에서 오른쪽 아래 버튼들이 줄어들 때 붙어 있을 자리
 const READ = 0.6 // 마지막 말씀이 나오고 나서 버튼을 잠가 두는 시간(초). 빨리 누르다 말씀을 놓치지 않게
-const CRUMB = { white: 'rgb(252,240,230)', honey: 'rgb(252,218,160)', buldak: 'rgb(247,165,128)' }
 
 export function makeTaste() {
   let ctx
@@ -41,9 +40,7 @@ export function makeTaste() {
     update(dt) {
       time += dt
       if (tasteView(show).canRestart) shownFor += dt
-      const was = tasteView(show).face
       show = tickTaste(show, dt)
-      if (tasteView(show).face === 'cough' && was !== 'cough') ctx.play('cough')
     },
     draw(c) {
       const { art } = ctx
@@ -59,10 +56,7 @@ export function makeTaste() {
       full(art.taste_table) // 작업대가 훈장님 앞에 온다
       pixels(c, bowl, 680, 625, bowl.width * 5, bowl.height * 5)
       if (face === 'bite') full(art[`spoon_${color}`])
-      if (face === 'cough') {
-        full(art.cough_puff)
-        crumbs(c, CRUMB[color])
-      }
+      if (face === 'cover') pixels(c, art.sweat, 0, hop * 20, 1920, 1080) // 땀방울도 몸과 함께 움찔
       if (face === 'happy') full(art.sparkle)
       full(steam(time, face !== 'bite'))
 
@@ -81,18 +75,6 @@ export function makeTaste() {
         else if (line >= 0) note(c, '누르면 다음 말씀')
       })
     },
-  }
-}
-
-// 기침할 때 튀는 떡 부스러기
-function crumbs(c, color) {
-  for (const [x, y, w] of [[47, 53, 3], [43, 62, 2], [50, 68, 2], [37, 57, 2]]) {
-    const rect = (dx, dy, ww, hh) => c.fillRect((x + dx) * DOT, (y + dy) * DOT, ww * DOT, hh * DOT)
-    c.fillStyle = 'rgb(115,61,46)'
-    rect(0, -1, w + 1, w + 2)
-    rect(-1, 0, w + 3, w)
-    c.fillStyle = color
-    rect(0, 0, w + 1, w)
   }
 }
 

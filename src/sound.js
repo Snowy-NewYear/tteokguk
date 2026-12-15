@@ -43,19 +43,6 @@ function noise(a, out, t, { freq, to = freq, q = 1, dur, gain, attack = 0.003, t
   n.start(t, Math.random() * 0.4, dur + 0.02)
 }
 
-// 목소리 한 마디: 떨리는 음 + 입 모양(두 군데 울림) + 숨소리
-function voice(a, out, t, { from, to, dur, gain, mouth }) {
-  for (const [freq, share] of mouth) {
-    const f = a.createBiquadFilter()
-    f.type = 'bandpass'
-    f.Q.value = 4
-    f.frequency.setValueAtTime(freq, t)
-    f.connect(out)
-    tone(a, f, t, { from, to, dur, gain: gain * share, attack: 0.012, type: 'sawtooth' })
-    noise(a, f, t, { freq, q: 0.7, dur: dur * 0.8, gain: gain * share * 1.4, attack: 0.006 })
-  }
-}
-
 export const SOUNDS = {
   // 톡: 접시 놓기
   plate(a, out, t) {
@@ -91,15 +78,6 @@ export const SOUNDS = {
     noise(a, out, t, { freq: 4200, to: 2400, q: 0.7, dur: 0.07, gain: 0.95, attack: 0.008 })
     noise(a, out, t + 0.03, { freq: 1300, q: 1.5, dur: 0.045, gain: 0.85 })
     tone(a, out, t + 0.03, { from: 420, to: 230, dur: 0.05, gain: 0.57, type: 'triangle' })
-  },
-  // 콜록: 기침 한 번 (콜 + 록). 작고 귀여운 목소리
-  cough(a, out, t) {
-    const pitch = 1.45 // 목소리 높이. 작아질수록 낮고 굵다
-    const mouth = (f1, f2) => [[f1 * pitch, 1], [f2 * pitch, 0.55]]
-    noise(a, out, t, { freq: 1700 * pitch, to: 1100 * pitch, q: 0.8, dur: 0.05, gain: 0.95 })
-    voice(a, out, t + 0.02, { from: 330 * pitch, to: 235 * pitch, dur: 0.13, gain: 2.09, mouth: mouth(560, 1150) })
-    noise(a, out, t + 0.17, { freq: 1300 * pitch, to: 900 * pitch, q: 0.8, dur: 0.04, gain: 0.57 })
-    voice(a, out, t + 0.18, { from: 280 * pitch, to: 190 * pitch, dur: 0.14, gain: 1.61, mouth: mouth(480, 980) })
   },
 }
 

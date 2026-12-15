@@ -39,8 +39,8 @@ test('떡방아와 썰기 그림이 떡 색마다 있다', () => {
 })
 
 test('시식 그림과 얼굴 9장, 그릇에 올릴 조각이 있다', () => {
-  has(['calm', 'bite', 'chew1', 'chew2', 'think', 'happy', 'wince', 'cough', 'hmm'].map((f) => `face_${f}`))
-  has(['taste_bg', 'taste_table', 'cough_puff', 'sparkle'])
+  has(['calm', 'bite', 'chew1', 'chew2', 'think', 'happy', 'cover', 'hmm'].map((f) => `face_${f}`))
+  has(['taste_bg', 'taste_table', 'sweat', 'sparkle'])
   has(['white', 'honey', 'buldak'].flatMap((c) => [`spoon_${c}`, `tt_${c}_0`, `tt_${c}_1`, `tt_${c}_2`]))
   has(ids(TOPPINGS).map((id) => `ck_${id}_0`))
 })

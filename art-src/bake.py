@@ -5,6 +5,7 @@ import os, shutil, sys
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 import mock_tray, mock_dough, mock_pound, mock_slice, mock_start_pot, mock_taste as t
+import mock_cover  # 시식 실패 때 입 가리는 얼굴과 땀방울을 mock_taste에 더한다
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','public','art'); ART=[]
 def dots(name,im): im.save(os.path.join(OUT,name+'.png'),optimize=True); ART.append(name+'.png')
 def smooth(name,im): im.save(os.path.join(OUT,name+'.webp'),quality=90,method=6); ART.append(name+'.webp')
@@ -43,7 +44,7 @@ def pound_slice():
         for good in (True,False):                                                           # 아래 판의 "지금까지 썬 떡" 그림
             im=Image.new('RGBA',(26,20),(0,0,0,0)); mock_slice.dish(ImageDraw.Draw(im),good,hi,lo); dots(f"done_{c}_{'good' if good else 'bad'}",im)
 def taste():
-    for f in ('calm','bite','chew1','chew2','think','happy','wince','cough','hmm'): dots('face_'+f,t.teacher(f))
+    for f in ('calm','bite','chew1','chew2','think','happy','cover','hmm'): dots('face_'+f,t.teacher(f))
     keep=t.teacher,t.bowl,t.tteok; none=Image.new('RGBA',(32,42),(0,0,0,0))
     t.teacher=lambda f:none; t.bowl=lambda **k:none; t.tteok=lambda *a:None                 # 훈장님, 그릇, 떡 부스러기를 빼고 그린다
     stage=lambda face,liq='물':small(t.stage(face,dict(liq=liq)))
@@ -51,7 +52,7 @@ def taste():
     def only(im):                                                                           # 배경과 달라진 도트만 남긴다
         a=np.asarray(im).copy(); a[(a==np.asarray(base)).all(-1)]=0; return Image.fromarray(a)
     for c,liq in COLOR.items(): dots('spoon_'+c,only(stage('bite',liq)))
-    dots('cough_puff',only(stage('cough'))); dots('sparkle',only(stage('happy'))); t.teacher,t.bowl,t.tteok=keep
+    dots('sweat',only(stage('cover'))); dots('sparkle',only(stage('happy'))); t.teacher,t.bowl,t.tteok=keep
 def bowl():
     for c,liq in COLOR.items():
         for k in range(3): smooth(f'tt_{c}_{k}',t.piece(k,liq,1,0,0))                       # 두께·크기·뒤집기·기울기는 게임에서

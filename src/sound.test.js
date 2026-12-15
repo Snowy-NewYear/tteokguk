@@ -37,8 +37,8 @@ function fakeAudio(state = 'running') {
   return { Audio, made }
 }
 
-test('정한 소리 일곱 가지가 모두 소리를 낸다', () => {
-  expect(Object.keys(SOUNDS).sort()).toEqual(['chop', 'cough', 'flip', 'liquid', 'plate', 'powder', 'thump'])
+test('정한 소리 여섯 가지가 모두 소리를 낸다', () => {
+  expect(Object.keys(SOUNDS).sort()).toEqual(['chop', 'flip', 'liquid', 'plate', 'powder', 'thump'])
   for (const name of Object.keys(SOUNDS)) {
     const { Audio, made } = fakeAudio()
     const sound = makeSound(Audio)
