@@ -42,7 +42,7 @@ export const canNextDough = (dough) => dough.powder !== null && dough.liquid !==
 
 export const doughOk = (dough) => dough.powder === RECIPE.powder && dough.liquid === RECIPE.liquid
 
-// ── 히든 메뉴: 맞으면 그 이름('malatang', 'sujebi'), 아니면 null ──
+// ── 히든 메뉴: 맞으면 그 이름('sujebi'), 아니면 null ──
 export function hiddenMenu(soup, dough) {
   const same = (a, b) => a.length === b.length && a.every((id) => b.includes(id))
   const hit = Object.entries(HIDDEN).find(

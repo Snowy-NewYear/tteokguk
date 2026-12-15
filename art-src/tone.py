@@ -10,7 +10,7 @@ FOOD = {
   'kadaif': (None, .82, .92), 'kimchi': (None, .80, .90), 'sausage': (190, .78, .90),
   'corn_cheese_tteok': (170, .85, .92), 'clam': (225, .95, .95), 'beef': (165, .90, .92),
   # 히든 메뉴 재료 (2026-12-15)
-  'potato': (None, .85, .92), 'zucchini': (None, .82, .92), 'onion': (None, .85, .92), 'glass_noodle': (None, .85, .92), 'fish_ball': (None, .80, .92), 'mala_sauce': (None, .80, .92),
+  'potato': (None, .85, .92), 'zucchini': (None, .82, .92), 'onion': (None, .85, .92),
 }
 BOWL = ['bowl_empty', 'broth_beef', 'broth_anchovy', 'broth_milk']
 LIGHT = np.array([1.0, .985, .955])       # 공통으로 입히는 따뜻한 빛

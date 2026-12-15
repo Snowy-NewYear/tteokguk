@@ -11,12 +11,11 @@ SHEETS = {
   '3-toppings-b': (3, 3, ['mala', None, 'sausage', 'shrimp', 'kimchi', 'carrot', 'cabbage', 'enoki', 'tteok']),
   '4-finished': (1, 1, ['finished']),
   '5-toppings-c': (2, 2, ['corn_cheese_tteok', 'sweet_potato_tteok', 'clam', 'beef']),
-  # 히든 메뉴 재료 (사용자 그림 2026-12-15). 마라탕 그림은 3x3, 수제비 그림은 위 3개 아래 2개라 아래 BOXES로 자른다
-  '7-malatang': (3, 3, [None, None, None, None, None, None, 'glass_noodle', 'fish_ball', 'mala_sauce']),
 }
+# 히든 메뉴 수제비 재료 (사용자 그림 2026-12-15). 위 3개 아래 2개라 아래 BOXES로 자른다 (마라탕 그림은 쓰지 않기로 해서 뺐다)
 # 칸이 고르지 않은 그림: 이름별로 자를 네모 (왼쪽, 위, 오른쪽, 아래 비율)
 BOXES = {
-  '6-sujebi': {'potato': (0, 0, .34, .5), 'zucchini': (.34, 0, .66, .5), 'onion': (.66, 0, 1, .5), 'shiitake': (0, .5, .5, 1), 'chili': (.5, .5, 1, 1)},
+  '6-sujebi': {'potato': (0, 0, .34, .5), 'zucchini': (.34, 0, .66, .5), 'onion': (.66, 0, 1, .5)},
 }
 for sheet, (cols, rows, names) in SHEETS.items():
     a = np.asarray(Image.open(f'{HERE}/{sheet}.webp').convert('RGBA')).copy()

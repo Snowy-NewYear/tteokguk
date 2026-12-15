@@ -6,16 +6,15 @@ import mock from './trayLayout.fixture.json' // 확정한 시안(mock_tray.py)�
 const ids = (list) => list.map((v) => v.id)
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
 
-// 고명은 15개라 세 줄이 되어 조금 낮다 (누르는 범위는 둘레 7칸 더 넓다)
 test.each([
-  ['국물', BROTH_BTN, BROTHS, 100],
-  ['고명', TOP_BTN, TOPPINGS, 78],
-  ['반죽', [...POWDER_BTN, ...LIQUID_BTN], [...POWDERS, ...LIQUIDS], 100],
-])('%s 버튼: 재료마다 하나, 화면 안, 안 겹침, 누르기 좋은 크기', (_, buttons, items, low) => {
+  ['국물', BROTH_BTN, BROTHS],
+  ['고명', TOP_BTN, TOPPINGS],
+  ['반죽', [...POWDER_BTN, ...LIQUID_BTN], [...POWDERS, ...LIQUIDS]],
+])('%s 버튼: 재료마다 하나, 화면 안, 안 겹침, 누르기 좋은 크기', (_, buttons, items) => {
   expect(ids(buttons)).toEqual(ids(items))
   const all = [...buttons, NEXT_BTN]
   all.forEach((a, i) => {
-    expect(a.h).toBeGreaterThanOrEqual(a === NEXT_BTN ? 100 : low)
+    expect(a.h).toBeGreaterThanOrEqual(100)
     expect(a.x >= 0 && a.y >= 0 && a.x + a.w <= 1920 && a.y + a.h <= 1080).toBe(true)
     all.slice(i + 1).forEach((b) => expect(overlap(a, b)).toBe(false))
   })

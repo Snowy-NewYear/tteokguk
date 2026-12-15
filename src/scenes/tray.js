@@ -74,7 +74,7 @@ export function makeTray() {
       c.restore()
       sign(c, ['재', '료'])
       const picked = ctx.game.soup.toppings
-      panel(c, () => TOP_BTN.forEach((b, i) => tile(c, b, TOPPINGS[i].name, 46, picked.includes(b.id))))
+      panel(c, () => TOP_BTN.forEach((b, i) => tile(c, b, TOPPINGS[i].name, 52, picked.includes(b.id))))
       nextButton(c, NEXT_BTN, true)
     },
   }

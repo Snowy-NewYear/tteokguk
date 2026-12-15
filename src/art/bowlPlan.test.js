@@ -3,20 +3,20 @@ import { TOPPINGS } from '../config.js'
 import { newGame, visibleToppings } from '../rules/game.js'
 import { bowlPlan } from './bowlPlan.js'
 
-const make = ({ toppings = [], results = ['good', 'good', 'good'], layout = 0, liquid = 'water', broth = 'beef' } = {}) => {
+const make = ({ toppings = [], results = ['good', 'good', 'good'], layout = 0, liquid = 'water', broth = 'beef', powder = 'rice' } = {}) => {
   const game = newGame(() => 0)
   return {
     ...game,
     soup: { broth, toppings },
-    dough: { powder: 'rice', liquid },
+    dough: { powder, liquid },
     slice: { ...game.slice, results },
     layout,
   }
 }
 const names = TOPPINGS.map((t) => t.id)
 
-test('고르지 않은 고명은 절대 나오지 않는다 (1024가지 모두)', () => {
-  for (let bits = 0; bits < 1024; bits++) {
+test('고르지 않은 고명은 절대 나오지 않는다 (모든 조합)', () => {
+  for (let bits = 0; bits < 1 << names.length; bits++) {
     const ids = names.filter((_, i) => bits & (1 << i))
     const plan = bowlPlan(make({ toppings: ids }))
     expect(new Set(plan.toppings.map((t) => t.id))).toEqual(new Set(visibleToppings(ids)))
@@ -46,4 +46,12 @@ test('고명이 하나뿐이면 한가운데, 김과 대파는 맨 나중에 얹
   expect(bowlPlan(make({ toppings: ['egg'] })).toppings).toMatchObject([{ x: 577, y: 425 }])
   const order = [...new Set(bowlPlan(make({ toppings: ['green_onion', 'seaweed', 'egg', 'beef'] })).toppings.map((t) => t.id))]
   expect(order.slice(2)).toEqual(['seaweed', 'green_onion'])
+})
+
+test('수제비 재료가 맞을 때만 떡 대신 수제비 조각', () => {
+  const sujebi = { broth: 'anchovy', toppings: ['potato', 'zucchini', 'onion'], powder: 'wheat' }
+  expect(bowlPlan(make(sujebi)).sujebi).toBe(true)
+  expect(bowlPlan(make({ ...sujebi, powder: 'rice' })).sujebi).toBe(false)
+  expect(bowlPlan(make({ ...sujebi, toppings: ['potato', 'zucchini'] })).sujebi).toBe(false)
+  expect(new Set(bowlPlan(make(sujebi)).toppings.map((t) => t.id))).toEqual(new Set(sujebi.toppings))
 })

@@ -42,5 +42,6 @@ test('시식 그림과 얼굴 9장, 그릇에 올릴 조각이 있다', () => {
   has(['calm', 'bite', 'chew1', 'chew2', 'think', 'happy', 'cover', 'hmm'].map((f) => `face_${f}`))
   has(['taste_bg', 'taste_table', 'sweat', 'sparkle'])
   has(['white', 'honey', 'buldak'].flatMap((c) => [`spoon_${c}`, `tt_${c}_0`, `tt_${c}_1`, `tt_${c}_2`]))
-  has([...BOWL.order, 'garlic'].map((id) => `ck_${id}_0`)) // 그릇에 보이는 고명 (새 재료는 아직 그릇에 안 보임)
+  has([...BOWL.order, 'garlic'].map((id) => `ck_${id}_0`)) // 그릇에 보이는 고명
+  has(['sj_0', 'sj_1', 'sj_2']) // 수제비 조각
 })

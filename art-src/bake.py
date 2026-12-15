@@ -6,7 +6,8 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 import mock_tray, mock_dough, mock_pound, mock_slice, mock_start_pot, mock_taste as t
 import mock_cover  # 시식 실패 때 입 가리는 얼굴과 땀방울을 mock_taste에 더한다
-import mock_hidden  # 고명 15개 (카다이프 빼고 히든 메뉴 재료 더함)를 mock_tray.N에 넣는다
+import mock_hidden_bowl  # 수제비 조각, 감자·애호박·양파를 mock_taste 그릇에 더한다
+import mock_hidden  # 고명 12개 (카다이프 빼고 수제비 재료 더함)를 mock_tray.N에 넣는다
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','public','art'); ART=[]
 def dots(name,im): im.save(os.path.join(OUT,name+'.png'),optimize=True); ART.append(name+'.png')
 def smooth(name,im): im.save(os.path.join(OUT,name+'.webp'),quality=90,method=6); ART.append(name+'.webp')
@@ -61,6 +62,7 @@ def bowl():
         if name=='kadaif': continue                                                       # 카다이프는 뺐다 (2026-12-15)
         for i,(n,w,_,_,r) in enumerate(parts): smooth(f'ck_{name}_{i}',t.cooked(name,n,w,r))
     for i in range(4): smooth(f'ck_garlic_{i}',t.C(f'garlic{i}').convert('RGBA'))
+    for k in range(3): smooth(f'sj_{k}',mock_hidden_bowl.sujebi(k))                        # 수제비 조각 (기울기·크기는 게임에서)
 
 if __name__=='__main__':
     todo=[globals()[n] for n in sys.argv[1:]] or [start,soup,dough,pound_slice,taste,bowl]

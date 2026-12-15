@@ -1,6 +1,7 @@
 // 완성 그릇에 무엇을 어디에 놓을지 정하는 계산 (그림은 bowl.js가 그린다)
 // 숫자는 확정한 시안(art-src/mock_taste.py) 그대로이고, 완성 그릇 그림(1155x1013)의 자리다
 import { doughColor, visibleToppings } from '../rules/game.js'
+import { hiddenMenu } from '../rules/pick.js'
 
 // 떡 자리 [x, y, 떡 모양, 뒤집기, 잠김, 기울기]. 잠김 1 = 떠 있음, .8 = 아래가 잠김, 그보다 작으면 푹 잠김
 const SPOTS = [
@@ -79,6 +80,10 @@ const PIECES = {
   kimchi: [[46, 28], [-42, -18]],
   seaweed: [[0, 0]],
   green_onion: [[-78, 14], [-8, -22], [-22, 44], [66, 10], [104, -62]],
+  // 수제비 재료 (시안 art-src/mock_hidden_bowl.py)
+  potato: [[-40, -10], [60, 60]],
+  zucchini: [[30, -20], [-60, 50]],
+  onion: [[0, 0]],
 }
 
 // 고명이 좋아하는 자리 순서. L 왼쪽, R 오른쪽, C 가운데 위, F 앞
@@ -91,6 +96,9 @@ const WANT = {
   kimchi: 'LRFC',
   seaweed: 'CFRL',
   green_onion: 'FCRL',
+  potato: 'LRCF',
+  zucchini: 'RLFC',
+  onion: 'CFRL',
 }
 const AT = { L: [470, 430], R: [695, 415], C: [580, 355], F: [590, 505] }
 
@@ -102,6 +110,9 @@ const SOAK = {
   sausage: [0.2, 0.6],
   kimchi: [0.2, 0.45],
   egg: [0.12, 0.35],
+  potato: [0.22, 0.5],
+  zucchini: [0.18, 0.4],
+  onion: [0.15, 0.35],
 }
 const BIG = { clam: 1.28, corn_cheese_tteok: 1.28 } // 알아보기 어려운 것은 더 크게 (나머지는 1.13배)
 
@@ -141,6 +152,8 @@ export function bowlPlan(game) {
     garlic: toppings.includes('garlic'),
     kimchi: toppings.includes('kimchi'),
     cheese: toppings.includes('corn_cheese_tteok'),
+    // 수제비(히든 메뉴)면 떡 대신 얇게 뜯은 수제비 조각
+    sujebi: hiddenMenu(game.soup, game.dough) === 'sujebi',
     toppings: order.flatMap((id) => {
       const z = BIG[id] ?? 1.13
       return PIECES[id].map(([dx, dy], i) => ({

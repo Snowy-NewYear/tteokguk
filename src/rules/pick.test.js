@@ -29,7 +29,7 @@ test('고명이 0개거나 국물이 없으면 실패', () => {
   expect(soupOk(['green_onion', 'egg', 'beef'].reduce(toggleTopping, newSoup()))).toBe(false)
 })
 
-test.each(['kimchi', 'sausage', 'corn_cheese_tteok', 'glass_noodle', 'potato', 'mala_sauce'])('%s가 섞이면 실패', (id) => {
+test.each(['kimchi', 'sausage', 'corn_cheese_tteok', 'potato', 'zucchini', 'onion'])('%s가 섞이면 실패', (id) => {
   expect(soupOk(soup('beef', 'green_onion', 'egg', 'beef', id))).toBe(false)
 })
 
@@ -65,9 +65,9 @@ test('국물은 하나만 고를 수 있고, 골라야 다음으로 간다', () 
   expect(canNextBroth(s)).toBe(true)
 })
 
-test('고명 후보는 15개, 카다이프는 없다', () => {
-  expect(TOPPINGS).toHaveLength(15)
-  expect(TOPPINGS.map((t) => t.id)).not.toContain('kadaif')
+test('고명 후보는 12개, 카다이프와 마라탕 재료는 없다', () => {
+  expect(TOPPINGS).toHaveLength(12)
+  for (const id of ['kadaif', 'glass_noodle', 'fish_ball', 'mala_sauce']) expect(TOPPINGS.map((t) => t.id)).not.toContain(id)
 })
 
 test('반죽은 쌀가루 + 물만 성공 (12가지 모두 확인)', () => {
@@ -91,18 +91,14 @@ test('반죽: 교체, 취소, 다음 조건', () => {
 // ── 히든 메뉴 ──
 const dough = (powder, liquid) => pickLiquid(pickPowder(newDough(), powder), liquid)
 
-test('마라탕: 사골육수 + 넓적당면·어묵볼·마라소스 + 쌀가루·물', () => {
-  expect(hiddenMenu(soup('beef', 'mala_sauce', 'glass_noodle', 'fish_ball'), dough('rice', 'water'))).toBe('malatang')
-})
-
 test('수제비: 멸치육수 + 감자·애호박·양파 + 밀가루·물', () => {
   expect(hiddenMenu(soup('anchovy', 'onion', 'potato', 'zucchini'), dough('wheat', 'water'))).toBe('sujebi')
 })
 
 test.each([
-  ['다른 재료가 하나 더 있으면', soup('beef', 'glass_noodle', 'fish_ball', 'mala_sauce', 'egg'), dough('rice', 'water')],
-  ['재료가 하나 빠지면', soup('beef', 'glass_noodle', 'fish_ball'), dough('rice', 'water')],
-  ['국물이 다르면', soup('anchovy', 'glass_noodle', 'fish_ball', 'mala_sauce'), dough('rice', 'water')],
+  ['다른 재료가 하나 더 있으면', soup('anchovy', 'potato', 'zucchini', 'onion', 'egg'), dough('wheat', 'water')],
+  ['재료가 하나 빠지면', soup('anchovy', 'potato', 'zucchini'), dough('wheat', 'water')],
+  ['국물이 다르면', soup('beef', 'potato', 'zucchini', 'onion'), dough('wheat', 'water')],
   ['반죽이 다르면', soup('anchovy', 'potato', 'zucchini', 'onion'), dough('rice', 'water')],
   ['보통 떡국이면', soup('beef', 'green_onion', 'egg', 'beef'), dough('rice', 'water')],
 ])('%s 히든 메뉴가 아니다', (_, s, d) => {

@@ -193,7 +193,9 @@ export function drawBowl(plan, art) {
   const back = (a, b) => a.y - b.y
   const put = (p) => {
     const floats = p.sink === 1
-    let img = tteokPiece(art[`tt_${plan.color}_${p.shape}`], { ...p, thick: floats ? p.thick : 0 })
+    const face = plan.sujebi ? art[`sj_${p.shape}`] : art[`tt_${plan.color}_${p.shape}`]
+    const thick = floats ? (plan.sujebi ? Math.min(p.thick, 4) : p.thick) : 0 // 수제비는 얇다
+    let img = tteokPiece(face, { ...p, thick })
     if (p.sink === 0.8) img = soaked(img, soup, 0.6, 0.8)
     drop(c, img, p.x, p.y, floats ? 95 : 40, 9, 7, p.sink < 0.8 ? p.sink : 1)
   }
