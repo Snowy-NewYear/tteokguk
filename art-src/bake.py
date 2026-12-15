@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 import mock_tray, mock_dough, mock_pound, mock_slice, mock_start_pot, mock_taste as t
 import mock_cover  # 시식 실패 때 입 가리는 얼굴과 땀방울을 mock_taste에 더한다
+import mock_hidden  # 고명 15개 (카다이프 빼고 히든 메뉴 재료 더함)를 mock_tray.N에 넣는다
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','public','art'); ART=[]
 def dots(name,im): im.save(os.path.join(OUT,name+'.png'),optimize=True); ART.append(name+'.png')
 def smooth(name,im): im.save(os.path.join(OUT,name+'.webp'),quality=90,method=6); ART.append(name+'.webp')
@@ -57,6 +58,7 @@ def bowl():
     for c,liq in COLOR.items():
         for k in range(3): smooth(f'tt_{c}_{k}',t.piece(k,liq,1,0,0))                       # 두께·크기·뒤집기·기울기는 게임에서
     for name,parts in t.COOK.items():
+        if name=='kadaif': continue                                                       # 카다이프는 뺐다 (2026-12-15)
         for i,(n,w,_,_,r) in enumerate(parts): smooth(f'ck_{name}_{i}',t.cooked(name,n,w,r))
     for i in range(4): smooth(f'ck_garlic_{i}',t.C(f'garlic{i}').convert('RGBA'))
 

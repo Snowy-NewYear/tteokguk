@@ -5,13 +5,13 @@ export const NEXT_BTN = { x: 1622, y: 632, w: 274, h: 128 }
 
 export const BROTH_BTN = BROTHS.map(({ id }, i) => ({ id, x: 240 + i * 496, y: 860, w: 448, h: 144 }))
 
-// 고명: 다섯 개씩 두 줄
+// 고명: 다섯 개씩 세 줄 (15개라 두 줄일 때보다 낮다. 시안 docs/mockups/11-hidden-menu.png)
 export const TOP_BTN = TOPPINGS.map(({ id }, i) => ({
   id,
   x: 24 + (i % 5) * 377,
-  y: 836 + Math.floor(i / 5) * 124,
+  y: 822 + Math.floor(i / 5) * 86,
   w: 363,
-  h: 104,
+  h: 78,
 }))
 
 // 반죽: 한 줄에 고르게 나눠 놓는다 (왼쪽에는 "가루", "액체" 글씨)
@@ -37,14 +37,20 @@ const TRAY = [
   [1, [4, 4]],
   [0.92, [3, 3, 3]],
   [0.92, [3, 4, 3]],
+  // 11~15개 (히든 메뉴 재료가 늘어서 더함. 시안 mock_hidden.py)
+  [0.84, [4, 4, 3]],
+  [0.84, [4, 4, 4]],
+  [0.8, [4, 5, 4]],
+  [0.8, [5, 4, 5]],
+  [0.8, [5, 5, 5]],
 ]
 const CENTER = { x: 952, y: 416 } // 쟁반 안쪽의 가운데
 
 // 고른 순서대로 놓일 자리 [{x, y, k}]. (x, y)는 접시 가운데, k는 크기. 각 줄은 쟁반 가운데에 맞춘다
 export function trayLayout(n) {
   const [k, rows] = TRAY[n]
-  const dx = 262 * k + (n >= 2 && n <= 4 ? 56 : 26)
-  const dy = 195 * k + (n < 9 ? 24 : 8)
+  const dx = 262 * k + (n >= 2 && n <= 4 ? 56 : n > 10 ? 22 : 26)
+  const dy = 195 * k + (n < 9 ? 24 : n > 10 ? 4 : 8)
   return rows.flatMap((count, j) =>
     Array.from({ length: count }, (_, i) => ({
       x: CENTER.x + (i - (count - 1) / 2) * dx,

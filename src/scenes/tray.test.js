@@ -51,7 +51,7 @@ test('움직이는 도중에 빠르게 눌러도 마지막에는 제자리', () 
     s.update(0.03)
   }
   s.update(0.28)
-  expect(s.plates().map(({ x, y, k }) => ({ x, y, k }))).toEqual(trayLayout(10))
+  expect(s.plates().map(({ x, y, k }) => ({ x, y, k }))).toEqual(trayLayout(TOP_BTN.length))
   expect(s.plates().every((p) => p.up === 0)).toBe(true)
 })
 

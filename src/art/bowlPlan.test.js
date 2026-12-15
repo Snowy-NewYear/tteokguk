@@ -20,7 +20,7 @@ test('고르지 않은 고명은 절대 나오지 않는다 (1024가지 모두)'
     const ids = names.filter((_, i) => bits & (1 << i))
     const plan = bowlPlan(make({ toppings: ids }))
     expect(new Set(plan.toppings.map((t) => t.id))).toEqual(new Set(visibleToppings(ids)))
-    for (const id of ['garlic', 'kimchi', 'kadaif']) expect(plan[id]).toBe(ids.includes(id))
+    for (const id of ['garlic', 'kimchi']) expect(plan[id]).toBe(ids.includes(id))
     expect(plan.cheese).toBe(ids.includes('corn_cheese_tteok'))
   }
 })

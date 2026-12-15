@@ -126,17 +126,6 @@ function brothExtras(c, plan) {
       oval(x, y, r, r * 0.6, 'rgba(226,92,44,0.67)')
     })
   }
-  if (plan.kadaif) {
-    c.strokeStyle = 'rgba(222,160,70,0.9)'
-    c.lineWidth = 7
-    scatter(22, (x, y) => {
-      const t = rnd(0, Math.PI)
-      c.beginPath()
-      c.moveTo(x, y)
-      c.lineTo(x + 46 * Math.cos(t), y + 24 * Math.sin(t))
-      c.stroke()
-    })
-  }
 }
 
 // 다진 마늘은 떡 사이 국물에 흩어진다

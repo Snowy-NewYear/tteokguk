@@ -1,7 +1,7 @@
 // 재료 고르기 규칙 (화면과 무관)
 // 1단계 = 국물과 고명(soup), 2단계 = 반죽(dough)
 // 받은 상태는 바꾸지 않고 늘 새 상태를 돌려준다
-import { RECIPE } from '../config.js'
+import { HIDDEN, RECIPE } from '../config.js'
 
 // 같은 것을 다시 누르면 취소, 다른 것을 누르면 교체
 const swap = (now, id) => (now === id ? null : id)
@@ -41,3 +41,13 @@ export const pickLiquid = (dough, id) => ({ ...dough, liquid: swap(dough.liquid,
 export const canNextDough = (dough) => dough.powder !== null && dough.liquid !== null
 
 export const doughOk = (dough) => dough.powder === RECIPE.powder && dough.liquid === RECIPE.liquid
+
+// ── 히든 메뉴: 맞으면 그 이름('malatang', 'sujebi'), 아니면 null ──
+export function hiddenMenu(soup, dough) {
+  const same = (a, b) => a.length === b.length && a.every((id) => b.includes(id))
+  const hit = Object.entries(HIDDEN).find(
+    ([, m]) =>
+      soup.broth === m.broth && same(soup.toppings, m.toppings) && dough.powder === m.powder && dough.liquid === m.liquid,
+  )
+  return hit ? hit[0] : null
+}

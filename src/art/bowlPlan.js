@@ -78,7 +78,6 @@ const PIECES = {
   egg: [[0, 0]],
   kimchi: [[46, 28], [-42, -18]],
   seaweed: [[0, 0]],
-  kadaif: [[0, 0]],
   green_onion: [[-78, 14], [-8, -22], [-22, 44], [66, 10], [104, -62]],
 }
 
@@ -91,7 +90,6 @@ const WANT = {
   egg: 'RLCF',
   kimchi: 'LRFC',
   seaweed: 'CFRL',
-  kadaif: 'CRLF',
   green_onion: 'FCRL',
 }
 const AT = { L: [470, 430], R: [695, 415], C: [580, 355], F: [590, 505] }
@@ -104,7 +102,6 @@ const SOAK = {
   sausage: [0.2, 0.6],
   kimchi: [0.2, 0.45],
   egg: [0.12, 0.35],
-  kadaif: [0.15, 0.4],
 }
 const BIG = { clam: 1.28, corn_cheese_tteok: 1.28 } // 알아보기 어려운 것은 더 크게 (나머지는 1.13배)
 
@@ -143,7 +140,6 @@ export function bowlPlan(game) {
     }),
     garlic: toppings.includes('garlic'),
     kimchi: toppings.includes('kimchi'),
-    kadaif: toppings.includes('kadaif'),
     cheese: toppings.includes('corn_cheese_tteok'),
     toppings: order.flatMap((id) => {
       const z = BIG[id] ?? 1.13

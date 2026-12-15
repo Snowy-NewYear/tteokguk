@@ -17,9 +17,15 @@ export const TOPPINGS = [
   { id: 'sausage', name: '소시지' },
   { id: 'egg', name: '달걀지단' },
   { id: 'clam', name: '조개' },
-  { id: 'kadaif', name: '카다이프' },
+  { id: 'glass_noodle', name: '넓적당면' }, // 카다이프는 뺐다 (사용자 결정 2026-12-15)
   { id: 'seaweed', name: '김' },
   { id: 'beef', name: '고기' },
+  // 히든 메뉴 재료 (사용자 그림 6-sujebi, 7-malatang)
+  { id: 'potato', name: '감자' },
+  { id: 'zucchini', name: '애호박' },
+  { id: 'onion', name: '양파' },
+  { id: 'fish_ball', name: '어묵볼' },
+  { id: 'mala_sauce', name: '마라소스' },
 ]
 
 export const POWDERS = [
@@ -46,6 +52,14 @@ export const RECIPE = {
   ],
   powder: 'rice',
   liquid: 'water',
+}
+
+// ── 히든 메뉴 (사용자 결정 2026-12-15) ──
+// 국물·반죽이 같고, 고명이 정확히 이것들뿐이면 (하나라도 더 있거나 빠지면 안 됨) 히든 메뉴가 된다
+// 떡방아와 썰기까지 성공해야 "특별 성공"
+export const HIDDEN = {
+  malatang: { broth: 'beef', toppings: ['glass_noodle', 'fish_ball', 'mala_sauce'], powder: 'rice', liquid: 'water' },
+  sujebi: { broth: 'anchovy', toppings: ['potato', 'zucchini', 'onion'], powder: 'wheat', liquid: 'water' },
 }
 
 // ── 떡방아 난이도 ──
@@ -79,6 +93,11 @@ export const LINES = {
     '떡이 안쫄깃하고...',
     '떡 크기도 이븐하지 않아',
   ],
+  // 히든 메뉴 특별 성공: 누를 때마다 다음 대사
+  hidden: {
+    malatang: ['이건... 마라탕이잖아?', '가끔은 다른 메뉴도 좋지!'],
+    sujebi: ['이건... 수제비잖아?', '가끔은 다른 메뉴도 좋지!'],
+  },
 }
 
 // ── 완성 떡국 그릇 ──
@@ -86,5 +105,5 @@ export const BOWL = {
   layouts: 4, // 떡 배치 가짓수
   maxToppings: 4, // 그릇에 보이는 고명 가짓수
   // 고명이 많을 때 먼저 보여 줄 순서 (웃긴 재료 먼저). 마늘은 국물에 흩어지므로 없다
-  order: ['kadaif', 'sausage', 'corn_cheese_tteok', 'kimchi', 'clam', 'beef', 'egg', 'seaweed', 'green_onion'],
+  order: ['sausage', 'corn_cheese_tteok', 'kimchi', 'clam', 'beef', 'egg', 'seaweed', 'green_onion'],
 }
