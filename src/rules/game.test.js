@@ -11,7 +11,7 @@ const make = ([soup, dough, pound, slice]) => ({
   soup: ['green_onion', 'egg', 'beef'].reduce(toggleTopping, pickBroth(newSoup(), soup ? 'beef' : 'milk')),
   dough: pickLiquid(pickPowder(newDough(), 'rice'), dough ? 'water' : 'honey'),
   pound: { ...newPound(), acc: pound ? 4.2 : 1, done: true },
-  slice: { ...newSlice(), results: slice ? ['good', 'bad', 'good'] : ['bad', 'bad', 'good'], done: true },
+  slice: { ...newSlice(), results: slice ? [...Array(8).fill('good'), 'bad', 'bad'] : [...Array(7).fill('good'), 'bad', 'bad', 'bad'], done: true },
 })
 
 test('성공·실패 16가지 조합 모두 대사 내용과 순서가 맞다', () => {

@@ -47,7 +47,7 @@ test('하나만 실패해도, 넷 다 실패해도 마지막 대사 뒤에 마�
     soup: { broth: 'beef', toppings: ['green_onion', 'egg', 'beef'] },
     dough: { powder: 'rice', liquid: 'water' },
     pound: { ...newGame().pound, acc: 4, done: true },
-    slice: { ...newGame().slice, results: ['good', 'good', 'good'], done: true },
+    slice: { ...newGame().slice, results: Array(10).fill('good'), done: true },
   }
   const parts = Object.keys(good)
   for (let bits = 0; bits < 16; bits++) {

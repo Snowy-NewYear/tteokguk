@@ -1,6 +1,6 @@
 // 화면마다 알맞은 순간에 알맞은 횟수만큼 소리가 나는지
 import { beforeEach, expect, test, vi } from 'vitest'
-import { rowPieces } from '../art/rowPieces.js'
+import { partPieces } from '../art/rowPieces.js'
 import { BROTH_BTN, LIQUID_BTN, POWDER_BTN, TOP_BTN } from '../layout.js'
 import { newGame } from '../rules/game.js'
 import { makeBroth } from './broth.js'
@@ -63,18 +63,17 @@ test('떡방아: 칠 때마다 쿵, 네 번째 뒤에 찰싹 한 번', () => {
   expect(played).toEqual(['thump', 'thump', 'thump', 'thump', 'flip'])
 })
 
-test('썰기: 칼이 닿을 때마다 촥. 잘 썬 줄과 잘못 썬 줄 모두 조각 수만큼', () => {
+test('썰기: 칼이 닿을 때마다 촥. 잘 썬 부분과 잘못 썬 부분 모두 조각 수만큼', () => {
   open(makeSlice)
   run(0.7)
   s.tap()
   run(102 / 32)
-  s.tap()
-  run(2.8)
-  const good = rowPieces(true).length
+  s.tap() // 첫 번째 띠는 딱 맞게
+  run(1.05)
+  const good = partPieces(0, true).length
   expect(played).toEqual(Array(good).fill('chop'))
-  s.tap() // 너무 일찍
-  run(3.5)
-  expect(played).toHaveLength(good + rowPieces(false).length)
+  run(2.2) // 두 번째 띠는 그냥 놓침
+  expect(played).toHaveLength(good + partPieces(1, false).length)
 })
 
 test('시식: 기침할 때마다 콜록 두 번, 누르기 전에는 조용', () => {

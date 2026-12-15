@@ -135,9 +135,10 @@ export function bowlPlan(game) {
   return {
     broth,
     color: doughColor(game.dough.liquid),
-    // 떡 13개를 세 줄에서 하나씩 번갈아 가져온다. 잘못 썬 줄의 떡만 들쭉날쭉
+    // 떡 13개를 썰기에서 누른 결과(10번)에서 하나씩 번갈아 가져온다. 잘못 썬 부분의 떡만 들쭉날쭉
     tteok: SPOTS[game.layout].map(([x, y, shape, flip, sink, rot], i) => {
-      const [scale, thick] = game.slice.results[i % 3] === 'good' ? [0.93, 10] : ODD[i % ODD.length]
+      const { results } = game.slice
+      const [scale, thick] = results[i % Math.max(results.length, 1)] === 'good' ? [0.93, 10] : ODD[i % ODD.length]
       return { x, y, shape, flip: Boolean(flip), rot, sink, scale, thick }
     }),
     garlic: toppings.includes('garlic'),
