@@ -107,10 +107,10 @@ function bubble(c, lines) {
     c.fill()
   }
   // 긴 대사는 말풍선 밖으로 나가지 않게 글자를 조금 줄인다 (안쪽 너비 420)
-  c.font = FONT.hand.replace('1px', '72px')
+  c.font = FONT.body.replace('1px', '72px')
   const widest = Math.max(...lines.map((line) => c.measureText(line).width))
   const size = Math.min(72, Math.floor((72 * 420) / widest))
-  lines.forEach((line, i) => text(c, line, 464, 225 + (i - (lines.length - 1) / 2) * 76, size, COLOR.brown, 'hand'))
+  lines.forEach((line, i) => text(c, line, 464, 225 + (i - (lines.length - 1) / 2) * 76, size, COLOR.brown, 'body')) // 말씀은 프리텐다드 (사용자 결정 2026-12-15)
 }
 
 function note(c, str) {
