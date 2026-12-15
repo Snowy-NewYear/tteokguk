@@ -6,7 +6,7 @@ import { newPose, poseHit, poseTick } from '../rules/poundPose.js'
 import { COLOR, box, floor, guideCard, panel, pixels, sign, text } from '../ui.js'
 
 const REST = 0.8 // 시간이 끝난 뒤 다음 화면까지 쉬는 시간(초)
-const BAR = { x: 360, y: 912, w: 1120, h: 118 } // 떡메 힘 게이지
+const BAR = { x: 360, y: 912, w: 1470, h: 118 } // 떡메 힘 게이지 (판 오른쪽 끝까지)
 
 export function makePound() {
   let ctx
@@ -53,8 +53,7 @@ export function makePound() {
       sign(c, ['떡', '방', '아'])
       panel(c, () => {
         timer(c, pound.left)
-        gauge(c, pound.gauge)
-        progress(c, Math.min(pound.acc, POUND.need))
+        gauge(c, pound.gauge) // 목표선 위 시간은 보여 주지 않는다 (잘했는지는 시식 때 알게)
       })
       if (guide) {
         guideCard(c, 140, '화면을 빠르게 두드려요!', [
@@ -91,18 +90,4 @@ function gauge(c, value) {
   c.fillRect(line - 5, y - 26, 10, h + 36)
   box(c, line - 84, y - 82, 168, 60, 12, COLOR.brown)
   text(c, '목표선', line, y - 52, 40, COLOR.tile, 'body')
-}
-
-// 목표선 위에 있던 시간. 한 칸이 1초
-function progress(c, acc) {
-  text(c, '목표선 위 시간', 1710, 862, 42, COLOR.signText, 'body')
-  for (let i = 0; i < POUND.need; i++) {
-    const x = 1540 + i * 88
-    const full = Math.min(Math.max(acc - i, 0), 1)
-    box(c, x, 912, 78, 78, 12, COLOR.redDark)
-    box(c, x + 6, 918, 66, 66, 8, 'rgb(140,62,50)')
-    c.fillStyle = COLOR.yellow
-    c.fillRect(x + 6, 918 + 66 * (1 - full), 66, 66 * full)
-  }
-  text(c, `${acc.toFixed(1)} / ${POUND.need}초`, 1710, 1024, 42, COLOR.tile, 'body')
 }

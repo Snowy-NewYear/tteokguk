@@ -1,5 +1,5 @@
 // 4단계: 썰기. 가래떡의 파란 띠가 눈금에 닿을 때 한 번 누른다 (시안: docs/mockups/4-slice.png)
-import { CHOP, chopsAt, doneAt, leadIn, piecesAt, ropeAt, rowPieces } from '../art/rowPieces.js'
+import { CHOP, chopsAt, doneAt, leadIn, piecesAt, ropeAt } from '../art/rowPieces.js'
 import { SLICE } from '../config.js'
 import { doughColor } from '../rules/game.js'
 import { cut, newSlice, nextRow, slide } from '../rules/slice.js'
@@ -85,11 +85,10 @@ export function makeSlice() {
         text(c, '가래떡', 170, 862, 42, COLOR.signText, 'body')
         box(c, 40, 896, 260, 148, 14, COLOR.redDark)
         text(c, `${s.row + 1} / ${SLICE.rows}줄`, 170, 968, 64, COLOR.tile, 'body')
-        box(c, 350, 896, 940, 148, 18, COLOR.redDark)
-        box(c, 350, 888, 940, 146, 18, COLOR.tile)
-        text(c, s.cut ? '가래떡을 썰고 있어요' : '파란 띠가 눈금에 닿을 때 한 번 눌러요!', 820, 960, 48, COLOR.brown, 'body')
-        // 다 썬 줄만 아래 판에 놓는다
-        dishes(c, art, color, s.cut && count < rowPieces(good).length ? s.results.slice(0, -1) : s.results)
+        // 안내 칸을 판 오른쪽 끝까지 넓힌다. 지금까지 썬 떡은 보여 주지 않는다 (잘했는지는 시식 때 알게)
+        box(c, 350, 896, 1530, 148, 18, COLOR.redDark)
+        box(c, 350, 888, 1530, 146, 18, COLOR.tile)
+        text(c, s.cut ? '가래떡을 썰고 있어요' : '파란 띠가 눈금에 닿을 때 한 번 눌러요!', 1115, 960, 48, COLOR.brown, 'body')
       })
       if (guide) {
         guideCard(c, 120, '딱 맞춰 한 번만 눌러요!', [
@@ -118,14 +117,4 @@ function drawRope(c, img, { tip, tail }) {
     c.restore()
   }
   c.imageSmoothingEnabled = true
-}
-
-function dishes(c, art, color, results) {
-  text(c, '지금까지 썬 떡', 1610, 862, 42, COLOR.signText, 'body')
-  for (let i = 0; i < SLICE.rows; i++) {
-    const x = 1340 + i * 184
-    box(c, x, 896, 172, 148, 14, COLOR.redDark)
-    box(c, x + 8, 904, 156, 132, 10, 'rgb(140,62,50)')
-    if (results[i]) pixels(c, art[`done_${color}_${results[i]}`], x + 8, 910, 156, 120)
-  }
 }
