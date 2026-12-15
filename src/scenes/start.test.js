@@ -23,11 +23,26 @@ test('들어올 때마다 새 판을 준비한다', () => {
   expect(ctx.game.soup.toppings).toEqual([])
 })
 
-test('마을로 버튼은 맵 안에서만 눌린다', () => {
-  const alone = open(false)
-  alone.s.tap(150, 90)
-  expect(alone.ctx.exit).not.toHaveBeenCalled()
-  const inside = open(true)
-  inside.s.tap(150, 90)
-  expect(inside.ctx.exit).toHaveBeenCalledOnce()
+test('마을로 버튼은 없고 (설정 창에 있다), 왼쪽 위 ? 는 게임 방법을 연다', () => {
+  const { s, ctx } = open(true)
+  s.tap(95, 90)
+  expect(ctx.exit).not.toHaveBeenCalled()
+  expect(ctx.go).not.toHaveBeenCalled()
+  s.tap(960, 980) // 게임 방법이 열려 있으면 뒤의 시작 버튼은 눌리지 않는다
+  expect(ctx.go).not.toHaveBeenCalled()
+})
+
+test('게임 방법: 다음으로 끝까지 넘기면 [시작]으로 바로 게임 시작', () => {
+  const { s, ctx } = open(false)
+  s.tap(95, 90)
+  for (let i = 0; i < 5; i++) s.tap(1170, 955)
+  expect(ctx.go).toHaveBeenCalledWith('broth')
+})
+
+test('게임 방법: ✕ 로 닫으면 다시 시작 버튼이 눌린다', () => {
+  const { s, ctx } = open(false)
+  s.tap(95, 90)
+  s.tap(1484, 174)
+  s.tap(960, 980)
+  expect(ctx.go).toHaveBeenCalledWith('broth')
 })
