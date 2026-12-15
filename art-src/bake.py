@@ -57,7 +57,8 @@ def taste():
     dots('sweat',only(stage('cover'))); dots('sparkle',only(stage('happy'))); t.teacher,t.bowl,t.tteok=keep
 def help():
     # 게임 방법 사진: 실제 게임 화면을 찍어 둔 것(art-src/help/)을 줄인다 (사용자 결정 2026-12-15)
-    for n in ('broth','tray','dough','pound','slice'): smooth('help_'+n,Image.open(f'{HERE}/help/{n}.png').convert('RGB').resize((720,405),Image.LANCZOS))
+    # 고명 담기·떡방아·떡 썰기는 사진 대신 진짜 장면을 작게 돌린다 (src/helpDemo.js)
+    for n in ('broth','dough'): smooth('help_'+n,Image.open(f'{HERE}/help/{n}.png').convert('RGB').resize((720,405),Image.LANCZOS))
 def bowl():
     for c,liq in COLOR.items():
         for k in range(3): smooth(f'tt_{c}_{k}',t.piece(k,liq,1,0,0))                       # 두께·크기·뒤집기·기울기는 게임에서

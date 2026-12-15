@@ -1,17 +1,18 @@
 // 게임 방법(도움말): 시작 화면 왼쪽 위 ? 버튼으로 연다. 여러 장을 [다음]으로 넘겨 본다 (연날리기 게임 방법을 참고)
-// 한 장 = 제목 + 실제 게임 화면 사진 + 짧은 설명. 마지막 장의 [시작]은 바로 게임을 시작한다
+// 한 장 = 제목 + 실제 게임 화면 사진(art) 또는 진짜 장면을 작게 돌리는 움짤(demo) + 짧은 설명. 마지막 장의 [시작]은 바로 게임을 시작한다
+// 성공 기준(몇 초, 몇 번)은 알려 주지 않는다 (사용자 결정 2026-12-15)
 // 시식은 장을 따로 두지 않고, 마지막 장에 작은 글씨로 숨은 메뉴 소문만 적는다 (사용자 결정 2026-12-15)
-import { POUND, SLICE } from './config.js'
+import { makeDemo } from './helpDemo.js'
 import { COLOR, box, button, inside, plate, soft, text, unzoom, zoom } from './ui.js'
 
 export const RUMOR = '쉿! 숨겨진 메뉴가 있다는 소문이...'
 
 export const HELP_PAGES = [
   { title: '① 국물 고르기', art: 'help_broth', lines: ['국물 하나를 골라요.'] },
-  { title: '② 고명 담기', art: 'help_tray', lines: ['넣고 싶은 고명을 눌러 쟁반에 담아요.', '다시 누르면 빠져요.'] },
+  { title: '② 고명 담기', demo: 'tray', lines: ['넣고 싶은 고명을 눌러 쟁반에 담아요.', '다시 누르면 빠져요.'] },
   { title: '③ 반죽하기', art: 'help_dough', lines: ['가루 하나와 액체 하나를 골라요.'] },
-  { title: '④ 떡방아 찧기', art: 'help_pound', lines: ['화면을 빠르게 두드려 떡메를 쳐요.', `힘을 목표선 위로 ${POUND.need}초 채우면 쫄깃한 떡!`] },
-  { title: '⑤ 떡 썰기', art: 'help_slice', lines: ['파란 띠가 가운데 눈금에 오면 눌러요.', `${SLICE.rows * 2}번 중 ${SLICE.need}번 맞히면 성공!`] },
+  { title: '④ 떡방아 찧기', demo: 'pound', lines: ['화면을 빠르게 두드려 떡메를 쳐요.', '힘을 목표선 위로 올려 쫄깃한 떡을 만들어요!'] },
+  { title: '⑤ 떡 썰기', demo: 'slice', lines: ['파란 띠가 가운데 눈금에 오면 눌러요.', '토끼가 써는 박자에 맞춰 또 눌러요!'] },
 ]
 
 const AT = [960, 545] // 휴대폰에서 줄어들 때 가운데
@@ -33,12 +34,18 @@ export function helpStep(page, button) {
 // onStart: 마지막 장의 [시작]
 export function makeHelp(onStart) {
   let page = -1
+  let demo = null // 지금 장의 움짤 { kind, player }
   return {
     get open() {
       return page >= 0
     },
     show() {
       page = 0
+    },
+    // 움짤을 돌린다 (열려 있을 때만)
+    update(dt) {
+      const kind = page >= 0 && HELP_PAGES[page].demo
+      if (kind && demo?.kind === kind) demo.player.update(dt)
     },
     close() {
       page = -1
@@ -58,14 +65,16 @@ export function makeHelp(onStart) {
     },
     draw(c, art) {
       if (page < 0) return
+      const kind = HELP_PAGES[page].demo
+      if (kind && demo?.kind !== kind) demo = { kind, player: makeDemo(kind, art) } // 장을 넘길 때마다 처음부터
       c.fillStyle = 'rgba(60,30,24,0.51)'
       c.fillRect(0, 0, 1920, 1080)
-      zoom(c, ...AT, () => drawCard(c, art, page), soft())
+      zoom(c, ...AT, () => drawCard(c, art, page, kind && demo.player), soft())
     },
   }
 }
 
-function drawCard(c, art, page) {
+function drawCard(c, art, page, player) {
   const { title, art: pic, lines } = HELP_PAGES[page]
   const last = page === HELP_PAGES.length - 1
   // 크림색 판
@@ -95,7 +104,14 @@ function drawCard(c, art, page) {
   // 제목, 사진, 설명
   text(c, title, 960, 250, 68, COLOR.red)
   box(c, PIC.x - 8, PIC.y - 8, PIC.w + 16, PIC.h + 16, 14, COLOR.brown)
-  c.drawImage(art[pic], PIC.x, PIC.y, PIC.w, PIC.h)
+  if (player) {
+    c.save()
+    c.beginPath()
+    c.rect(PIC.x, PIC.y, PIC.w, PIC.h) // 움짤이 사진 틀 밖으로 나가지 않게
+    c.clip()
+    player.draw(c, PIC)
+    c.restore()
+  } else c.drawImage(art[pic], PIC.x, PIC.y, PIC.w, PIC.h)
   lines.forEach((line, i) => text(c, line, 960, 728 + i * 56, 44, COLOR.brown, 'body'))
   if (last) text(c, RUMOR, 960, 836, 30, COLOR.brownSoft, 'body') // 마지막 장에만 작은 글씨
   // 몇 번째 장인지 점

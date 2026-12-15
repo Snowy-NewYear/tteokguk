@@ -30,6 +30,7 @@ export function makeStart() {
     },
     update(dt) {
       time += dt
+      help.update(dt)
     },
     draw(c) {
       const { bg_flowers: bg, start_yard: yard } = ctx.art

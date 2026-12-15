@@ -45,6 +45,7 @@ export function text(c, str, x, y, size, color, font = 'title') {
 // 간판, 아래 판, 버튼을 통째로 같은 비율로 줄인다. 저마다 붙어 있을 자리 (ax, ay)를 정해 그쪽으로 모은다
 let K = 1
 export const setUiScale = (k) => (K = k)
+export const uiScale = () => K
 export const soft = () => 1 - (1 - K) * 0.6 // 글이 많은 창은 읽을 수 있게 덜 줄인다
 
 // draw가 그리는 것을 (ax, ay)에 붙인 채로 줄인다
