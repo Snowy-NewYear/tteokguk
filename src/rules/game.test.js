@@ -24,7 +24,7 @@ test('성공·실패 16가지 조합 모두 대사 내용과 순서가 맞다', 
 })
 
 test('대사는 정한 글자 그대로', () => {
-  expect(LINES.win).toBe('역시 새해엔 떡국이지 ㅎㅎ')
+  expect(LINES.win).toBe('음~ 바로 이 맛이야! 새해 복 많이 받거라')
   expect(LINES.fail).toEqual([
     '흠.... 내가 알던 떡국맛이 아닌데...',
     '떡맛도 뭔가 이상해....',

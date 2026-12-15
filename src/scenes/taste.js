@@ -5,7 +5,7 @@ import { makeSteam } from '../art/steam.js'
 import { EXIT_BTN, RESTART_BTN } from '../layout.js'
 import { doughColor, newGame, reviewLines } from '../rules/game.js'
 import { newTaste, splitLine, tapTaste, tasteView, tickTaste } from '../rules/tasteShow.js'
-import { COLOR, box, pixels, plate, sign, soft, text, touched, zoom } from '../ui.js'
+import { COLOR, FONT, box, pixels, plate, sign, soft, text, touched, zoom } from '../ui.js'
 
 const DOT = 10
 const END_AT = [1885, 1040] // 휴대폰에서 오른쪽 아래 버튼들이 줄어들 때 붙어 있을 자리
@@ -106,7 +106,11 @@ function bubble(c, lines) {
     c.lineTo(590 - k * 2, 343 + k)
     c.fill()
   }
-  lines.forEach((line, i) => text(c, line, 464, 225 + (i - (lines.length - 1) / 2) * 76, 72, COLOR.brown, 'hand'))
+  // 긴 대사는 말풍선 밖으로 나가지 않게 글자를 조금 줄인다 (안쪽 너비 420)
+  c.font = FONT.hand.replace('1px', '72px')
+  const widest = Math.max(...lines.map((line) => c.measureText(line).width))
+  const size = Math.min(72, Math.floor((72 * 420) / widest))
+  lines.forEach((line, i) => text(c, line, 464, 225 + (i - (lines.length - 1) / 2) * 76, size, COLOR.brown, 'hand'))
 }
 
 function note(c, str) {
