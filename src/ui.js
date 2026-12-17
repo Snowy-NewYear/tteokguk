@@ -377,13 +377,12 @@ function drawNext(c, rect, enabled) {
 
 // 미니게임 시작 전 카드: "눌러서 시작"만 띄운다. 화면 아무 데나 누르면 시작한다
 // 설명은 처음 시작할 때 보는 게임 방법에 있다 (사용자 결정 2026-12-17: 긴 안내문 대신)
-// bottom = 어둡게 덮을 아래 끝 (아래 판이 없는 화면은 1080)
-export function startCard(c, bottom = panelTop()) {
+// (x, y) = 카드 가운데 (떡방아는 떡메 위, 썰기는 도마 위), bottom = 어둡게 덮을 아래 끝 (아래 판이 없는 화면은 1080)
+export function startCard(c, x, y, bottom = panelTop()) {
   c.fillStyle = 'rgba(60,30,24,0.3)'
   c.fillRect(0, 0, 1920, bottom)
-  zoom(c, 960, bottom / 2, () => {
-    const card = { x: 700, y: bottom / 2 - 80, w: 520, h: 160 }
-    plate(c, card, COLOR.yellow)
-    text(c, '눌러서 시작!', 960, card.y + card.h / 2, 72, COLOR.brown)
+  zoom(c, x, y, () => {
+    plate(c, { x: x - 260, y: y - 80, w: 520, h: 160 }, COLOR.yellow)
+    text(c, '눌러서 시작!', x, y, 72, COLOR.brown)
   }, ps())
 }
