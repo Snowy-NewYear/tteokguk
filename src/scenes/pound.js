@@ -6,7 +6,8 @@ import { newPose, poseHit, poseTick } from '../rules/poundPose.js'
 import { COLOR, box, floor, guideCard, panel, pixels, sign, text } from '../ui.js'
 
 const REST = 0.8 // 시간이 끝난 뒤 다음 화면까지 쉬는 시간(초)
-const BAR = { x: 360, y: 912, w: 1470, h: 118 } // 떡메 힘 게이지 (판 오른쪽 끝까지)
+// 떡메 힘 게이지. 남은 시간 칸을 없애서 판 왼쪽 끝부터 오른쪽 끝까지 쓴다 (사용자 결정 2026-12-17)
+const BAR = { x: 90, y: 912, w: 1740, h: 118 }
 
 export function makePound() {
   let ctx
@@ -52,8 +53,7 @@ export function makePound() {
       pixels(c, art, 0, 0, 1920, 810)
       sign(c, ['떡', '방', '아'], 4)
       panel(c, () => {
-        timer(c, pound.left)
-        gauge(c, pound.gauge) // 목표선 위 시간은 보여 주지 않는다 (잘했는지는 시식 때 알게)
+        gauge(c, pound.gauge) // 남은 시간도 보여 주지 않는다 (사용자 결정 2026-12-17) // 목표선 위 시간은 보여 주지 않는다 (잘했는지는 시식 때 알게)
       })
       if (guide) {
         guideCard(c, 140, '화면을 빠르게 두드려요!', [
@@ -65,16 +65,10 @@ export function makePound() {
   }
 }
 
-function timer(c, left) {
-  text(c, '남은 시간', 170, 862, 42, COLOR.signText, 'body')
-  box(c, 40, 896, 260, 148, 14, COLOR.redDark)
-  text(c, `${left.toFixed(1)}초`, 170, 968, 80, COLOR.tile, 'body')
-}
-
 function gauge(c, value) {
   const { x, y, w, h } = BAR
   const line = x + w * POUND.line
-  text(c, '떡메 힘', 430, 862, 42, COLOR.signText, 'body')
+  text(c, '떡메 힘', x + 70, 862, 42, COLOR.signText, 'body')
   box(c, x - 10, y - 10, w + 20, h + 20, 26, COLOR.redDark)
   c.save()
   c.beginPath()

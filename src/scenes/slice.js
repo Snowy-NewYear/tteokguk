@@ -4,7 +4,7 @@ import { CHOP, chopsAt, doneAt, leadIn, partLength, partPieces, piecesAt, ropeAt
 import { SLICE } from '../config.js'
 import { doughColor } from '../rules/game.js'
 import { cut, newSlice, nextCut, slide } from '../rules/slice.js'
-import { COLOR, SIGN, guideCard, pixels, sign, signEnd, text, zoom } from '../ui.js'
+import { guideCard, pixels, sign } from '../ui.js'
 
 const DOT = 10
 const TIP = 4.5 // 파란 띠에서 가래떡 앞끝까지의 길이(칸)
@@ -92,8 +92,7 @@ export function makeSlice() {
       c.restore()
 
       sign(c, ['썰', '기'], 5)
-      // 몇 줄째인지만 간판 아래 작은 나무 패에 보여 준다. 지금까지 썬 떡은 없다 (잘했는지는 시식 때 알게)
-      zoom(c, 40, 0, () => rowTag(c, `${s.row + 1} / ${SLICE.rows}줄`))
+      // 몇 줄째인지, 지금까지 썬 떡은 보여 주지 않는다 (사용자 결정 2026-12-17. 잘했는지는 시식 때 알게)
       if (guide) {
         guideCard(c, 120, '파란 띠마다 딱 맞춰 눌러요!', [
           '가래떡 한 줄에 파란 띠가 두 개 있어요.',
@@ -103,21 +102,6 @@ export function makeSlice() {
       }
     },
   }
-}
-
-// 간판 아래 매달린 짙은 나무 패: "가래떡" + 몇 줄째
-function rowTag(c, str) {
-  const w = 168
-  const x = SIGN.x + SIGN.w / 2 - w / 2
-  const y = signEnd(2) + 14
-  c.fillStyle = COLOR.rope // 매다는 끈
-  c.fillRect(x + w / 2 - 2, y - 14, 4, 14)
-  c.fillStyle = COLOR.brown
-  c.fillRect(x, y, w, 112)
-  c.fillStyle = 'rgb(104,64,48)'
-  c.fillRect(x + 6, y + 6, w - 12, 100)
-  text(c, '가래떡', x + w / 2, y + 32, 30, COLOR.signText, 'body')
-  text(c, str, x + w / 2, y + 74, 42, COLOR.tile, 'body')
 }
 
 // 가래떡 한 줄. 그림은 오른쪽 끝만 둥글어서, 뒤끝이 보이면 앞끝을 뒤집어 붙인다
