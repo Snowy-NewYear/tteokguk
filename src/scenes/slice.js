@@ -4,12 +4,15 @@ import { CHOP, chopsAt, doneAt, leadIn, partLength, partPieces, piecesAt, ropeAt
 import { SLICE } from '../config.js'
 import { doughColor } from '../rules/game.js'
 import { cut, newSlice, nextCut, slide } from '../rules/slice.js'
-import { COLOR, box, floor, guideCard, panel, pixels, sign, text } from '../ui.js'
+import { COLOR, SIGN, guideCard, pixels, sign, signEnd, text, zoom } from '../ui.js'
 
 const DOT = 10
 const TIP = 4.5 // 파란 띠에서 가래떡 앞끝까지의 길이(칸)
 const WAIT = 0.3 // 안내를 닫고 나서 누름을 무시하는 시간(초)
 const READ = 0.6 // 안내가 뜨고 나서 누름을 무시하는 시간(초). 떡방아를 연타하던 손이 바로 닫지 않게
+// 장면 전체를 1.2배로 키워서 아래 빈 곳까지 조리대가 내려오게 한다 (아래 빨간 판은 없앰, 아트 디렉터 피드백 A안 2026-12-17)
+// 1.2배면 도트 한 칸이 12px로 딱 떨어진다. 가운데를 맞추고(왼쪽 -192), 그림 아래 끝이 화면 아래 끝(1080)에 닿게 내린다(+108)
+const ZOOM = { k: 1.2, x: -192, y: 108 }
 
 export function makeSlice() {
   let ctx
@@ -65,7 +68,9 @@ export function makeSlice() {
       const put = (img, x, y) => pixels(c, img, x * DOT, y * DOT, img.width * DOT, img.height * DOT)
 
       c.drawImage(art.bg_flowers, 0, 0)
-      floor(c, art[`slice_${knife}`])
+      c.save()
+      c.translate(ZOOM.x, ZOOM.y)
+      c.scale(ZOOM.k, ZOOM.k)
       put(art[`slice_${knife}`], 0, 0)
       const tip = s.front + TIP
       const length = partLength(s.part)
@@ -84,23 +89,35 @@ export function makeSlice() {
         put(art[`cut_${color}_${p.w}_${p.h}_${p.e}`], p.x - 1, y - 1)
       }
       put(art[`slice_knife_${knife}`], 0, 0)
+      c.restore()
 
-      sign(c, ['썰', '기'], 455) // 가래떡을 가리지 않게 짧게
-      panel(c, () => {
-        text(c, '가래떡', 170, 862, 42, COLOR.signText, 'body')
-        box(c, 40, 896, 260, 148, 14, COLOR.redDark)
-        text(c, `${s.row + 1} / ${SLICE.rows}줄`, 170, 968, 64, COLOR.tile, 'body')
-        // 몇 줄째인지만 보여 준다. 안내 문구와 지금까지 썬 떡은 없다 (잘했는지는 시식 때 알게)
-      })
+      sign(c, ['썰', '기'], 5)
+      // 몇 줄째인지만 간판 아래 작은 나무 패에 보여 준다. 지금까지 썬 떡은 없다 (잘했는지는 시식 때 알게)
+      zoom(c, 40, 0, () => rowTag(c, `${s.row + 1} / ${SLICE.rows}줄`))
       if (guide) {
         guideCard(c, 120, '파란 띠마다 딱 맞춰 눌러요!', [
           '가래떡 한 줄에 파란 띠가 두 개 있어요.',
           '첫 번째 띠에 맞춰 누르면 토끼가 썰기 시작하고,',
           `써는 동안 두 번째 띠가 오면 또 눌러요. 모두 ${SLICE.rows}줄!`,
-        ])
+        ], 1080)
       }
     },
   }
+}
+
+// 간판 아래 매달린 짙은 나무 패: "가래떡" + 몇 줄째
+function rowTag(c, str) {
+  const w = 168
+  const x = SIGN.x + SIGN.w / 2 - w / 2
+  const y = signEnd(2) + 14
+  c.fillStyle = COLOR.rope // 매다는 끈
+  c.fillRect(x + w / 2 - 2, y - 14, 4, 14)
+  c.fillStyle = COLOR.brown
+  c.fillRect(x, y, w, 112)
+  c.fillStyle = 'rgb(104,64,48)'
+  c.fillRect(x + 6, y + 6, w - 12, 100)
+  text(c, '가래떡', x + w / 2, y + 32, 30, COLOR.signText, 'body')
+  text(c, str, x + w / 2, y + 74, 42, COLOR.tile, 'body')
 }
 
 // 가래떡 한 줄. 그림은 오른쪽 끝만 둥글어서, 뒤끝이 보이면 앞끝을 뒤집어 붙인다

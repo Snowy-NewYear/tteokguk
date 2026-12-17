@@ -130,23 +130,62 @@ export function pixels(c, img, x, y, w, h) {
   c.imageSmoothingEnabled = true
 }
 
-// 왼쪽 위 세로 간판. letters = 한 글자씩 ['국', '물'], bottom = 간판 아랫변
-export function sign(c, letters, bottom = 605) {
-  zoom(c, 40, 0, () => drawSign(c, letters, bottom))
+// 왼쪽 위 세로 간판. 모든 화면에서 너비·자리·글자 크기가 같고, 글자 수만큼만 길어진다 (아트 디렉터 피드백 2026-12-17)
+// letters = 한 글자씩 ['국', '물'], step = 몇 번째 단계인지(1~5). 간판 아래쪽 구슬로 보여 준다
+// 돌려주는 값 = 매듭 장식까지 그린 아래 끝 (그 밑에 다른 것을 붙일 때 쓴다)
+export const SIGN = { x: 82, w: 136, top: 46, size: 86, pitch: 104, steps: 5 }
+export const signBottom = (count) => SIGN.top + 70 + count * SIGN.pitch // 간판 판의 아랫변
+export const signEnd = (count) => signBottom(count) + 78 // 매듭 장식의 아래 끝
+export function sign(c, letters, step) {
+  zoom(c, 40, 0, () => drawSign(c, letters, step))
 }
 
-function drawSign(c, letters, bottom) {
+function drawSign(c, letters, step) {
+  const { x, w, top, size, pitch, steps } = SIGN
+  const bottom = signBottom(letters.length)
+  const mid = x + w / 2
+  // 매다는 끈
   c.fillStyle = COLOR.rope
-  for (const x of [144, 224]) c.fillRect(x, 0, 4, 60)
+  for (const rx of [x + 30, x + w - 34]) c.fillRect(rx, 0, 4, top + 4)
+  // 판: 그림자 → 붉은 판 → 안쪽 가는 선
   c.fillStyle = COLOR.redDark
-  c.fillRect(96, 56, 181, bottom - 56)
+  c.fillRect(x, top, w, bottom - top)
   c.fillStyle = COLOR.red
-  c.fillRect(102, 62, 169, bottom - 78)
+  c.fillRect(x + 5, top + 5, w - 10, bottom - top - 16)
   c.strokeStyle = COLOR.redLine
   c.lineWidth = 3
-  c.strokeRect(115.5, 75.5, 142, bottom - 105)
-  const first = (bottom + 47) / 2 - ((letters.length - 1) * 128) / 2
-  letters.forEach((letter, i) => text(c, letter, 186, first + i * 128, 104, COLOR.signText))
+  c.strokeRect(x + 14.5, top + 14.5, w - 29, bottom - top - 40)
+  // 글자
+  const first = top + 22 + pitch / 2
+  letters.forEach((letter, i) => text(c, letter, mid, first + i * pitch, size, COLOR.signText))
+  // 진행 구슬: 지나온 단계와 지금 단계는 밝게, 남은 단계는 어둡게
+  const dot = 10
+  const gap = 8
+  const left = Math.round(mid - (steps * dot + (steps - 1) * gap) / 2)
+  for (let i = 0; i < steps; i++) {
+    c.fillStyle = i < step ? COLOR.signText : COLOR.redDark
+    c.fillRect(left + i * (dot + gap), bottom - 46, dot, dot)
+  }
+  knot(c, mid, bottom)
+}
+
+// 간판 아래에 매단 작은 매듭과 술. 도트 칸(4px)에 맞춰 칠한다
+function knot(c, mid, top) {
+  const u = 4
+  const at = (col, row, cols, rows, color) => {
+    c.fillStyle = color
+    c.fillRect(mid + col * u, top + row * u, cols * u, rows * u)
+  }
+  at(-0.5, 0, 1, 3, COLOR.rope) // 끈
+  // 마름모 매듭 (테두리 → 속)
+  ;[[-1, 3, 2], [-2, 4, 4], [-3, 5, 6], [-2, 6, 4], [-1, 7, 2]].forEach(([col, row, cols]) => at(col, row, cols, 1, COLOR.redDark))
+  ;[[-1, 4, 2], [-2, 5, 4], [-1, 6, 2]].forEach(([col, row, cols]) => at(col, row, cols, 1, COLOR.redLine))
+  at(-0.5, 8, 1, 2, COLOR.rope)
+  // 술: 위가 묶인 가는 실 다발
+  at(-2, 10, 4, 1, COLOR.redDark)
+  at(-2, 11, 4, 8, COLOR.redLine)
+  at(-1, 11, 1, 8, COLOR.red)
+  at(1, 11, 1, 7, COLOR.red)
 }
 
 // 버튼이 놓이는 아래 빨간 판. draw = 판 속에 그릴 것
@@ -192,9 +231,10 @@ function drawNext(c, rect, enabled) {
 }
 
 // 시작 전 안내 카드. top = 카드 윗변. 화면 아무 데나 누르면 시작한다
-export function guideCard(c, top, title, lines) {
+// bottom = 어둡게 덮을 아래 끝 (아래 판이 없는 화면은 1080)
+export function guideCard(c, top, title, lines, bottom = panelTop()) {
   c.fillStyle = 'rgba(60,30,24,0.47)'
-  c.fillRect(0, 0, 1920, panelTop())
+  c.fillRect(0, 0, 1920, bottom)
   zoom(c, 960, 404, () => drawGuide(c, top, title, lines), soft())
 }
 

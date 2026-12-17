@@ -55,7 +55,7 @@ export function makeDough() {
       put(nameOf(dough))
       c.globalAlpha = 1
       c.restore()
-      sign(c, ['반', '죽'])
+      sign(c, ['반', '죽'], 3)
       panel(c, () => {
         text(c, '가루', 122, 886, 58, COLOR.signText)
         text(c, '액체', 122, 1010, 58, COLOR.signText)

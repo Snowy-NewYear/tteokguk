@@ -92,3 +92,11 @@ it('글씨체를 골라 쓰고, 글자를 정한 자리의 가운데에 놓는�
     ['400 40px Hand, sans-serif', 100, 210],
   ])
 })
+
+// 간판은 화면마다 너비·자리가 같고 글자 수만큼만 길어진다 (아트 디렉터 피드백 2026-12-17)
+it('간판 길이는 글자 수로만 정해진다', async () => {
+  const { SIGN, signBottom, signEnd } = await import('./ui.js')
+  expect(signBottom(3) - signBottom(2)).toBe(SIGN.pitch)
+  expect(signEnd(2)).toBeGreaterThan(signBottom(2))
+  expect(signBottom(3)).toBeLessThan(460) // 예전 간판(아랫변 605)보다 확실히 짧다
+})

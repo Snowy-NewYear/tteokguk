@@ -50,7 +50,7 @@ export function makePound() {
       const art = ctx.art[`pound_${pose.name}_${doughColor(dough.liquid)}`]
       floor(c, art)
       pixels(c, art, 0, 0, 1920, 810)
-      sign(c, ['떡', '방', '아'])
+      sign(c, ['떡', '방', '아'], 4)
       panel(c, () => {
         timer(c, pound.left)
         gauge(c, pound.gauge) // 목표선 위 시간은 보여 주지 않는다 (잘했는지는 시식 때 알게)

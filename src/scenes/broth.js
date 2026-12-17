@@ -45,7 +45,7 @@ export function makeBroth() {
       put(bowl(broth))
       c.globalAlpha = 1
       c.restore()
-      sign(c, ['국', '물'])
+      sign(c, ['국', '물'], 1)
       panel(c, () => BROTH_BTN.forEach((b, i) => tile(c, b, BROTHS[i].name, 80, b.id === broth)))
       nextButton(c, NEXT_BTN, canNextBroth(ctx.game.soup))
     },
