@@ -2,7 +2,7 @@
 import { BROTHS } from '../config.js'
 import { BROTH_BTN, BROTH_PANEL, NEXT_BTN } from '../layout.js'
 import { canNextBroth, pickBroth } from '../rules/pick.js'
-import { NEXT_AT, PANEL_AT, midShift, nextButton, panel, sign, tile, touched } from '../ui.js'
+import { NEXT_AT, PANEL_AT, mid, nextButton, panel, ps, sign, tile, touched } from '../ui.js'
 
 const BOWL = { x: 548, y: 34, w: 824, h: 742 }
 const FADE = 0.2 // 국물이 바뀌는 시간(초)
@@ -19,13 +19,13 @@ export function makeBroth() {
     },
     tap(x, y) {
       const { soup } = ctx.game
-      const hit = BROTH_BTN.find((b) => touched(b, x, y, ...PANEL_AT, 10))
+      const hit = BROTH_BTN.find((b) => touched(b, x, y, ...PANEL_AT, 10, ps()))
       if (hit && hit.id !== soup.broth) {
         before = soup.broth
         t = 0
         ctx.game.soup = pickBroth(soup, hit.id)
         ctx.play('liquid')
-      } else if (canNextBroth(soup) && touched(NEXT_BTN, x, y, ...NEXT_AT, 30)) ctx.go('tray')
+      } else if (canNextBroth(soup) && touched(NEXT_BTN, x, y, ...NEXT_AT, 30, ps())) ctx.go('tray')
     },
     update(dt) {
       t = Math.min(1, t + dt / FADE)
@@ -34,17 +34,16 @@ export function makeBroth() {
       const { broth } = ctx.game.soup
       const put = (img) => c.drawImage(img, BOWL.x, BOWL.y, BOWL.w, BOWL.h)
       c.drawImage(ctx.art.bg_flowers, 0, 0)
-      c.save()
-      c.translate(0, midShift(BROTH_PANEL))
-      c.fillStyle = 'rgb(226,198,168)' // 그릇 그림자
-      c.beginPath()
-      c.ellipse(960, 732, 379, 60, 0, 0, Math.PI * 2)
-      c.fill()
-      if (t < 1) put(bowl(before))
-      c.globalAlpha = t
-      put(bowl(broth))
-      c.globalAlpha = 1
-      c.restore()
+      mid(c, BROTH_PANEL, () => {
+        c.fillStyle = 'rgb(226,198,168)' // 그릇 그림자
+        c.beginPath()
+        c.ellipse(960, 732, 379, 60, 0, 0, Math.PI * 2)
+        c.fill()
+        if (t < 1) put(bowl(before))
+        c.globalAlpha = t
+        put(bowl(broth))
+        c.globalAlpha = 1
+      })
       sign(c, ['국', '물'], 1)
       panel(c, () => BROTH_BTN.forEach((b, i) => tile(c, b, BROTHS[i].name, 80, b.id === broth)), BROTH_PANEL)
       nextButton(c, NEXT_BTN, canNextBroth(ctx.game.soup))

@@ -47,6 +47,11 @@ let K = 1
 export const setUiScale = (k) => (K = k)
 export const uiScale = () => K
 export const soft = () => 1 - (1 - K) * 0.6 // 글이 많은 창은 읽을 수 있게 덜 줄인다
+// 아래 판·버튼·가운데 그림은 PC에서도 이만큼 줄여 보인다 (간판과 설정 버튼은 그대로. 사용자 결정 2026-12-17 "전체적으로 너무 커")
+export const BASE = 0.8
+export const MID = 0.85 // 가운데 그림(그릇, 쟁반)의 크기
+// 아래 판과 버튼이 실제로 줄어드는 비율. 휴대폰은 이미 0.7배라 더 줄이면 누르기 어려워서 그대로 둔다
+export const ps = () => Math.min(K, BASE)
 
 // draw가 그리는 것을 (ax, ay)에 붙인 채로 줄인다
 export function zoom(c, ax, ay, draw, k = K) {
@@ -62,9 +67,16 @@ export function zoom(c, ax, ay, draw, k = K) {
 // 누른 자리 → 줄이기 전의 자리
 export const unzoom = (x, y, ax, ay, k = K) => ({ x: ax + (x - ax) / k, y: ay + (y - ay) / k })
 
+// 줄어든 버튼의 가운데가 화면에 보이는 자리 (도움말 움짤과 테스트가 버튼을 누를 때 쓴다)
+export const seen = (rect, ax, ay, k = ps()) => ({
+  x: ax + (rect.x + rect.w / 2 - ax) * k,
+  y: ay + (rect.y + rect.h / 2 - ay) * k,
+})
+
 // 줄어든 버튼을 눌렀는지. pad = 작아진 만큼 누르기 쉽게 둘레를 넓혀 주는 폭 (PC에서는 안 넓힌다)
-export function touched(rect, x, y, ax, ay, pad = 0) {
-  const p = unzoom(x, y, ax, ay)
+// k = 그 버튼을 줄인 비율 (아래 판 속 버튼이면 ps())
+export function touched(rect, x, y, ax, ay, pad = 0, k = K) {
+  const p = unzoom(x, y, ax, ay, k)
   const m = K < 1 ? pad : 0
   return inside({ x: rect.x - m, y: rect.y - m, w: rect.w + m * 2, h: rect.h + m * 2 }, p.x, p.y)
 }
@@ -75,9 +87,23 @@ export const NEXT_AT = [1896, 1080]
 // 판의 높이는 화면마다 내용에 맞춘다 (아트 디렉터 피드백 2026-12-17)
 // 기본 292 = 버튼 두 줄 + 위쪽 원목 테두리. 국물(한 줄)과 떡방아(게이지)는 더 낮게 쓴다
 export const PANEL_H = 292
-export const panelTop = (h = PANEL_H) => 1080 - h * K
+export const panelTop = (h = PANEL_H) => 1080 - h * ps()
 // 판이 낮아진 만큼 가운데 그림(그릇, 쟁반)을 내려서 위아래 빈 곳을 똑같이 맞춘다
 export const midShift = (h = PANEL_H) => (panelTop(h) - 808) / 2
+
+// 가운데 그림(원래 0~808 높이에 맞춰 그린 것)을 MID 크기로 줄여, 판 위 빈 곳의 한가운데에 놓는다
+export function mid(c, h, draw) {
+  c.save()
+  c.translate(960, panelTop(h) / 2)
+  c.scale(MID, MID)
+  c.translate(-960, -404)
+  draw()
+  c.restore()
+}
+// 줄이기 전 가운데 그림의 자리 → 화면에 보이는 자리
+export const toMid = (x, y, h = PANEL_H) => ({ x: 960 + (x - 960) * MID, y: panelTop(h) / 2 + (y - 404) * MID })
+// 화면에서 누른 자리 → 줄이기 전 가운데 그림의 자리
+export const unmid = (x, y, h = PANEL_H) => ({ x: 960 + (x - 960) / MID, y: 404 + (y - panelTop(h) / 2) / MID })
 
 // 버튼 판: 금빛 테두리를 두른 도트 판. 화면의 점에 딱 맞춰 칠해서 어떤 크기에서도 또렷하다
 // 모서리는 계단 모양이라 가로로 긴 네모 몇 개로 칠한다. dim = 아직 누를 수 없는 버튼
@@ -196,7 +222,7 @@ function knot(c, mid, top) {
 // draw = 판 속에 그릴 것, h = 판 높이 (휴대폰에서는 함께 줄어든다)
 export function panel(c, draw, h = PANEL_H) {
   counter(c, panelTop(h))
-  zoom(c, ...PANEL_AT, draw)
+  zoom(c, ...PANEL_AT, draw, ps())
 }
 
 const WOOD = {
@@ -218,7 +244,7 @@ function seeded(seed) {
 }
 
 function counter(c, top) {
-  const u = 6 * K // 도트 하나
+  const u = 6 * ps() // 도트 하나
   const at = (x, y, w, hh, color) => {
     c.fillStyle = color
     c.fillRect(x, y, w, hh)
@@ -269,7 +295,7 @@ export function tile(c, rect, str, size, on) {
 
 // "다음" 버튼. 아직 누를 수 없으면 흐리게
 export function nextButton(c, rect, enabled) {
-  zoom(c, ...NEXT_AT, () => drawNext(c, rect, enabled))
+  zoom(c, ...NEXT_AT, () => drawNext(c, rect, enabled), ps())
 }
 
 function drawNext(c, rect, enabled) {

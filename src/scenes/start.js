@@ -3,7 +3,7 @@ import { drawFire, drawSteam } from '../art/hearth.js'
 import { makeHelp } from '../help.js'
 import { newGame } from '../rules/game.js'
 import { H, W } from '../screen.js'
-import { COLOR, button, pixels, plate, soft, text, touched, zoom } from '../ui.js'
+import { COLOR, button, pixels, plate, ps, soft, text, touched, zoom } from '../ui.js'
 
 const START = { x: 760, y: 930, w: 400, h: 120 }
 // 왼쪽 위 게임 방법(?) 버튼. 마을로 버튼은 설정 창에 있어서 이 자리를 도움말에 쓴다 (사용자 결정 2026-12-15)
@@ -25,7 +25,7 @@ export function makeStart() {
     },
     tap(x, y) {
       if (help.tap(x, y)) return
-      if (touched(START, x, y, ...START_AT, 30)) ctx.go('broth')
+      if (touched(START, x, y, ...START_AT, 30, ps())) ctx.go('broth')
       else if (touched(HELP, x, y, ...HELP_AT, 30)) help.show()
     },
     update(dt) {
@@ -39,7 +39,7 @@ export function makeStart() {
       drawFire(c, time)
       drawSteam(c, time)
       zoom(c, 960, 0, () => sign(c), soft())
-      zoom(c, ...START_AT, () => button(c, START, '시작', 84))
+      zoom(c, ...START_AT, () => button(c, START, '시작', 84), ps()) // 다른 버튼처럼 0.8배
       zoom(c, ...HELP_AT, () => {
         plate(c, HELP, COLOR.cream)
         dots(c, QUESTION, HELP.x + HELP.w / 2, HELP.y + HELP.h / 2, 6, COLOR.brown)

@@ -5,7 +5,7 @@ import { makeSteam } from '../art/steam.js'
 import { EXIT_BTN, RESTART_BTN } from '../layout.js'
 import { doughColor, newGame, reviewLines } from '../rules/game.js'
 import { newTaste, splitLine, tapTaste, tasteView, tickTaste } from '../rules/tasteShow.js'
-import { COLOR, FONT, box, pixels, plate, sign, soft, text, touched, zoom } from '../ui.js'
+import { COLOR, FONT, box, pixels, plate, ps, sign, soft, text, touched, zoom } from '../ui.js'
 
 const DOT = 10
 const END_AT = [1885, 1040] // 휴대폰에서 오른쪽 아래 버튼들이 줄어들 때 붙어 있을 자리
@@ -34,10 +34,10 @@ export function makeTaste() {
     tap(x, y) {
       if (tasteView(show).canRestart) {
         if (shownFor < READ) return
-        if (touched(RESTART_BTN, x, y, ...END_AT, 12)) {
+        if (touched(RESTART_BTN, x, y, ...END_AT, 12, ps())) {
           ctx.game = newGame()
           ctx.go('broth')
-        } else if (ctx.inVillage && touched(EXIT_BTN, x, y, ...END_AT, 12)) ctx.exit()
+        } else if (ctx.inVillage && touched(EXIT_BTN, x, y, ...END_AT, 12, ps())) ctx.exit()
       } else show = tapTaste(show)
     },
     update(dt) {
@@ -75,13 +75,14 @@ export function makeTaste() {
 
       sign(c, ['시', '식'], 5) // 다섯 단계를 다 마쳤으니 구슬이 모두 밝다
       if (line >= 0) zoom(c, 768, 424, () => bubble(c, splitLine(review.lines[line])), soft()) // 꼬리 끝은 그 자리
+      // 오른쪽 아래 버튼들도 다른 화면의 버튼처럼 0.8배
       zoom(c, ...END_AT, () => {
         if (canRestart) {
           endButton(c, RESTART_BTN, '다시 만들기', 62, COLOR.yellow)
           if (ctx.inVillage) endButton(c, EXIT_BTN, '마을로', 58, COLOR.cream)
         } else if (face === 'calm') note(c, '누르면 한 입!')
         else if (line >= 0) note(c, '누르면 다음 말씀')
-      })
+      }, ps())
     },
   }
 }

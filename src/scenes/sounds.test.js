@@ -9,6 +9,7 @@ import { makePound } from './pound.js'
 import { makeSlice } from './slice.js'
 import { makeTaste } from './taste.js'
 import { makeTray } from './tray.js'
+import { PANEL_AT, seen } from '../ui.js'
 
 let s
 let played
@@ -17,7 +18,11 @@ const open = (make, game = newGame()) => {
   s = make()
   s.enter({ game, go: vi.fn(), play: (name) => played.push(name) })
 }
-const press = (b) => s.tap(b.x + b.w / 2, b.y + b.h / 2)
+// 아래 판 속 버튼이 화면에 보이는 자리를 누른다
+const press = (b) => {
+  const p = seen(b, ...PANEL_AT)
+  s.tap(p.x, p.y)
+}
 const run = (sec) => {
   for (let i = 0; i < Math.round(sec * 60); i++) s.update(1 / 60)
 }

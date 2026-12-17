@@ -2,10 +2,14 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import { LIQUID_BTN, NEXT_BTN, POWDER_BTN } from '../layout.js'
 import { newGame } from '../rules/game.js'
 import { makeDough } from './dough.js'
+import { NEXT_AT, PANEL_AT, seen } from '../ui.js'
 
 let s
 let ctx
-const tapOn = (b) => s.tap(b.x + b.w / 2, b.y + b.h / 2)
+const tapOn = (b) => {
+  const p = seen(b, ...(b === NEXT_BTN ? NEXT_AT : PANEL_AT)) // 줄어든 버튼이 보이는 자리
+  s.tap(p.x, p.y)
+}
 const powder = (id) => tapOn(POWDER_BTN.find((b) => b.id === id))
 const liquid = (id) => tapOn(LIQUID_BTN.find((b) => b.id === id))
 beforeEach(() => {

@@ -3,7 +3,7 @@
 import { TOPPINGS } from '../config.js'
 import { NEXT_BTN, TOP_BTN, trayLayout } from '../layout.js'
 import { toggleTopping } from '../rules/pick.js'
-import { NEXT_AT, PANEL_AT, midShift, nextButton, panel, sign, tile, touched } from '../ui.js'
+import { NEXT_AT, PANEL_AT, mid, nextButton, panel, ps, sign, tile, touched, unmid } from '../ui.js'
 
 const MOVE = 0.28 // 접시가 움직이는 시간(초)
 const HIGH = 70 // 새 접시가 내려오기 시작하는 높이
@@ -53,11 +53,12 @@ export function makeTray() {
       t = 1
     },
     tap(x, y) {
+      const m = unmid(x, y) // 쟁반은 줄여 그렸으니 누른 자리도 줄이기 전 자리로 바꿔서 잰다
       const hit =
-        TOP_BTN.find((b) => touched(b, x, y, ...PANEL_AT, 7)) ??
-        plates().find((p) => ((x - p.x) / (131 * p.k)) ** 2 + ((y - midShift() - p.y) / (97 * p.k)) ** 2 <= 1)
+        TOP_BTN.find((b) => touched(b, x, y, ...PANEL_AT, 7, ps())) ??
+        plates().find((p) => ((m.x - p.x) / (131 * p.k)) ** 2 + ((m.y - p.y) / (97 * p.k)) ** 2 <= 1)
       if (hit) toggle(hit.id)
-      else if (touched(NEXT_BTN, x, y, ...NEXT_AT, 30)) ctx.go('dough')
+      else if (touched(NEXT_BTN, x, y, ...NEXT_AT, 30, ps())) ctx.go('dough')
     },
     update(dt) {
       if (t >= 1) return
@@ -66,12 +67,11 @@ export function makeTray() {
     },
     draw(c) {
       c.drawImage(ctx.art.bg_flowers, 0, 0)
-      c.save()
-      c.translate(0, midShift())
-      c.drawImage(ctx.art.tray, 276, 50)
-      const order = plates().sort((a, b) => a.y - b.y) // 뒤에 있는 접시부터
-      for (const p of order) drawPlate(c, ctx.art, p)
-      c.restore()
+      mid(c, undefined, () => {
+        c.drawImage(ctx.art.tray, 276, 50)
+        const order = plates().sort((a, b) => a.y - b.y) // 뒤에 있는 접시부터
+        for (const p of order) drawPlate(c, ctx.art, p)
+      })
       sign(c, ['재', '료'], 2)
       const picked = ctx.game.soup.toppings
       panel(c, () => TOP_BTN.forEach((b, i) => tile(c, b, TOPPINGS[i].name, 52, picked.includes(b.id))))

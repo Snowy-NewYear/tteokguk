@@ -6,7 +6,7 @@ import { newGame } from './rules/game.js'
 import { makePound } from './scenes/pound.js'
 import { makeSlice } from './scenes/slice.js'
 import { makeTray } from './scenes/tray.js'
-import { setUiScale, uiScale } from './ui.js'
+import { PANEL_AT, seen, setUiScale, uiScale } from './ui.js'
 
 const DEMOS = {
   // 고명 담기: 대파 → 달걀지단 → 고기를 차례로 누른다
@@ -19,8 +19,8 @@ const DEMOS = {
     script(scene, game, t, dt) {
       for (const [at, id] of [[0.5, 'green_onion'], [1.1, 'egg'], [1.7, 'beef']]) {
         if (t - dt < at && t >= at) {
-          const b = TOP_BTN.find((v) => v.id === id)
-          scene.tap(b.x + b.w / 2, b.y + b.h / 2)
+          const p = seen(TOP_BTN.find((v) => v.id === id), ...PANEL_AT) // 줄어든 버튼이 보이는 자리
+          scene.tap(p.x, p.y)
         }
       }
     },

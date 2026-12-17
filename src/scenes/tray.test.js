@@ -2,12 +2,13 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import { NEXT_BTN, TOP_BTN, trayLayout } from '../layout.js'
 import { newGame } from '../rules/game.js'
 import { makeTray } from './tray.js'
+import { NEXT_AT, PANEL_AT, seen, toMid } from '../ui.js'
 
 let s
 let ctx
 const tapOn = (id) => {
-  const b = TOP_BTN.find((v) => v.id === id)
-  s.tap(b.x + b.w / 2, b.y + b.h / 2)
+  const p = seen(TOP_BTN.find((v) => v.id === id), ...PANEL_AT) // 줄어든 버튼이 보이는 자리
+  s.tap(p.x, p.y)
 }
 beforeEach(() => {
   ctx = { game: newGame(), go: vi.fn(), play: vi.fn() }
@@ -22,7 +23,8 @@ test('누르면 담기고, 다시 누르거나 접시를 직접 누르면 빠진
   expect(ctx.game.soup.toppings).toEqual(['beef'])
   s.update(1)
   const [p] = trayLayout(1)
-  s.tap(p.x, p.y)
+  const at = toMid(p.x, p.y) // 쟁반도 줄여 그렸다
+  s.tap(at.x, at.y)
   expect(ctx.game.soup.toppings).toEqual([])
 })
 
@@ -56,6 +58,7 @@ test('움직이는 도중에 빠르게 눌러도 마지막에는 제자리', () 
 })
 
 test('고명이 없어도 다음으로 갈 수 있다 (틀린 것은 시식 때 알려 준다)', () => {
-  s.tap(NEXT_BTN.x + 50, NEXT_BTN.y + 50)
+  const p = seen(NEXT_BTN, ...NEXT_AT)
+  s.tap(p.x, p.y)
   expect(ctx.go).toHaveBeenCalledWith('dough')
 })
