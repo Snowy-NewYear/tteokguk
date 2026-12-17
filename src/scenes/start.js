@@ -25,8 +25,16 @@ export function makeStart() {
     },
     tap(x, y) {
       if (help.tap(x, y)) return
-      if (touched(START, x, y, ...START_AT, 30, ps())) ctx.go('broth')
-      else if (touched(HELP, x, y, ...HELP_AT, 30)) help.show()
+      if (touched(START, x, y, ...START_AT, 30, ps())) {
+        // 처음 하는 사람이면 게임 방법을 먼저 보여 준다. 마지막 장의 [시작]으로 바로 게임에 들어간다 (사용자 결정 2026-12-17)
+        if (ctx.seen && !ctx.seen.has()) {
+          ctx.seen.mark()
+          help.show()
+        } else ctx.go('broth')
+      } else if (touched(HELP, x, y, ...HELP_AT, 30)) {
+        ctx.seen?.mark() // 직접 열어 본 것도 본 것으로 친다
+        help.show()
+      }
     },
     update(dt) {
       time += dt

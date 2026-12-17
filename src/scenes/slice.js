@@ -1,10 +1,9 @@
 // 4단계: 썰기. 가래떡 한 줄의 파란 띠 두 개가 눈금에 닿을 때마다 한 번씩 누른다
 // (시안: docs/mockups/4-slice.png, 띠 두 개는 docs/mockups/9-slice-twice.png)
 import { CHOP, chopsAt, doneAt, leadIn, partLength, partPieces, piecesAt, ropeAt } from '../art/rowPieces.js'
-import { SLICE } from '../config.js'
 import { doughColor } from '../rules/game.js'
 import { cut, newSlice, nextCut, slide } from '../rules/slice.js'
-import { guideCard, pixels, sign } from '../ui.js'
+import { pixels, sign, startCard } from '../ui.js'
 
 const DOT = 10
 const TIP = 4.5 // 파란 띠에서 가래떡 앞끝까지의 길이(칸)
@@ -94,11 +93,7 @@ export function makeSlice() {
       sign(c, ['썰', '기'], 5)
       // 몇 줄째인지, 지금까지 썬 떡은 보여 주지 않는다 (사용자 결정 2026-12-17. 잘했는지는 시식 때 알게)
       if (guide) {
-        guideCard(c, 120, '파란 띠마다 딱 맞춰 눌러요!', [
-          '가래떡 한 줄에 파란 띠가 두 개 있어요.',
-          '첫 번째 띠에 맞춰 누르면 토끼가 썰기 시작하고,',
-          `써는 동안 두 번째 띠가 오면 또 눌러요. 모두 ${SLICE.rows}줄!`,
-        ], 1080)
+        startCard(c, 1080) // "눌러서 시작"만. 설명은 처음 시작할 때 보는 게임 방법에 있다
       }
     },
   }

@@ -46,3 +46,26 @@ test('게임 방법: ✕ 로 닫으면 다시 시작 버튼이 눌린다', () =>
   s.tap(960, 980)
   expect(ctx.go).toHaveBeenCalledWith('broth')
 })
+
+// 게임 방법을 본 적이 있는지 흉내
+const seenOnce = (seen) => ({ has: () => seen.value, mark: () => (seen.value = true) })
+
+test('처음 하는 사람은 시작을 누르면 게임 방법이 먼저 뜨고, 마지막 장의 [시작]으로 게임에 들어간다', () => {
+  const seen = { value: false }
+  const ctx = { go: vi.fn(), exit: vi.fn(), inVillage: false, seen: seenOnce(seen) }
+  const s = makeStart()
+  s.enter(ctx)
+  s.tap(960, 980)
+  expect(ctx.go).not.toHaveBeenCalled()
+  expect(seen.value).toBe(true)
+  for (let i = 0; i < 5; i++) s.tap(1170, 955)
+  expect(ctx.go).toHaveBeenCalledWith('broth')
+})
+
+test('게임 방법을 본 적 있으면 시작을 누르자마자 게임에 들어간다', () => {
+  const ctx = { go: vi.fn(), exit: vi.fn(), inVillage: false, seen: seenOnce({ value: true }) }
+  const s = makeStart()
+  s.enter(ctx)
+  s.tap(960, 980)
+  expect(ctx.go).toHaveBeenCalledWith('broth')
+})

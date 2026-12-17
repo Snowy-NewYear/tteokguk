@@ -8,6 +8,7 @@ import { makeClock } from './loop.js'
 import { makeManager } from './manager.js'
 import { makeMusic } from './music.js'
 import { makePrefs } from './prefs.js'
+import { makeSeen } from './seen.js'
 import { makeBroth } from './scenes/broth.js'
 import { makeDough } from './scenes/dough.js'
 import { makePound } from './scenes/pound.js'
@@ -37,6 +38,7 @@ const ctx = {
   art: {},
   game: null, // 한 판의 상태. 시작 화면에 들어올 때 새로 만든다
   inVillage: isInVillage(),
+  seen: makeSeen(), // 게임 방법을 본 적이 있는지 (처음이면 시작할 때 보여 준다)
   exit: () => exitToVillage(),
   go: (name) => manager.go(name),
   play: (name) => sound.play(name),

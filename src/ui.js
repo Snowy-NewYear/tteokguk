@@ -375,26 +375,15 @@ function drawNext(c, rect, enabled) {
   c.fill()
 }
 
-// 시작 전 안내 카드. top = 카드 윗변. 화면 아무 데나 누르면 시작한다
+// 미니게임 시작 전 카드: "눌러서 시작"만 띄운다. 화면 아무 데나 누르면 시작한다
+// 설명은 처음 시작할 때 보는 게임 방법에 있다 (사용자 결정 2026-12-17: 긴 안내문 대신)
 // bottom = 어둡게 덮을 아래 끝 (아래 판이 없는 화면은 1080)
-export function guideCard(c, top, title, lines, bottom = panelTop()) {
-  c.fillStyle = 'rgba(60,30,24,0.47)'
+export function startCard(c, bottom = panelTop()) {
+  c.fillStyle = 'rgba(60,30,24,0.3)'
   c.fillRect(0, 0, 1920, bottom)
-  zoom(c, 960, 404, () => drawGuide(c, top, title, lines), soft())
-}
-
-function drawGuide(c, top, title, lines) {
-  box(c, 440, top + 10, 1040, 660 - top - 10, 30, COLOR.redDark)
-  box(c, 440, top, 1040, 648 - top, 30, COLOR.tile)
-  c.strokeStyle = 'rgb(214,170,120)'
-  c.lineWidth = 4
-  c.beginPath()
-  c.roundRect(458, top + 18, 1004, 612 - top, 20)
-  c.stroke()
-  text(c, title, 960, top + 98, 80, COLOR.red)
-  const middle = (top + 143 + 484) / 2 // 제목과 버튼 사이의 가운데
-  lines.forEach((line, i) => text(c, line, 960, middle + (i - (lines.length - 1) / 2) * 62, 46, COLOR.brown, 'body'))
-  const start = { x: 760, y: 488, w: 400, h: 106 }
-  plate(c, start, COLOR.yellow)
-  text(c, '눌러서 시작', 960, 541, 64, COLOR.brown)
+  zoom(c, 960, bottom / 2, () => {
+    const card = { x: 700, y: bottom / 2 - 80, w: 520, h: 160 }
+    plate(c, card, COLOR.yellow)
+    text(c, '눌러서 시작!', 960, card.y + card.h / 2, 72, COLOR.brown)
+  }, ps())
 }
