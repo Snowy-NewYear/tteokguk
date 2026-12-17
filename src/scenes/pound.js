@@ -3,11 +3,12 @@ import { POUND } from '../config.js'
 import { doughColor } from '../rules/game.js'
 import { advance, hit, newPound } from '../rules/pound.js'
 import { newPose, poseHit, poseTick } from '../rules/poundPose.js'
-import { COLOR, box, floor, guideCard, panel, pixels, sign, text } from '../ui.js'
+import { COLOR, box, floor, guideCard, panel, panelTop, pixels, sign, text } from '../ui.js'
 
 const REST = 0.8 // 시간이 끝난 뒤 다음 화면까지 쉬는 시간(초)
 // 떡메 힘 게이지. 남은 시간 칸을 없애서 판 왼쪽 끝부터 오른쪽 끝까지 쓴다 (사용자 결정 2026-12-17)
-const BAR = { x: 90, y: 912, w: 1740, h: 118 }
+const BAR = { x: 90, y: 960, w: 1740, h: 90 } // 높이를 줄이고 아래로 (예전 118)
+const PANEL = 230 // 게이지 하나뿐이라 아래 판을 낮게
 
 export function makePound() {
   let ctx
@@ -49,7 +50,7 @@ export function makePound() {
       const { pound, dough } = ctx.game
       c.drawImage(ctx.art.bg_flowers, 0, 0)
       const art = ctx.art[`pound_${pose.name}_${doughColor(dough.liquid)}`]
-      floor(c, art)
+      floor(c, art, PANEL)
       pixels(c, art, 0, 0, 1920, 810)
       sign(c, ['떡', '방', '아'], 4)
       panel(c, () => {
@@ -59,7 +60,7 @@ export function makePound() {
         guideCard(c, 140, '화면을 빠르게 두드려요!', [
           '두드릴 때마다 떡메를 한 번 쳐요.',
           '힘을 목표선 위로 올려 쫄깃한 떡을 만들어요!', // 몇 초인지는 알려 주지 않는다 (사용자 결정 2026-12-15)
-        ])
+        ], panelTop(PANEL))
       }
     },
   }
@@ -68,7 +69,7 @@ export function makePound() {
 function gauge(c, value) {
   const { x, y, w, h } = BAR
   const line = x + w * POUND.line
-  text(c, '떡메 힘', x + 70, 862, 42, COLOR.signText, 'body')
+  text(c, '떡메 힘', x + 70, y - 46, 42, COLOR.signText, 'body')
   box(c, x - 10, y - 10, w + 20, h + 20, 26, COLOR.redDark)
   c.save()
   c.beginPath()
@@ -82,6 +83,6 @@ function gauge(c, value) {
   c.restore()
   c.fillStyle = COLOR.brown
   c.fillRect(line - 5, y - 26, 10, h + 36)
-  box(c, line - 84, y - 82, 168, 60, 12, COLOR.brown)
-  text(c, '목표선', line, y - 52, 40, COLOR.tile, 'body')
+  box(c, line - 84, y - 76, 168, 60, 12, COLOR.brown)
+  text(c, '목표선', line, y - 46, 40, COLOR.tile, 'body')
 }

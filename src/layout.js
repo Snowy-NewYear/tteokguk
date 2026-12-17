@@ -3,7 +3,9 @@ import { BROTHS, LIQUIDS, POWDERS, TOPPINGS } from './config.js'
 
 export const NEXT_BTN = { x: 1622, y: 632, w: 274, h: 128 }
 
-export const BROTH_BTN = BROTHS.map(({ id }, i) => ({ id, x: 240 + i * 496, y: 860, w: 448, h: 144 }))
+// 국물: 버튼이 한 줄뿐이라 아래 판을 낮게(216) 쓴다. 버튼은 원목 테두리 아래 빈 곳의 가운데
+export const BROTH_PANEL = 216
+export const BROTH_BTN = BROTHS.map(({ id }, i) => ({ id, x: 240 + i * 496, y: 912, w: 448, h: 144 }))
 
 // 고명: 여섯 개씩 두 줄 (시안 docs/mockups/13-tray-12.png)
 export const TOP_BTN = TOPPINGS.map(({ id }, i) => ({

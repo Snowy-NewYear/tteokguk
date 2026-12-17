@@ -72,9 +72,12 @@ export function touched(rect, x, y, ax, ay, pad = 0) {
 // 아래 빨간 판. 판 속은 화면 아래 가운데에, "다음" 버튼은 오른쪽 아래에 붙어서 줄어든다
 export const PANEL_AT = [960, 1080]
 export const NEXT_AT = [1896, 1080]
-export const panelTop = () => 1080 - 272 * K
+// 판의 높이는 화면마다 내용에 맞춘다 (아트 디렉터 피드백 2026-12-17)
+// 기본 292 = 버튼 두 줄 + 위쪽 원목 테두리. 국물(한 줄)과 떡방아(게이지)는 더 낮게 쓴다
+export const PANEL_H = 292
+export const panelTop = (h = PANEL_H) => 1080 - h * K
 // 판이 낮아진 만큼 가운데 그림(그릇, 쟁반)을 내려서 위아래 빈 곳을 똑같이 맞춘다
-export const midShift = () => (panelTop() - 808) / 2
+export const midShift = (h = PANEL_H) => (panelTop(h) - 808) / 2
 
 // 버튼 판: 금빛 테두리를 두른 도트 판. 화면의 점에 딱 맞춰 칠해서 어떤 크기에서도 또렷하다
 // 모서리는 계단 모양이라 가로로 긴 네모 몇 개로 칠한다. dim = 아직 누를 수 없는 버튼
@@ -188,21 +191,72 @@ function knot(c, mid, top) {
   at(1, 11, 1, 7, COLOR.red)
 }
 
-// 버튼이 놓이는 아래 빨간 판. draw = 판 속에 그릴 것
-export function panel(c, draw) {
-  const top = panelTop()
-  c.fillStyle = COLOR.red
-  c.fillRect(0, top, 1920, 1080 - top)
-  c.fillStyle = COLOR.redDark
-  c.fillRect(0, top, 1920, 9 * K)
+// 버튼이 놓이는 아래 판: 붉은 옻칠을 한 나무 조리대 (아트 디렉터 피드백 2026-12-17)
+// 위쪽에 얇은 원목 테두리, 판 속에 은은한 도트 나뭇결, 양쪽 위 모서리에 작은 나무 장식
+// draw = 판 속에 그릴 것, h = 판 높이 (휴대폰에서는 함께 줄어든다)
+export function panel(c, draw, h = PANEL_H) {
+  counter(c, panelTop(h))
   zoom(c, ...PANEL_AT, draw)
 }
 
-// 휴대폰에서 판이 낮아지면 그림(높이 810)과 판 사이가 빈다. 그림 왼쪽 아래 끝의 바닥 색으로 잇는다 (그림자는 두 칸만 더 내려와서 끝난다)
-export function floor(c, img) {
-  if (K === 1) return
+const WOOD = {
+  line: COLOR.brown, // 맨 위 윤곽선
+  rail: 'rgb(172,112,69)', // 원목 테두리
+  railLight: 'rgb(210,150,94)',
+  grainDark: 'rgb(158,54,44)', // 옻칠 판의 나뭇결 (판보다 살짝 어둡게)
+  grainLight: 'rgb(186,76,60)', // 옻칠의 은은한 윤기
+}
+export const RAIL = 4 // 원목 테두리 두께(도트)
+
+// 언제나 같은 모양이 나오는 무작위 수 (나뭇결이 매 순간 흔들리지 않게)
+function seeded(seed) {
+  let a = seed
+  return () => {
+    a = (a * 1103515245 + 12345) % 2147483648
+    return a / 2147483648
+  }
+}
+
+function counter(c, top) {
+  const u = 6 * K // 도트 하나
+  const at = (x, y, w, hh, color) => {
+    c.fillStyle = color
+    c.fillRect(x, y, w, hh)
+  }
+  at(0, top, 1920, 1080 - top, COLOR.red)
+  // 나뭇결: 두 도트 간격의 줄마다 가로로 긴 결을 몇 개씩
+  const rand = seeded(7)
+  for (let y = top + (RAIL + 2) * u; y < 1080; y += u * 3) {
+    let x = -rand() * 40 * u
+    while (x < 1920) {
+      const len = (10 + Math.floor(rand() * 26)) * u
+      if (rand() < 0.55) at(x, y, len, u, rand() < 0.75 ? WOOD.grainDark : WOOD.grainLight)
+      x += len + (6 + Math.floor(rand() * 20)) * u
+    }
+  }
+  // 원목 테두리: 윤곽선 → 윗면 빛 → 나무 → 아래 그늘
+  at(0, top, 1920, u, WOOD.line)
+  at(0, top + u, 1920, u, WOOD.railLight)
+  at(0, top + u * 2, 1920, u * (RAIL - 2), WOOD.rail)
+  at(0, top + u * RAIL, 1920, u, COLOR.redDark)
+  // 양쪽 위 모서리의 작은 나무 장식 (구름 모양 받침)
+  const BRACKET = ['oooooooo', 'ooooo...', 'oo.oo...', 'oo......', 'o.......', 'o.......']
+  for (const flip of [false, true]) {
+    BRACKET.forEach((row, j) =>
+      [...row].forEach((dot, i) => {
+        if (dot !== 'o') return
+        const x = flip ? 1920 - (i + 2) * u : (i + 1) * u
+        at(x, top + (RAIL + 1 + j) * u, u, u, j === 0 ? WOOD.rail : COLOR.redDark)
+      }),
+    )
+  }
+}
+
+// 그림(높이 810)과 판 사이가 비면, 그림 왼쪽 아래 끝의 바닥 색으로 잇는다 (그림자는 두 칸만 더 내려와서 끝난다)
+export function floor(c, img, h = PANEL_H) {
+  if (panelTop(h) <= 810) return
   c.imageSmoothingEnabled = false
-  c.drawImage(img, 0, img.height - 1, 1, 1, 0, 800, 1920, panelTop() - 800)
+  c.drawImage(img, 0, img.height - 1, 1, 1, 0, 800, 1920, panelTop(h) - 800)
   c.drawImage(img, 0, img.height - 1, img.width, 1, 0, 800, 1920, 30)
   c.imageSmoothingEnabled = true
 }

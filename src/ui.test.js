@@ -29,14 +29,15 @@ it('PC에서는 원래 크기로 그린다', () => {
   let got
   zoom(c, 960, 1080, () => (got = c.at(0, 808)))
   expect(got).toEqual([0, 808])
-  expect(panelTop()).toBe(808)
-  expect(midShift()).toBe(0)
+  expect(panelTop()).toBe(788)
+  expect(midShift()).toBe(-10)
+  expect(panelTop(216)).toBe(864) // 국물 화면처럼 낮은 판
 })
 
 it('휴대폰에서는 아래 빨간 판도 같이 낮아진다', () => {
   setUiScale(0.7)
-  expect(Math.round(panelTop())).toBe(890)
-  expect(Math.round(midShift())).toBe(41)
+  expect(Math.round(panelTop())).toBe(876)
+  expect(Math.round(midShift())).toBe(34)
 })
 
 it('touched: 줄어든 버튼은 보이는 그 자리에서 눌린다', () => {

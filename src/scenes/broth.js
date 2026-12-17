@@ -1,6 +1,6 @@
 // 1단계 첫째 쪽: 국물 고르기 (시안: docs/mockups/1-broth.png)
 import { BROTHS } from '../config.js'
-import { BROTH_BTN, NEXT_BTN } from '../layout.js'
+import { BROTH_BTN, BROTH_PANEL, NEXT_BTN } from '../layout.js'
 import { canNextBroth, pickBroth } from '../rules/pick.js'
 import { NEXT_AT, PANEL_AT, midShift, nextButton, panel, sign, tile, touched } from '../ui.js'
 
@@ -35,7 +35,7 @@ export function makeBroth() {
       const put = (img) => c.drawImage(img, BOWL.x, BOWL.y, BOWL.w, BOWL.h)
       c.drawImage(ctx.art.bg_flowers, 0, 0)
       c.save()
-      c.translate(0, midShift())
+      c.translate(0, midShift(BROTH_PANEL))
       c.fillStyle = 'rgb(226,198,168)' // 그릇 그림자
       c.beginPath()
       c.ellipse(960, 732, 379, 60, 0, 0, Math.PI * 2)
@@ -46,7 +46,7 @@ export function makeBroth() {
       c.globalAlpha = 1
       c.restore()
       sign(c, ['국', '물'], 1)
-      panel(c, () => BROTH_BTN.forEach((b, i) => tile(c, b, BROTHS[i].name, 80, b.id === broth)))
+      panel(c, () => BROTH_BTN.forEach((b, i) => tile(c, b, BROTHS[i].name, 80, b.id === broth)), BROTH_PANEL)
       nextButton(c, NEXT_BTN, canNextBroth(ctx.game.soup))
     },
   }
