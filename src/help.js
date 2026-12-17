@@ -121,6 +121,6 @@ function drawCard(c, art, page, player) {
     c.arc(960 + (i - (HELP_PAGES.length - 1) / 2) * 34, 884, 9, 0, Math.PI * 2)
     c.fill()
   })
-  button(c, BACK, page === 0 ? '닫기' : '이전', 60, COLOR.cream)
+  button(c, BACK, page === 0 ? '닫기' : '이전', 60, COLOR.beige) // 물러나는 버튼은 연한 베이지
   button(c, NEXT, last ? '시작' : '다음', 60)
 }

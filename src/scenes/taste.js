@@ -5,7 +5,7 @@ import { makeSteam } from '../art/steam.js'
 import { EXIT_BTN, RESTART_BTN } from '../layout.js'
 import { doughColor, newGame, reviewLines } from '../rules/game.js'
 import { newTaste, splitLine, tapTaste, tasteView, tickTaste } from '../rules/tasteShow.js'
-import { COLOR, FONT, box, pixels, plate, ps, sign, soft, text, touched, zoom } from '../ui.js'
+import { COLOR, FONT, bubbleBox, pixels, plate, ps, sign, soft, text, touched, zoom } from '../ui.js'
 
 const DOT = 10
 const END_AT = [1885, 1040] // 휴대폰에서 오른쪽 아래 버튼들이 줄어들 때 붙어 있을 자리
@@ -79,8 +79,8 @@ export function makeTaste() {
       zoom(c, ...END_AT, () => {
         if (canRestart) {
           endButton(c, RESTART_BTN, '다시 만들기', 62, COLOR.yellow)
-          if (ctx.inVillage) endButton(c, EXIT_BTN, '마을로', 58, COLOR.cream)
-        } else if (face === 'calm') note(c, '누르면 한 입!')
+          if (ctx.inVillage) endButton(c, EXIT_BTN, '마을로', 58, COLOR.beige) // 물러나는 버튼은 연한 베이지
+        } else if (face === 'calm') bite(c)
         else if (line >= 0) note(c, '누르면 다음 말씀')
       }, ps())
     },
@@ -88,15 +88,22 @@ export function makeTaste() {
 }
 
 // 말풍선. 꼬리는 훈장님 얼굴을 향한다
+// 아트 디렉터 피드백 2026-12-17: 다른 버튼처럼 도트 테두리로, 꼬리는 짧게 (도트 계단)
+const TAIL = [
+  [606, 666],
+  [630, 680],
+  [654, 694],
+  [678, 706],
+  [700, 716],
+] // 꼬리 한 줄마다 [왼쪽, 오른쪽]. 위에서부터 12px씩
 function bubble(c, lines) {
-  for (const [k, color] of [[7, COLOR.brown], [0, COLOR.cream]]) {
-    box(c, 228 - k, 100 - k, 472 + k * 2, 250 + k * 2, 60, color)
-    c.beginPath()
-    c.moveTo(650 - k, 270 - k)
-    c.lineTo(768 + k * 2.5, 424 + k)
-    c.lineTo(590 - k * 2, 343 + k)
-    c.fill()
+  bubbleBox(c, { x: 228, y: 100, w: 472, h: 250 })
+  const row = (i, [l, r], k, color) => {
+    c.fillStyle = color
+    c.fillRect(l - k, 344 + i * 12, r - l + k * 2, 12 + k)
   }
+  TAIL.forEach((t, i) => row(i, t, 6, COLOR.brown)) // 윤곽
+  TAIL.forEach((t, i) => row(i, t, 0, COLOR.cream)) // 속 (말풍선 아래 윤곽을 덮어 이어지게)
   // 긴 대사는 말풍선 밖으로 나가지 않게 글자를 조금 줄인다 (안쪽 너비 420)
   c.font = FONT.body.replace('1px', '72px')
   const widest = Math.max(...lines.map((line) => c.measureText(line).width))
@@ -104,10 +111,28 @@ function bubble(c, lines) {
   lines.forEach((line, i) => text(c, line, 464, 225 + (i - (lines.length - 1) / 2) * 76, size, COLOR.brown, 'body')) // 말씀은 프리텐다드 (사용자 결정 2026-12-15)
 }
 
+// 오른쪽 아래 안내 버튼. 화면 아무 데나 눌러도 되지만, 어디를 누르면 되는지 버튼처럼 보여 준다
+const NOTE = { x: 1545, y: 926, w: 340, h: 100 }
+// "누르면 한 입!": 노란 도트 버튼 + 숟가락 그림 (아트 디렉터 피드백 2026-12-17)
+const SPOON = ['.ooo.', 'ooooo', 'ooooo', 'ooooo', '.ooo.', '..o..', '..o..', '..o..', '..o..', '..o..', '.ooo.']
+function bite(c) {
+  plate(c, NOTE, COLOR.yellow)
+  const k = 6 // 숟가락 도트 하나
+  const size = 46
+  c.font = FONT.title.replace('1px', `${size}px`)
+  const str = '누르면 한 입!'
+  const gap = 14
+  const width = 5 * k + gap + c.measureText(str).width
+  const left = NOTE.x + NOTE.w / 2 - width / 2
+  const mid = NOTE.y + NOTE.h / 2
+  c.fillStyle = COLOR.brown
+  SPOON.forEach((r, j) => [...r].forEach((d, i) => d === 'o' && c.fillRect(left + i * k, Math.round(mid - (SPOON.length * k) / 2) + j * k, k, k)))
+  text(c, str, left + 5 * k + gap + (width - 5 * k - gap) / 2, mid, size, COLOR.brown)
+}
+// "누르면 다음 말씀": 크림색 도트 판
 function note(c, str) {
-  box(c, 1545, 948, 340, 82, 18, COLOR.redDark)
-  box(c, 1545, 940, 340, 80, 18, COLOR.cream)
-  text(c, str, 1715, 980, 40, COLOR.brown, 'body')
+  plate(c, NOTE, COLOR.cream)
+  text(c, str, NOTE.x + NOTE.w / 2, NOTE.y + NOTE.h / 2, 40, COLOR.brown, 'body')
 }
 
 function endButton(c, rect, str, size, color) {

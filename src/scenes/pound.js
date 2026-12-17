@@ -3,7 +3,7 @@ import { POUND } from '../config.js'
 import { doughColor } from '../rules/game.js'
 import { advance, hit, newPound } from '../rules/pound.js'
 import { newPose, poseHit, poseTick } from '../rules/poundPose.js'
-import { COLOR, box, floor, guideCard, panel, pixels, sign, text } from '../ui.js'
+import { COLOR, dotFill, floor, frame, guideCard, panel, pixels, sign, text } from '../ui.js'
 
 const REST = 0.8 // 시간이 끝난 뒤 다음 화면까지 쉬는 시간(초)
 // 떡메 힘 게이지. 남은 시간 칸을 없애서 판 왼쪽 끝부터 오른쪽 끝까지 쓴다 (사용자 결정 2026-12-17)
@@ -67,23 +67,32 @@ export function makePound() {
   }
 }
 
+// 떡메 힘 게이지: 짙은 갈색 도트 틀 속에 힘만큼 노랗게 (목표선을 넘으면 주황)
+// 아트 디렉터 피드백 2026-12-17: 웹사이트 진행 막대 같지 않게 도트 틀로
 function gauge(c, value) {
   const { x, y, w, h } = BAR
   const line = x + w * POUND.line
-  // "떡메 힘" 글씨는 뺐다 (사용자 결정 2026-12-17)
-  box(c, x - 10, y - 10, w + 20, h + 20, 26, COLOR.redDark)
+  const u = 6 // 도트 하나
+  frame(c, { x: x - u * 2, y: y - u * 2, w: w + u * 4, h: h + u * 4 }, COLOR.tile)
   c.save()
+  // 틀 속 모서리 한 도트를 깎은 모양으로 오려 낸다 (네모 두 개를 합친 모양)
   c.beginPath()
-  c.roundRect(x, y, w, h, 18)
-  c.clip() // 게이지 속이 둥근 모서리 밖으로 나가지 않게
-  c.fillStyle = COLOR.tile
-  c.fillRect(x, y, w, h)
+  c.rect(x, y + u, w, h - u * 2)
+  c.rect(x + u, y, w - u * 2, h)
+  c.clip()
   c.fillStyle = 'rgb(255,232,186)' // 목표선 위쪽은 살짝 진하게
   c.fillRect(line, y, x + w - line, h)
-  if (value > 0) box(c, x - 30, y, w * value + 30, h, 18, value >= POUND.line ? 'rgb(246,150,46)' : COLOR.yellow)
+  if (value > 0) {
+    c.fillStyle = value >= POUND.line ? 'rgb(246,150,46)' : COLOR.yellow
+    c.fillRect(x, y, w * value, h)
+    c.fillStyle = 'rgba(255,255,255,0.45)' // 윗면의 빛 한 줄
+    c.fillRect(x, y, w * value, u)
+    c.fillStyle = 'rgba(150,84,40,0.25)' // 아랫면의 그늘 한 줄
+    c.fillRect(x, y + h - u, w * value, u)
+  }
   c.restore()
   c.fillStyle = COLOR.brown
-  c.fillRect(line - 5, y - 26, 10, h + 36)
-  box(c, line - 84, y - 76, 168, 60, 12, COLOR.brown)
-  text(c, '목표선', line, y - 46, 40, COLOR.tile, 'body')
+  c.fillRect(line - u, y - 26, u * 2, h + 36)
+  dotFill(c, { x: line - 84, y: y - 82, w: 168, h: 60 }, COLOR.brown)
+  text(c, '목표선', line, y - 52, 40, COLOR.tile, 'body')
 }

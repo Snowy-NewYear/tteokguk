@@ -7,7 +7,9 @@ export const COLOR = {
   signText: 'rgb(255,236,196)',
   cream: 'rgb(255,250,236)',
   tile: 'rgb(255,247,228)', // 고르지 않은 버튼
-  yellow: 'rgb(255,200,86)',
+  yellow: 'rgb(255,200,86)', // 시작·다음·다시 만들기 같은 주요 버튼
+  picked: 'rgb(255,227,154)', // 고른 재료 (연노랑)
+  beige: 'rgb(240,224,200)', // 마을로·이전·닫기 같은 물러나는 버튼
   brown: 'rgb(74,44,36)', // 글자
   brownSoft: 'rgb(140,92,74)',
   rope: 'rgb(120,66,50)',
@@ -105,18 +107,20 @@ export const toMid = (x, y, h = PANEL_H) => ({ x: 960 + (x - 960) * MID, y: pane
 // 화면에서 누른 자리 → 줄이기 전 가운데 그림의 자리
 export const unmid = (x, y, h = PANEL_H) => ({ x: 960 + (x - 960) / MID, y: 404 + (y - panelTop(h) / 2) / MID })
 
-// 버튼 판: 금빛 테두리를 두른 도트 판. 화면의 점에 딱 맞춰 칠해서 어떤 크기에서도 또렷하다
-// 모서리는 계단 모양이라 가로로 긴 네모 몇 개로 칠한다. dim = 아직 누를 수 없는 버튼
+// ── 도트 모양 그리기 (버튼, 게이지 테두리, 말풍선이 함께 쓴다) ──
+// 화면의 점에 딱 맞춰 칠해서 어떤 크기에서도 또렷하다. 모서리는 계단 모양이라 가로로 긴 네모 몇 개로 칠한다
 const DOT = 6 // 도트 하나의 크기
 const CORNER = [3, 1, 1] // 위에서부터 한 줄마다 안으로 들어간 도트 개수
-export function plate(c, rect, color, dim = false) {
+
+// rect를 화면 점 단위로 바꾼 것과, 그 안에 계단 모서리 판을 칠하는 붓 fill(d, style, dy, from, to)
+// d = 가장자리에서 몇 도트 들어갈지, from~to = 그중 칠할 높이(위에서부터, 화면 점), corner = 모서리 계단
+function dotPen(c, rect, corner = CORNER) {
   const m = c.getTransform()
   const u = Math.max(1, Math.round(DOT * m.a))
   const left = Math.round(rect.x * m.a + m.e)
   const top = Math.round(rect.y * m.d + m.f)
   const w = Math.round((rect.x + rect.w) * m.a + m.e) - left
   const h = Math.round((rect.y + rect.h) * m.d + m.f) - top
-  // 가장자리에서 d도트 들어간 판. from~to = 그중 칠할 높이
   const fill = (d, style, dy = 0, from = 0, to = Infinity) => {
     c.fillStyle = style
     const high = h - d * u * 2
@@ -125,25 +129,74 @@ export function plate(c, rect, color, dim = false) {
       const b = Math.min(y + tall, to)
       if (b > a) c.fillRect(left + (d + cut) * u, top + d * u + a + dy, w - (d + cut) * u * 2, b - a)
     }
-    CORNER.forEach((cut, i) => {
+    corner.forEach((cut, i) => {
       row(i * u, u, cut)
       row(high - (i + 1) * u, u, cut)
     })
-    row(CORNER.length * u, high - CORNER.length * u * 2, 0)
+    row(corner.length * u, high - corner.length * u * 2, 0)
   }
+  return { u, left, top, w, h, fill }
+}
+
+// draw(pen)를 화면 점 단위로 칠한다 (확대·축소를 잠깐 풀고)
+function onDots(c, rect, draw, corner) {
+  const pen = dotPen(c, rect, corner)
   c.save()
   c.setTransform(1, 0, 0, 1, 0, 0)
-  const line = dim ? 'rgb(176,158,140)' : COLOR.brown
-  fill(0, dim ? 'rgb(176,158,140)' : COLOR.redDark, u) // 그림자
-  fill(0, line)
-  fill(1, dim ? 'rgb(206,190,170)' : 'rgb(226,160,84)') // 테두리
-  if (!dim) fill(1, 'rgb(255,226,164)', 0, 0, u) // 테두리 윗줄
-  fill(2, color)
-  if (!dim) {
-    fill(2, 'rgba(255,255,255,0.55)', 0, 0, u) // 윗면의 빛
-    fill(2, 'rgba(150,84,40,0.22)', 0, h - u * 5, h) // 아랫면의 그늘
-  }
+  draw(pen)
   c.restore()
+}
+
+// 버튼 판: 금빛 테두리를 두른 도트 판. dim = 아직 누를 수 없는 버튼
+// pressed = 눌려 들어간 버튼 (고른 재료). 그림자 높이만큼 내려앉고 윗면 빛 대신 안쪽 그늘이 진다
+export function plate(c, rect, color, dim = false, pressed = false) {
+  onDots(c, rect, ({ u, h, fill }) => {
+    const down = pressed ? u : 0
+    const line = dim ? 'rgb(176,158,140)' : COLOR.brown
+    if (!pressed) fill(0, dim ? 'rgb(176,158,140)' : COLOR.redDark, u) // 그림자
+    fill(0, line, down)
+    fill(1, dim ? 'rgb(206,190,170)' : 'rgb(226,160,84)', down) // 테두리
+    if (!dim && !pressed) fill(1, 'rgb(255,226,164)', 0, 0, u) // 테두리 윗줄
+    fill(2, color, down)
+    if (pressed) fill(2, 'rgba(150,84,40,0.22)', down, 0, u) // 눌린 안쪽 위의 그늘
+    else if (!dim) {
+      fill(2, 'rgba(255,255,255,0.55)', 0, 0, u) // 윗면의 빛
+      fill(2, 'rgba(150,84,40,0.22)', 0, h - u * 5, h) // 아랫면의 그늘
+    }
+  })
+}
+
+// 짙은 갈색 도트 틀 (게이지 테두리 같은 것). inner = 틀 안쪽 색
+// 모서리는 한 도트만 깎아서 속을 거의 네모로 쓸 수 있다 (속은 rect에서 사방 2도트 안쪽)
+export function frame(c, rect, inner) {
+  onDots(c, rect, ({ u, fill }) => {
+    fill(0, COLOR.redDark, u) // 그림자
+    fill(0, COLOR.brown)
+    fill(1, 'rgb(104,64,48)') // 틀의 나무 결 한 줄
+    fill(2, inner)
+  }, [1])
+}
+
+// 한 가지 색의 도트 판 (작은 이름표 같은 것)
+export function dotFill(c, rect, color, corner = [1]) {
+  onDots(c, rect, ({ fill }) => fill(0, color), corner)
+}
+
+// 도트 말풍선 판: 갈색 윤곽에 크림색 속. 모서리를 더 둥글게(계단 많이)
+export function bubbleBox(c, rect) {
+  onDots(c, rect, ({ fill }) => {
+    fill(0, COLOR.brown)
+    fill(1, COLOR.cream)
+  }, [5, 3, 2, 1, 1])
+}
+
+// 체크 표시 (고른 재료). (x, y) = 가운데, k = 도트 하나 크기
+const CHECK = ['......oo', '.....oo.', 'oo..oo..', '.oooo...', '..oo....']
+export function check(c, x, y, k, color = COLOR.brown) {
+  c.fillStyle = color
+  const left = Math.round(x - (CHECK[0].length * k) / 2)
+  const top = Math.round(y - (CHECK.length * k) / 2)
+  CHECK.forEach((row, j) => [...row].forEach((dot, i) => dot === 'o' && c.fillRect(left + i * k, top + j * k, k, k)))
 }
 
 // 큰 버튼. rect = {x, y, w, h}
@@ -287,10 +340,22 @@ export function floor(c, img, h = PANEL_H) {
   c.imageSmoothingEnabled = true
 }
 
-// 재료 이름 버튼. 고르면 노란색 (정답인지 아닌지는 알려 주지 않는다)
+// 재료 이름 버튼. 고르면 연노랑으로 눌려 들어가고 이름 앞에 체크가 붙는다 (정답인지 아닌지는 알려 주지 않는다)
+// 아트 디렉터 피드백 2026-12-17: 고른 재료와 "다음" 버튼이 같은 노랑이라 중요도가 같아 보였다
 export function tile(c, rect, str, size, on) {
-  plate(c, rect, on ? COLOR.yellow : COLOR.tile)
-  text(c, str, rect.x + rect.w / 2, rect.y + rect.h / 2, size, COLOR.brown)
+  plate(c, rect, on ? COLOR.picked : COLOR.tile, false, on)
+  const down = on ? DOT : 0
+  const mid = rect.x + rect.w / 2
+  if (!on) return text(c, str, mid, rect.y + rect.h / 2, size, COLOR.brown)
+  // 체크와 이름을 한 덩어리로 가운데에
+  c.font = FONT.title.replace('1px', `${size}px`)
+  const k = Math.max(3, Math.round(size / 9))
+  const mark = 8 * k
+  const gap = size * 0.2
+  const width = mark + gap + c.measureText(str).width
+  const left = mid - width / 2
+  check(c, left + mark / 2, rect.y + rect.h / 2 + down, k)
+  text(c, str, left + mark + gap + (width - mark - gap) / 2, rect.y + rect.h / 2 + down, size, COLOR.brown)
 }
 
 // "다음" 버튼. 아직 누를 수 없으면 흐리게
