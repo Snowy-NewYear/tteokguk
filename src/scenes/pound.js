@@ -70,7 +70,7 @@ export function makePound() {
 function gauge(c, value) {
   const { x, y, w, h } = BAR
   const line = x + w * POUND.line
-  text(c, '떡메 힘', x + 70, y - 46, 42, COLOR.signText, 'body')
+  // "떡메 힘" 글씨는 뺐다 (사용자 결정 2026-12-17)
   box(c, x - 10, y - 10, w + 20, h + 20, 26, COLOR.redDark)
   c.save()
   c.beginPath()
