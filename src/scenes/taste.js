@@ -114,21 +114,43 @@ function bubble(c, lines) {
 // 오른쪽 아래 안내 버튼. 화면 아무 데나 눌러도 되지만, 어디를 누르면 되는지 버튼처럼 보여 준다
 const NOTE = { x: 1545, y: 926, w: 340, h: 100 }
 // "누르면 한 입!": 노란 도트 버튼 + 숟가락 그림 (아트 디렉터 피드백 2026-12-17)
-const SPOON = ['.ooo.', 'ooooo', 'ooooo', 'ooooo', '.ooo.', '..o..', '..o..', '..o..', '..o..', '..o..', '.ooo.']
+// 비스듬히 누운 숟가락: o 윤곽(갈색), w 숟가락 속(밝은 크림), h 반짝임
+const SPOON = [
+  '........oooo.',
+  '.......owwwwo',
+  '......owhhwwo',
+  '......owhwwwo',
+  '......owwwwo.',
+  '.....oowwwo..',
+  '....oo.ooo...',
+  '...oo........',
+  '..oo.........',
+  '.oo..........',
+  'oo...........',
+]
+const SPOON_COLOR = { o: COLOR.brown, w: 'rgb(250,242,226)', h: 'rgb(255,255,255)' }
 function bite(c) {
   plate(c, NOTE, COLOR.yellow)
-  const k = 6 // 숟가락 도트 하나
-  const size = 46
+  const k = 4 // 숟가락 도트 하나 (버튼 너비 안에 글자와 함께 들어가게)
+  const size = 44
   c.font = FONT.title.replace('1px', `${size}px`)
   const str = '누르면 한 입!'
-  const gap = 14
-  const width = 5 * k + gap + c.measureText(str).width
+  const gap = 10
+  const icon = SPOON[0].length * k
+  const width = icon + gap + c.measureText(str).width
   const left = NOTE.x + NOTE.w / 2 - width / 2
   const mid = NOTE.y + NOTE.h / 2
-  c.fillStyle = COLOR.brown
-  SPOON.forEach((r, j) => [...r].forEach((d, i) => d === 'o' && c.fillRect(left + i * k, Math.round(mid - (SPOON.length * k) / 2) + j * k, k, k)))
-  text(c, str, left + 5 * k + gap + (width - 5 * k - gap) / 2, mid, size, COLOR.brown)
+  const top = Math.round(mid - (SPOON.length * k) / 2)
+  SPOON.forEach((r, j) =>
+    [...r].forEach((d, i) => {
+      if (!SPOON_COLOR[d]) return
+      c.fillStyle = SPOON_COLOR[d]
+      c.fillRect(left + i * k, top + j * k, k, k)
+    }),
+  )
+  text(c, str, left + icon + gap + (width - icon - gap) / 2, mid, size, COLOR.brown)
 }
+
 // "누르면 다음 말씀": 크림색 도트 판
 function note(c, str) {
   plate(c, NOTE, COLOR.cream)
