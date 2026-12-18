@@ -95,42 +95,55 @@ def blob_cells(cx, cy, r, stretch, ang, seed):
 
 
 def paint_piece(px, face, thick, tint, fold=None):
-    """떡 한 조각: 옆면(아래로 thick칸 두께) → 윗면(테두리·밝은 곳·그림자). px: 칸 → 색"""
+    """떡 한 조각: 국물에 반쯤 잠긴 모습으로 그린다. px: 칸 → (색, 불투명도)
+    - 윗면 위쪽: 국물 위로 나온 부분 (진하게, 테두리·밝은 곳·그림자)
+    - 윗면 아래쪽 두세 줄: 국물에 잠기기 시작 (반투명, 진한 테두리 없음)
+    - 옆면: 국물 속에 잠김 (거의 투명해서 국물 색이 비친다) + 물 경계의 반짝이는 한 줄"""
     line, side, top, light, shade = tint
     body = set(face)
     for t in range(1, thick + 1):
         body |= {(x, y + t) for x, y in face}
-    # 테두리 + 옆면
-    for x, y in body:
-        edge = any((x + ex, y + ey) not in body for ex, ey in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-        px[(x, y)] = line if edge else side
+    # 옆면: 국물 속에 잠겨 흐릿하게 비친다
+    for x, y in body - face:
+        px[(x, y)] = (side, 70)
+    # 물 경계: 윗면 바로 아래 한 줄에 국물이 떡에 닿아 반짝이는 선
+    for x, y in face:
+        if (x, y + 1) not in face and (x, y + 1) in body:
+            px[(x, y + 1)] = ((255, 255, 250), 95)
     # 윗면
     xs = [x for x, _ in face]
     ys = [y for _, y in face]
     mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
     span = max(max(xs) - min(xs), max(ys) - min(ys), 1)
     for x, y in face:
+        # 아래쪽으로 몇 칸 안에 윗면이 끝나면 = 국물에 잠기기 시작하는 곳
+        depth = next((d for d in (1, 2, 3) if (x, y + d) not in face), 4)
         edge = any((x + ex, y + ey) not in face for ex, ey in ((1, 0), (-1, 0), (0, -1)))
-        if edge:
-            px[(x, y)] = line
-            continue
         t = ((x - mx) * -0.6 + (y - my) * -0.8) / span  # 왼쪽 위에서 빛이 온다
-        px[(x, y)] = light if t > 0.18 else shade if t < -0.2 else top
+        c = light if t > 0.18 else shade if t < -0.2 else top
+        if depth == 1:
+            px[(x, y)] = (shade, 120)  # 물에 거의 잠긴 가장자리
+        elif depth == 2:
+            px[(x, y)] = (line if edge else c, 185)
+        else:
+            px[(x, y)] = (line if edge else c, 255)
     if fold:  # 수제비의 접힌 주름
         for x, y in fold:
-            if (x, y) in face:
-                px[(x, y)] = shade
+            if (x, y) in face and px[(x, y)][1] == 255:
+                px[(x, y)] = (shade, 255)
 
 
 def dough(pieces, tint):
-    """pieces: [(윗면 칸들, 두께, 주름)] 뒤(위쪽)부터 그린다. 국물 밖으로 나간 칸은 지운다"""
-    px = {}
-    for face, thick, fold in sorted(pieces, key=lambda p: sum(y for _, y in p[0]) / len(p[0])):
-        paint_piece(px, face, thick, tint, fold)
+    """pieces: [(윗면 칸들, 두께, 주름)] 뒤(위쪽)부터 한 조각씩 겹쳐 그린다. 국물 밖으로 나간 칸은 지운다"""
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    for (x, y), c in px.items():
-        if inside(x, y) and inside(x, y + 1):
-            im.putpixel((x, y), c + (255,))
+    for face, thick, fold in sorted(pieces, key=lambda p: sum(y for _, y in p[0]) / len(p[0])):
+        px = {}
+        paint_piece(px, face, thick, tint, fold)
+        layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        for (x, y), (c, a) in px.items():
+            if inside(x, y) and inside(x, y + 1):
+                layer.putpixel((x, y), c + (a,))
+        im = Image.alpha_composite(im, layer)
     return im
 
 
