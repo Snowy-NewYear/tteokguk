@@ -121,13 +121,13 @@ def layer(pieces, sunk=False):
                 continue
             if y < water:  # 국물 위로 나온 부분: 그대로
                 one.putpixel((x, y), c + (255,))
-            elif y == water:  # 물 경계선: 국물이 닿아 밝게 반짝이는 줄
-                one.putpixel((x, y), (255, 250, 236, 200))
+            elif y == water:  # 물 경계선: 재료 색을 살짝만 밝게 (새하얀 선은 너무 튀어서)
+                one.putpixel((x, y), tuple(round(v + (255 - v) * 0.3) for v in c) + (215,))
             else:  # 국물 속: 깊을수록 흐릿하게 (국물 색이 비친다)
                 d = y - water
                 one.putpixel((x, y), c + (max(60, 150 - 25 * d),))
         if row:  # 조각 양옆으로 국물이 살짝 밀려난 물결 (밝은 점 두 칸씩)
-            for x, a in ((min(row) - 1, 150), (min(row) - 2, 80), (max(row) + 1, 150), (max(row) + 2, 80)):
+            for x, a in ((min(row) - 1, 60), (min(row) - 2, 30), (max(row) + 1, 60), (max(row) + 2, 30)):
                 if inside(x, water) and (x, water) not in p:
                     one.putpixel((x, water), (255, 250, 236, a))
         im = Image.alpha_composite(im, one)
