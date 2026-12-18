@@ -36,7 +36,7 @@ const DEMOS = {
       if (Math.floor((t - dt) / 0.2) !== Math.floor(t / 0.2)) scene.tap(0, 0)
     },
   },
-  // 떡 썰기: 파란 띠가 눈금에 오면 누른다. 한 줄을 다 썰면 처음부터
+  // 떡 썰기: 빨간 띠가 눈금에 오면 누른다. 한 줄을 다 썰면 처음부터
   slice: {
     make: makeSlice,
     length: 6,

@@ -40,12 +40,12 @@ test('게이지는 0보다 작거나 1보다 커지지 않는다', () => {
 })
 
 test('목표선 아래에서는 누적이 멈추고, 다시 오르면 이어서 센다', () => {
-  let p = advance({ ...newPound(), gauge: 0.95 }, 3) // 0.95에서 0.6까지 1초
-  expect(p.acc).toBeCloseTo(1, 6)
+  let p = advance({ ...newPound(), gauge: 0.9 }, 3) // 0.9에서 목표선 0.7까지 0.5초 (1초에 0.4씩)
+  expect(p.acc).toBeCloseTo(0.5, 6)
   p = advance(p, 1)
-  expect(p.acc).toBeCloseTo(1, 6)
-  p = advance({ ...p, gauge: 0.95 }, 0.5)
-  expect(p.acc).toBeCloseTo(1.5, 6)
+  expect(p.acc).toBeCloseTo(0.5, 6)
+  p = advance({ ...p, gauge: 0.9 }, 0.25)
+  expect(p.acc).toBeCloseTo(0.75, 6)
 })
 
 test('누적 4초가 성공 경계', () => {

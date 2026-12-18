@@ -1,4 +1,4 @@
-// 4단계: 썰기. 가래떡 한 줄의 파란 띠 두 개가 눈금에 닿을 때마다 한 번씩 누른다
+// 4단계: 썰기. 가래떡 한 줄의 빨간 띠 두 개가 눈금에 닿을 때마다 한 번씩 누른다
 // (시안: docs/mockups/4-slice.png, 띠 두 개는 docs/mockups/9-slice-twice.png)
 import { CHOP, chopsAt, doneAt, leadIn, partLength, partPieces, piecesAt, ropeAt } from '../art/rowPieces.js'
 import { doughColor } from '../rules/game.js'
@@ -6,7 +6,7 @@ import { cut, newSlice, nextCut, slide } from '../rules/slice.js'
 import { pixels, sign, startCard } from '../ui.js'
 
 const DOT = 10
-const TIP = 4.5 // 파란 띠에서 가래떡 앞끝까지의 길이(칸)
+const TIP = 4.5 // 빨간 띠에서 가래떡 앞끝까지의 길이(칸)
 const WAIT = 0.3 // 안내를 닫고 나서 누름을 무시하는 시간(초)
 const READ = 0.6 // 안내가 뜨고 나서 누름을 무시하는 시간(초). 떡방아를 연타하던 손이 바로 닫지 않게
 // 장면 전체를 1.2배로 키워서 아래 빈 곳까지 조리대가 내려오게 한다 (아래 빨간 판은 없앰, 아트 디렉터 피드백 A안 2026-12-17)
@@ -76,7 +76,7 @@ export function makeSlice() {
       const rope = s.cut ? ropeAt(list, t, tip, length) : { tip, tail: tip - length }
       if (rope) drawRope(c, art[`rope_${color}`], rope)
       const band = (x) => {
-        c.fillStyle = 'rgb(52,84,190)' // 파란 띠
+        c.fillStyle = 'rgb(206,46,40)' // 빨간 띠 (도마 눈금과 같은 색. 사용자 결정 2026-12-18: 파랑 → 빨강)
         c.fillRect(x * DOT, 56 * DOT, 2 * DOT, 8 * DOT)
       }
       if (!s.cut) band(tip - 5) // 지금 맞출 띠 (가래떡 앞끝 근처)
