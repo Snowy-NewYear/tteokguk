@@ -1,6 +1,5 @@
 // 5단계: 시식. 기니 훈장님이 한 입 먹고 평가한다 (시안: docs/mockups/5-taste.png, 5-taste-*.gif)
 import { drawBowl } from '../art/bowl.js'
-import { bowlPlan } from '../art/bowlPlan.js'
 import { makeSteam } from '../art/steam.js'
 import { EXIT_BTN, RESTART_BTN } from '../layout.js'
 import { doughColor, newGame, reviewLines } from '../rules/game.js'
@@ -49,7 +48,7 @@ export function makeTaste() {
       const { art } = ctx
       const color = doughColor(ctx.game.dough.liquid)
       const { face, hop, line, canRestart } = tasteView(show)
-      bowl ??= drawBowl(bowlPlan(ctx.game), art)
+      bowl ??= drawBowl(ctx.game.soup.toppings, art)
       steam ??= makeSteam()
       const full = (img) => pixels(c, img, 0, 0, 1920, 1080)
 
@@ -66,7 +65,8 @@ export function makeTaste() {
       shrunk(() => pixels(c, art[`face_${face}`], 640, (2 + hop) * 20, 640, 840))
       wide(c, () => full(art.taste_table)) // 작업대가 훈장님 앞에 온다 (작업대는 줄이지 않는다)
       shrunk(() => {
-        pixels(c, bowl, 680, 625, bowl.width * 5, bowl.height * 5)
+        // 그릇 한 칸을 6px로 (96×88칸 → 576×528). 작업대 그림의 그릇 그림자 위에 앉도록 맞춘 자리
+        pixels(c, bowl, 705, 586, bowl.width * 6, bowl.height * 6)
         if (face === 'bite') full(art[`spoon_${color}`])
         if (face === 'cover') pixels(c, art.sweat, 0, hop * 20, 1920, 1080) // 땀방울도 몸과 함께 움찔
         if (face === 'happy') full(art.sparkle)

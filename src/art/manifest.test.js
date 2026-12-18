@@ -1,6 +1,6 @@
 import { readdirSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { BOWL, BROTHS, LIQUIDS, POWDERS, TOPPINGS } from '../config.js'
+import { BROTHS, LIQUIDS, POWDERS, TOPPINGS } from '../config.js'
 import { doughColor } from '../rules/game.js'
 import { partPieces } from './rowPieces.js'
 import { ART } from './manifest.js'
@@ -38,10 +38,9 @@ test('떡방아와 썰기 그림이 떡 색마다 있다', () => {
   has(['slice_up', 'slice_down', 'slice_knife_up', 'slice_knife_down'])
 })
 
-test('시식 그림과 얼굴 9장, 그릇에 올릴 조각이 있다', () => {
+test('시식 그림과 얼굴 9장, 완성 그릇과 고명 그림(마늘 빼고)이 있다', () => {
   has(['calm', 'bite', 'chew1', 'chew2', 'think', 'happy', 'cover', 'hmm'].map((f) => `face_${f}`))
   has(['taste_bg', 'taste_table', 'sweat', 'sparkle'])
-  has(['white', 'honey', 'buldak'].flatMap((c) => [`spoon_${c}`, `tt_${c}_0`, `tt_${c}_1`, `tt_${c}_2`]))
-  has([...BOWL.order, 'garlic'].map((id) => `ck_${id}_0`)) // 그릇에 보이는 고명
-  has(['sj_0', 'sj_1', 'sj_2']) // 수제비 조각
+  has(['white', 'honey', 'buldak'].map((c) => `spoon_${c}`))
+  has(['bowl_base', ...ids(TOPPINGS).filter((id) => id !== 'garlic').map((id) => `bowl_${id}`)])
 })

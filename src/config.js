@@ -96,11 +96,3 @@ export const LINES = {
     sujebi: ['이건... 수제비잖아?', '가끔은 다른 메뉴도 좋지!'],
   },
 }
-
-// ── 완성 떡국 그릇 ──
-export const BOWL = {
-  layouts: 4, // 떡 배치 가짓수
-  maxToppings: 4, // 그릇에 보이는 고명 가짓수
-  // 고명이 많을 때 먼저 보여 줄 순서 (웃긴 재료 먼저). 마늘은 국물에 흩어지므로 없다
-  order: ['sausage', 'corn_cheese_tteok', 'kimchi', 'potato', 'zucchini', 'onion', 'clam', 'beef', 'egg', 'seaweed', 'green_onion'],
-}

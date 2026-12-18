@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { LINES, TOPPINGS } from '../config.js'
-import { doughColor, newGame, reviewLines, visibleToppings } from './game.js'
+import { LINES } from '../config.js'
+import { doughColor, newGame, reviewLines } from './game.js'
 import { newDough, newSoup, pickBroth, pickLiquid, pickPowder, toggleTopping } from './pick.js'
 import { newPound } from './pound.js'
 import { newSlice } from './slice.js'
@@ -34,33 +34,18 @@ test('대사는 정한 글자 그대로', () => {
   ])
 })
 
-test('그릇에 보이는 고명: 4종까지 전부, 5종부터 웃긴 재료 먼저 4종', () => {
-  expect(visibleToppings(['green_onion', 'egg', 'beef', 'seaweed'])).toEqual(['beef', 'egg', 'seaweed', 'green_onion'])
-  expect(visibleToppings(TOPPINGS.map((t) => t.id))).toEqual(['sausage', 'corn_cheese_tteok', 'kimchi', 'potato'])
-  expect(visibleToppings([])).toEqual([])
-})
-
-test('마늘은 국물에 흩어지므로 4종에 세지 않는다', () => {
-  expect(visibleToppings(['garlic'])).toEqual([])
-  expect(visibleToppings(['garlic', 'green_onion', 'egg', 'beef', 'seaweed'])).toHaveLength(4)
-})
-
 test('떡 색은 액체만으로 정해진다', () => {
   expect(['water', 'milk', 'honey', 'buldak'].map(doughColor)).toEqual(['white', 'white', 'honey', 'buldak'])
 })
 
 test('새 판은 늘 처음 상태이고 이전 판과 이어져 있지 않다', () => {
-  const first = newGame(() => 0)
+  const first = newGame()
   first.soup.toppings.push('kimchi')
   first.slice.results.push('bad')
-  expect(newGame(() => 0)).toEqual({
-    soup: newSoup(), dough: newDough(), pound: newPound(), slice: newSlice(), layout: 0,
+  expect(newGame()).toEqual({
+    soup: newSoup(), dough: newDough(), pound: newPound(), slice: newSlice(),
   })
-  expect(newGame(() => 0).soup.toppings).toEqual([])
-})
-
-test('떡 배치는 0~3 중 하나', () => {
-  expect([0, 0.26, 0.51, 0.99].map((v) => newGame(() => v).layout)).toEqual([0, 1, 2, 3])
+  expect(newGame().soup.toppings).toEqual([])
 })
 
 // 히든 메뉴 재료로 만든 판. 떡방아·썰기 성공 여부를 정한다
