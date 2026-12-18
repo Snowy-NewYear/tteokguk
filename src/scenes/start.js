@@ -136,17 +136,18 @@ function drawCoach(c, t) {
     // ? 버튼 둘레의 금빛
     c.save()
     c.shadowColor = `rgba(255,220,120,${glow})`
-    c.shadowBlur = 50
-    c.fillStyle = `rgba(255,233,160,${glow * 0.45})`
-    c.fillRect(HELP.x - 12, HELP.y - 12, HELP.w + 24, HELP.h + 24)
+    c.shadowBlur = 60
+    c.fillStyle = `rgba(255,233,160,${glow * 0.6})`
+    c.beginPath()
+    c.roundRect(HELP.x - 8, HELP.y - 8, HELP.w + 16, HELP.h + 16, 28) // 둥근 빛
+    c.fill()
     c.restore()
     plate(c, HELP, COLOR.cream)
     dots(c, QUESTION, HELP.x + HELP.w / 2, HELP.y + HELP.h / 2, 6, COLOR.brown)
     // 위를 가리키는 도트 화살표 (크림색 + 진한 테두리)
     const ax = HELP.x + HELP.w / 2
     const ay = HELP.y + HELP.h + 30 + bob
-    dots(c, ARROW_LINE, ax, ay + 60, 12, COLOR.brown)
-    dots(c, ARROW_FILL, ax, ay + 60, 12, COLOR.cream)
+    arrowUp(c, ax, ay, 9)
     // 안내 글 판
     const card = { x: HELP.x, y: HELP.y + HELP.h + 170, w: 900, h: 190 }
     plate(c, card, COLOR.cream)
@@ -157,6 +158,17 @@ function drawCoach(c, t) {
   c.restore()
 }
 
-// 위를 가리키는 화살표 도트 (테두리 / 안쪽)
-const ARROW_LINE = '....o.... ...ooo... ..ooooo.. .ooooooo. ooooooooo ooooooooo ..ooooo.. ..ooooo.. ..ooooo.. ..ooooo.. ..ooooo..'.split(' ')
-const ARROW_FILL = '......... ....o.... ...ooo... ..ooooo.. .ooooooo. ......... ...ooo... ...ooo... ...ooo... ...ooo... .........'.split(' ')
+// 위를 가리키는 화살표 (크림색 + 진한 갈색 테두리, 모서리를 둥글게). (x, y): 화살촉 끝, k: 크기
+// (사용자 피드백 2026-12-18: 도트 화살표가 어색해서 얼음썰매와 같은 모양으로)
+function arrowUp(c, x, y, k) {
+  const pts = [[0, 0], [5, 5], [2, 5], [2, 11], [-2, 11], [-2, 5], [-5, 5]]
+  c.beginPath()
+  pts.forEach(([px, py], i) => (i ? c.lineTo : c.moveTo).call(c, x + px * k, y + py * k))
+  c.closePath()
+  c.fillStyle = COLOR.cream
+  c.fill()
+  c.lineJoin = 'round'
+  c.lineWidth = 10
+  c.strokeStyle = COLOR.brown
+  c.stroke()
+}
