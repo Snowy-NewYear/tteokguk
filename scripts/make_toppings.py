@@ -120,10 +120,12 @@ def beef(cx=67, cy=35):  # 소고기 2점: 큼직한 네모 조각에 비스듬�
     pieces = []
     for dx, dy, w, h in ((-5, -3, 15, 10), (6, 4, 14, 9)):
         x0, y0 = cx + dx - w // 2, cy + dy - h // 2
-        face = {(x, y) for x in range(x0, x0 + w) for y in range(y0, y0 + h)}
-        # 모서리를 조금씩 다르게 깎아서 칼로 썬 고기처럼 살짝 삐뚤게
-        face -= {(x0, y0), (x0 + 1, y0), (x0 + w - 1, y0), (x0 + w - 1, y0 + h - 1), (x0 + w - 2, y0 + h - 1),
-                 (x0, y0 + h - 1), (x0 + w - 1, y0 + 1)}
+        # 살짝 기울어진 평행사변형: 아래로 3줄 내려갈 때마다 1칸씩 왼쪽으로 밀린다
+        shift = lambda y: -((y - y0) // 3)
+        face = {(x + shift(y), y) for x in range(x0, x0 + w) for y in range(y0, y0 + h)}
+        # 모서리를 조금씩 깎아서 칼로 썬 고기처럼
+        bottom = y0 + h - 1
+        face -= {(x0, y0), (x0 + w - 1 + shift(bottom), bottom), (x0 + shift(bottom), bottom)}
         px = {}
         for x, y in face:
             if edge(face, (x, y)):
@@ -162,7 +164,7 @@ def clam(cx=30, cy=25):  # 조개 2개: 위는 넓고 둥글며 아래 경첩(�
                 px[(x, y)] = (96, 70, 54)
                 continue
             k = next(kk / 20 for kk in range(1, 21) if within(x, y, kk / 20))  # 몇 번째 고리인가
-            band = int(k * 7) % 2
+            band = (k * 7) % 2 < 0.6  # 갈색 줄은 얇게
             lit = (x - x0) + (y - y0) < -2
             px[(x, y)] = (176, 136, 102) if band else (244, 228, 202) if lit else (226, 204, 174)
         for x in range(x0 - 1, x0 + 2):  # 경첩 꼭지
@@ -209,13 +211,13 @@ def scallion(cx=35, cy=32):  # 송송 썬 대파: 얇은 초록 껍질 + 넓은 
         px = {}
         for p in outer:
             if p in skin:
-                px[p] = (64, 120, 40)  # 얇은 초록 껍질 테두리
+                px[p] = (74, 112, 52)  # 얇은 초록 껍질 테두리 (차분한 풀색)
             elif edge(rest, p):
-                px[p] = (150, 200, 100)  # 껍질 안쪽 연두 한 줄
+                px[p] = (138, 168, 98)  # 껍질 안쪽 연두 한 줄 (형광끼 없이)
             else:
-                px[p] = (226, 240, 196)  # 속: 흰빛 연두
+                px[p] = (222, 232, 200)  # 속: 흰빛 연두
         for p in hole:
-            px[p] = (176, 208, 130) if edge(hole, p) else (246, 250, 232)
+            px[p] = (170, 190, 138) if edge(hole, p) else (244, 246, 232)
         pieces.append(px)
     return layer(pieces)
 
