@@ -48,7 +48,7 @@ export function makeTaste() {
       const { art } = ctx
       const color = doughColor(ctx.game.dough.liquid)
       const { face, hop, line, canRestart } = tasteView(show)
-      bowl ??= drawBowl(ctx.game.soup.toppings, art)
+      bowl ??= drawBowl(ctx.game, ctx.bowlArt)
       steam ??= makeSteam()
       const full = (img) => pixels(c, img, 0, 0, 1920, 1080)
 

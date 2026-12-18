@@ -1,5 +1,5 @@
 // 그림 불러오기. 한 장이라도 실패하면 실패로 알려서 다시 시도할 수 있게 한다
-function loadImage(url) {
+export function loadImage(url) {
   return new Promise((done, fail) => {
     const img = new Image()
     img.onload = () => done(img)

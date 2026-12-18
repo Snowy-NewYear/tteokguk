@@ -2,6 +2,7 @@
 import './fonts/fonts.css'
 import './style.css'
 import { loadArt } from './art/load.js'
+import { loadBowlArt } from './art/bowl.js'
 import { ART } from './art/manifest.js'
 import { listenTaps } from './input.js'
 import { makeClock } from './loop.js'
@@ -36,6 +37,7 @@ let progress = 0
 
 const ctx = {
   art: {},
+  bowlArt: {}, // 완성 떡국 그릇 그림들 (assets/tteokguk/layers)
   game: null, // 한 판의 상태. 시작 화면에 들어올 때 새로 만든다
   inVillage: isInVillage(),
   seen: makeSeen(), // 게임 방법을 본 적이 있는지 (처음이면 시작할 때 보여 준다)
@@ -76,7 +78,9 @@ async function load() {
   try {
     // 글꼴은 실패해도 기본 글꼴로 할 수 있으니 기다리기만 한다
     const font = Promise.all(Object.values(FONT).map((f) => document.fonts.load(f, '떡국 Aa'))).catch(() => {})
+    const bowlArt = loadBowlArt() // 그릇 그림도 함께 불러온다
     ctx.art = await loadArt(ART, (v) => (progress = v))
+    ctx.bowlArt = await bowlArt
     await font
     state = 'play'
     manager.go('start')

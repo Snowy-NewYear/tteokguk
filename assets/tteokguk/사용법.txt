@@ -1,0 +1,7 @@
+신규 합성은 variants.json과 resolve-bowl.mjs를 사용합니다. 예전 ingredients.json과 base.png는 이전 화면 호환용입니다.
+게임의 기존 판정 결과를 아래 인수에 연결하세요. 비법 판정 자체는 이 세트에서 처리하지 않습니다.
+const paths = resolveBowlLayers(variants, { broth: 'anchovy', honey: true, buldak: false, badCut: true, sujebi: false, ingredients: ['kimchi','scallion','clam','laver'] });
+variants는 variants.json을 읽은 객체입니다. paths 순서대로 PNG를 (0,0)에 겹쳐 그리세요. 모든 원본은 96×88 px입니다. 확대 시 nearest-neighbor를 사용하세요.
+국물 bone=사골, anchovy=멸치, milk=우유. 김치는 국물 위에만 착색되고 마늘은 맛 판정에만 반영됩니다.
+떡 모양은 수제비 → 썰기 실패 → 정상 순서로 결정합니다. 꿀과 불닭을 동시에 허용하는 경우를 위해 주황갈색 혼합색도 포함했습니다.
+examples/variants.png는 신규 합성 예시이며 selected.png와 all.png는 이전 세트의 참고 그림입니다.

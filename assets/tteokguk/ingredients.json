@@ -1,0 +1,69 @@
+{
+  "canvas": [
+    96,
+    88
+  ],
+  "base": "layers/base.png",
+  "layers": [
+    {
+      "id": "kimchi",
+      "label": "김치",
+      "file": "layers/kimchi.png"
+    },
+    {
+      "id": "garlic",
+      "label": "마늘",
+      "file": null
+    },
+    {
+      "id": "clam",
+      "label": "조개",
+      "file": "layers/clam.png"
+    },
+    {
+      "id": "potato",
+      "label": "감자",
+      "file": "layers/potato.png"
+    },
+    {
+      "id": "onion",
+      "label": "양파",
+      "file": "layers/onion.png"
+    },
+    {
+      "id": "beef",
+      "label": "고기",
+      "file": "layers/beef.png"
+    },
+    {
+      "id": "corn_cheese",
+      "label": "콘치즈떡",
+      "file": "layers/corn_cheese.png"
+    },
+    {
+      "id": "zucchini",
+      "label": "애호박",
+      "file": "layers/zucchini.png"
+    },
+    {
+      "id": "sausage",
+      "label": "소시지",
+      "file": "layers/sausage.png"
+    },
+    {
+      "id": "egg",
+      "label": "달걀지단",
+      "file": "layers/egg.png"
+    },
+    {
+      "id": "scallion",
+      "label": "대파",
+      "file": "layers/scallion.png"
+    },
+    {
+      "id": "laver",
+      "label": "김",
+      "file": "layers/laver.png"
+    }
+  ]
+}

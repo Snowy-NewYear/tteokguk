@@ -1,18 +1,6 @@
 // art-src/bake.py가 만드는 파일. 직접 고치지 말 것
 export const ART = [
   'bg_flowers.webp',
-  'bowl_base.png',
-  'bowl_beef.png',
-  'bowl_clam.png',
-  'bowl_corn_cheese_tteok.png',
-  'bowl_egg.png',
-  'bowl_green_onion.png',
-  'bowl_kimchi.png',
-  'bowl_onion.png',
-  'bowl_potato.png',
-  'bowl_sausage.png',
-  'bowl_seaweed.png',
-  'bowl_zucchini.png',
   'bowl_empty.webp',
   'broth_anchovy.webp',
   'broth_beef.webp',

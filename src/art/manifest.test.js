@@ -38,9 +38,8 @@ test('떡방아와 썰기 그림이 떡 색마다 있다', () => {
   has(['slice_up', 'slice_down', 'slice_knife_up', 'slice_knife_down'])
 })
 
-test('시식 그림과 얼굴 9장, 완성 그릇과 고명 그림(마늘 빼고)이 있다', () => {
+test('시식 그림과 얼굴 9장이 있다 (완성 그릇 그림은 assets/tteokguk/에 따로 있다)', () => {
   has(['calm', 'bite', 'chew1', 'chew2', 'think', 'happy', 'cover', 'hmm'].map((f) => `face_${f}`))
   has(['taste_bg', 'taste_table', 'sweat', 'sparkle'])
   has(['white', 'honey', 'buldak'].map((c) => `spoon_${c}`))
-  has(['bowl_base', ...ids(TOPPINGS).filter((id) => id !== 'garlic').map((id) => `bowl_${id}`)])
 })
