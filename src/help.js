@@ -17,13 +17,14 @@ export const HELP_PAGES = [
 
 // 사진과 설명 글은 크게, 버튼은 작게 (사용자 피드백 2026-12-18: "설명문과 사진 크기에 비해 버튼이 큼",
 // 휴대폰에서 "설명문이 너무 작고, 몇 페이지인지 보여 주는 점이 버튼이랑 너무 가까움" → 점은 사진 바로 밑으로)
+// 2026-12-18: "닫기·다음 버튼이 너무 아래" → 설명 글을 조금 줄이고 버튼과 판 아래쪽을 위로 올림
 const AT = [960, 545] // 휴대폰에서 줄어들 때 가운데
-const CARD = { x: 340, y: 110, w: 1240, h: 946 }
-const PIC = { x: 568, y: 286, w: 784, h: 441 }
-const DOTS_Y = 757 // 몇 번째 장인지 점
-const LINES_Y = 812 // 설명 첫 줄
-export const BACK = { x: 670, y: 968, w: 280, h: 72 }
-export const NEXT = { x: 970, y: 968, w: 280, h: 72 }
+const CARD = { x: 340, y: 110, w: 1240, h: 884 }
+const PIC = { x: 568, y: 280, w: 784, h: 441 }
+const DOTS_Y = 748 // 몇 번째 장인지 점
+const LINES_Y = 790 // 설명 첫 줄
+export const BACK = { x: 670, y: 890, w: 280, h: 68 }
+export const NEXT = { x: 970, y: 890, w: 280, h: 68 }
 export const CLOSE = { x: 1486, y: 126, w: 76, h: 76 }
 
 // 지금 보는 장 번호. -1이면 닫혀 있다. 눌린 버튼에 따라 다음 장 번호를 돌려준다 ('start'면 게임 시작)
@@ -105,7 +106,7 @@ function drawCard(c, art, page, player) {
   c.lineTo(CLOSE.x + 24, CLOSE.y + 52)
   c.stroke()
   // 제목, 사진, 설명
-  text(c, title, 960, 232, 68, COLOR.red)
+  text(c, title, 960, 226, 68, COLOR.red)
   box(c, PIC.x - 8, PIC.y - 8, PIC.w + 16, PIC.h + 16, 14, COLOR.brown)
   if (player) {
     c.save()
@@ -122,8 +123,8 @@ function drawCard(c, art, page, player) {
     c.arc(960 + (i - (HELP_PAGES.length - 1) / 2) * 34, DOTS_Y, 9, 0, Math.PI * 2)
     c.fill()
   })
-  lines.forEach((line, i) => text(c, line, 960, LINES_Y + i * 58, 50, COLOR.brown, 'body'))
-  if (last) text(c, RUMOR, 960, LINES_Y + lines.length * 58 - 10, 30, COLOR.brownSoft, 'body') // 마지막 장에만 작은 글씨
-  button(c, BACK, page === 0 ? '닫기' : '이전', 48, COLOR.beige) // 물러나는 버튼은 연한 베이지
-  button(c, NEXT, last ? '시작' : '다음', 48)
+  lines.forEach((line, i) => text(c, line, 960, LINES_Y + i * 46, 40, COLOR.brown, 'body'))
+  if (last) text(c, RUMOR, 960, LINES_Y + lines.length * 46 - 10, 24, COLOR.brownSoft, 'body') // 마지막 장에만 작은 글씨
+  button(c, BACK, page === 0 ? '닫기' : '이전', 44, COLOR.beige) // 물러나는 버튼은 연한 베이지
+  button(c, NEXT, last ? '시작' : '다음', 44)
 }
