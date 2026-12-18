@@ -3,7 +3,7 @@ import { POUND } from '../config.js'
 import { doughColor } from '../rules/game.js'
 import { advance, hit, newPound } from '../rules/pound.js'
 import { newPose, poseHit, poseTick } from '../rules/poundPose.js'
-import { COLOR, dotFill, floor, frame, panel, pixels, sign, startCard, text } from '../ui.js'
+import { COLOR, dotFill, floor, frame, panel, pixels, sign, startCard, text, wide } from '../ui.js'
 
 const REST = 0.8 // 시간이 끝난 뒤 다음 화면까지 쉬는 시간(초)
 // 아래 판은 다른 화면과 같은 높이 (사용자 결정 2026-12-17: 낮춘 판을 되돌림)
@@ -49,10 +49,10 @@ export function makePound() {
     },
     draw(c) {
       const { pound, dough } = ctx.game
-      c.drawImage(ctx.art.bg_flowers, 0, 0)
+      wide(c, () => c.drawImage(ctx.art.bg_flowers, 0, 0)) // 옆으로 긴 화면이면 양옆까지
       const art = ctx.art[`pound_${pose.name}_${doughColor(dough.liquid)}`]
       floor(c, art)
-      pixels(c, art, 0, 0, 1920, 810)
+      wide(c, () => pixels(c, art, 0, 0, 1920, 810))
       sign(c, ['떡', '방', '아'], 4)
       // 남은 시간과 목표선 위 시간은 보여 주지 않는다 (잘했는지는 시식 때 알게. 사용자 결정 2026-12-15, 12-17)
       panel(c, () => gauge(c, pound.gauge))

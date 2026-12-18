@@ -47,6 +47,51 @@ export function text(c, str, x, y, size, color, font = 'title') {
 // 간판, 아래 판, 버튼을 통째로 같은 비율로 줄인다. 저마다 붙어 있을 자리 (ax, ay)를 정해 그쪽으로 모은다
 let K = 1
 export const setUiScale = (k) => (K = k)
+
+// 화면이 16:9보다 옆으로 긴 휴대폰에서, 1920 밖 양옆으로 더 보이는 폭 (게임 좌표, 한쪽 폭)
+// 배경은 이 폭까지 넓혀 그리고, 모서리의 간판·버튼은 실제 화면 끝에 붙인다
+// (사용자 피드백 2026-12-18: "화면 양 옆이 배경화면이 잘림… ui도 배경 밖으로 배치 안되어있고")
+let SIDE = 0
+export const setSide = (s) => (SIDE = s)
+export const side = () => SIDE
+// 왼쪽 끝 / 오른쪽 끝에 붙는 것을 그릴 때 옮기는 양
+export const toLeft = () => -SIDE
+export const toRight = () => SIDE
+
+// 배경 그림(draw)을 그리고, 그림 끝(l, r)부터 실제 화면 끝까지는 그림 가장자리 strip 폭만큼을
+// 거울처럼 뒤집어 잇는다. 더 넓으면 뒤집기를 되풀이한다 (가장자리 근처의 토끼 같은 것까지 비치지 않게 strip은 좁게)
+// l, r = 그림의 왼쪽·오른쪽 끝 (보통 0과 1920. 줄이거나 키워 그린 그림이면 그 끝)
+export function wide(c, draw, l = 0, r = 1920, strip = 240) {
+  draw()
+  // edge에서 바깥쪽(dir = -1 왼쪽, +1 오른쪽)으로 화면 끝(stop)까지 띠를 하나씩 채운다
+  const fill = (edge, dir, stop) => {
+    const axes = [] // 지금까지 뒤집은 기준선들
+    for (let a = edge; dir < 0 ? a > stop : a < stop; a += dir * strip) {
+      axes.push(a)
+      const from = dir < 0 ? Math.max(stop, a - strip) : a
+      const to = dir < 0 ? a : Math.min(stop, a + strip)
+      c.save()
+      c.beginPath()
+      c.rect(from, -10, to - from, 1100)
+      c.clip()
+      // 가장 바깥 기준선부터 차례로 뒤집는다 (그림 → 첫 기준선에서 뒤집기 → 그다음 기준선에서 뒤집기 ...)
+      for (let j = axes.length - 1; j >= 0; j--) {
+        c.translate(axes[j] * 2, 0)
+        c.scale(-1, 1)
+      }
+      draw()
+      c.restore()
+    }
+  }
+  fill(l, -1, -SIDE)
+  fill(r, 1, 1920 + SIDE)
+}
+
+// 화면 전체를 어둡게 덮는다 (양옆에 더 보이는 곳까지)
+export function dim(c, color, bottom = 1080) {
+  c.fillStyle = color
+  c.fillRect(-SIDE, 0, 1920 + SIDE * 2, bottom)
+}
 export const uiScale = () => K
 export const soft = () => 1 - (1 - K) * 0.6 // 글이 많은 창은 읽을 수 있게 덜 줄인다
 // 아래 판·버튼·가운데 그림은 PC에서도 이만큼 줄여 보인다 (간판과 설정 버튼은 그대로. 사용자 결정 2026-12-17 "전체적으로 너무 커")
@@ -219,7 +264,10 @@ export const SIGN = { x: 82, w: 136, top: 46, size: 86, pitch: 104, steps: 5 }
 export const signBottom = (count) => SIGN.top + 70 + count * SIGN.pitch // 간판 판의 아랫변
 export const signEnd = (count) => signBottom(count) + 78 // 매듭 장식의 아래 끝
 export function sign(c, letters, step) {
+  c.save()
+  c.translate(toLeft(), 0) // 실제 화면 왼쪽 끝에 붙인다
   zoom(c, 40, 0, () => drawSign(c, letters, step))
+  c.restore()
 }
 
 function drawSign(c, letters, step) {
@@ -302,29 +350,32 @@ function counter(c, top) {
     c.fillStyle = color
     c.fillRect(x, y, w, hh)
   }
-  at(0, top, 1920, 1080 - top, COLOR.red)
+  // 판은 양옆에 더 보이는 곳까지 (L ~ R)
+  const L = -SIDE
+  const R = 1920 + SIDE
+  at(L, top, R - L, 1080 - top, COLOR.red)
   // 나뭇결: 두 도트 간격의 줄마다 가로로 긴 결을 몇 개씩
   const rand = seeded(7)
   for (let y = top + (RAIL + 2) * u; y < 1080; y += u * 3) {
-    let x = -rand() * 40 * u
-    while (x < 1920) {
+    let x = L - rand() * 40 * u
+    while (x < R) {
       const len = (10 + Math.floor(rand() * 26)) * u
       if (rand() < 0.55) at(x, y, len, u, rand() < 0.75 ? WOOD.grainDark : WOOD.grainLight)
       x += len + (6 + Math.floor(rand() * 20)) * u
     }
   }
   // 원목 테두리: 윤곽선 → 윗면 빛 → 나무 → 아래 그늘
-  at(0, top, 1920, u, WOOD.line)
-  at(0, top + u, 1920, u, WOOD.railLight)
-  at(0, top + u * 2, 1920, u * (RAIL - 2), WOOD.rail)
-  at(0, top + u * RAIL, 1920, u, COLOR.redDark)
+  at(L, top, R - L, u, WOOD.line)
+  at(L, top + u, R - L, u, WOOD.railLight)
+  at(L, top + u * 2, R - L, u * (RAIL - 2), WOOD.rail)
+  at(L, top + u * RAIL, R - L, u, COLOR.redDark)
   // 양쪽 위 모서리의 작은 나무 장식 (구름 모양 받침)
   const BRACKET = ['oooooooo', 'ooooo...', 'oo.oo...', 'oo......', 'o.......', 'o.......']
   for (const flip of [false, true]) {
     BRACKET.forEach((row, j) =>
       [...row].forEach((dot, i) => {
         if (dot !== 'o') return
-        const x = flip ? 1920 - (i + 2) * u : (i + 1) * u
+        const x = flip ? R - (i + 2) * u : L + (i + 1) * u
         at(x, top + (RAIL + 1 + j) * u, u, u, j === 0 ? WOOD.rail : COLOR.redDark)
       }),
     )
@@ -335,8 +386,8 @@ function counter(c, top) {
 export function floor(c, img, h = PANEL_H) {
   if (panelTop(h) <= 810) return
   c.imageSmoothingEnabled = false
-  c.drawImage(img, 0, img.height - 1, 1, 1, 0, 800, 1920, panelTop(h) - 800)
-  c.drawImage(img, 0, img.height - 1, img.width, 1, 0, 800, 1920, 30)
+  c.drawImage(img, 0, img.height - 1, 1, 1, -SIDE, 800, 1920 + SIDE * 2, panelTop(h) - 800)
+  wide(c, () => c.drawImage(img, 0, img.height - 1, img.width, 1, 0, 800, 1920, 30))
   c.imageSmoothingEnabled = true
 }
 
@@ -379,8 +430,7 @@ function drawNext(c, rect, enabled) {
 // 설명은 처음 시작할 때 보는 게임 방법에 있다 (사용자 결정 2026-12-17: 긴 안내문 대신)
 // (x, y) = 카드 가운데 (떡방아는 떡메 위, 썰기는 도마 위), bottom = 어둡게 덮을 아래 끝 (아래 판이 없는 화면은 1080)
 export function startCard(c, x, y, bottom = panelTop()) {
-  c.fillStyle = 'rgba(60,30,24,0.3)'
-  c.fillRect(0, 0, 1920, bottom)
+  dim(c, 'rgba(60,30,24,0.3)', bottom)
   zoom(c, x, y, () => {
     plate(c, { x: x - 260, y: y - 80, w: 520, h: 160 }, COLOR.yellow)
     text(c, '눌러서 시작!', x, y, 72, COLOR.brown)

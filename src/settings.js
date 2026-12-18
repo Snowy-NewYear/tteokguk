@@ -1,5 +1,5 @@
 // 설정 창: 오른쪽 위 톱니바퀴를 누르면 게임이 멈추고 열린다 (시안: art-src/mock_settings.py의 "다")
-import { COLOR, box, inside, plate, soft, text, touched, unzoom, zoom } from './ui.js'
+import { COLOR, box, dim, inside, plate, soft, text, toRight, touched, unzoom, zoom } from './ui.js'
 
 export const GEAR_BTN = { x: 1770, y: 40, w: 110, h: 100 }
 const LEAVE = { x: 540, y: 728, w: 390, h: 112 }
@@ -35,7 +35,7 @@ export function makeSettings({ prefs, inVillage, change, sample, leave }) {
     },
     // 설정이 받은 누름이면 true (게임으로 보내지 않는다)
     tap(sx, sy) {
-      if (touched(GEAR_BTN, sx, sy, ...GEAR_AT, 30)) {
+      if (touched(GEAR_BTN, sx - toRight(), sy, ...GEAR_AT, 30)) { // 톱니바퀴는 실제 화면 오른쪽 끝에 붙어 있다
         open = !open
         return true
       }
@@ -65,10 +65,12 @@ export function makeSettings({ prefs, inVillage, change, sample, leave }) {
       held = null
     },
     draw(c) {
+      c.save()
+      c.translate(toRight(), 0) // 톱니바퀴는 실제 화면 오른쪽 끝에
       zoom(c, ...GEAR_AT, () => drawGear(c))
+      c.restore()
       if (!open) return
-      c.fillStyle = 'rgba(60,30,24,0.51)'
-      c.fillRect(0, 0, 1920, 1080)
+      dim(c, 'rgba(60,30,24,0.51)')
       const draw = () => {
         card(c)
         for (const row of ROWS) drawRow(c, row, prefs.get(row.name))

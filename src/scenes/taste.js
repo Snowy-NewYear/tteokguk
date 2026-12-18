@@ -5,7 +5,7 @@ import { makeSteam } from '../art/steam.js'
 import { EXIT_BTN, RESTART_BTN } from '../layout.js'
 import { doughColor, newGame, reviewLines } from '../rules/game.js'
 import { newTaste, splitLine, tapTaste, tasteView, tickTaste } from '../rules/tasteShow.js'
-import { COLOR, FONT, bubbleBox, pixels, plate, ps, sign, soft, text, touched, zoom } from '../ui.js'
+import { COLOR, FONT, bubbleBox, pixels, plate, ps, sign, soft, text, touched, wide, zoom } from '../ui.js'
 
 const DOT = 10
 const END_AT = [1885, 1040] // 휴대폰에서 오른쪽 아래 버튼들이 줄어들 때 붙어 있을 자리
@@ -53,8 +53,8 @@ export function makeTaste() {
       steam ??= makeSteam()
       const full = (img) => pixels(c, img, 0, 0, 1920, 1080)
 
-      c.drawImage(art.bg_flowers, 0, 0)
-      full(art.taste_bg)
+      wide(c, () => c.drawImage(art.bg_flowers, 0, 0)) // 옆으로 긴 화면이면 양옆까지
+      wide(c, () => full(art.taste_bg))
       const shrunk = (draw) => {
         c.save()
         c.translate(SHRINK.x, SHRINK.y)
@@ -64,7 +64,7 @@ export function makeTaste() {
         c.restore()
       }
       shrunk(() => pixels(c, art[`face_${face}`], 640, (2 + hop) * 20, 640, 840))
-      full(art.taste_table) // 작업대가 훈장님 앞에 온다 (작업대는 줄이지 않는다)
+      wide(c, () => full(art.taste_table)) // 작업대가 훈장님 앞에 온다 (작업대는 줄이지 않는다)
       shrunk(() => {
         pixels(c, bowl, 680, 625, bowl.width * 5, bowl.height * 5)
         if (face === 'bite') full(art[`spoon_${color}`])

@@ -1,5 +1,9 @@
 import { expect, test, vi } from 'vitest'
 import { makeStart } from './start.js'
+import { CLOSE, NEXT } from '../help.js'
+
+// 버튼 가운데
+const mid = (r) => [r.x + r.w / 2, r.y + r.h / 2]
 
 const open = (inVillage) => {
   const ctx = { go: vi.fn(), exit: vi.fn(), inVillage }
@@ -35,14 +39,14 @@ test('마을로 버튼은 없고 (설정 창에 있다), 왼쪽 위 ? 는 게임
 test('게임 방법: 다음으로 끝까지 넘기면 [시작]으로 바로 게임 시작', () => {
   const { s, ctx } = open(false)
   s.tap(95, 90)
-  for (let i = 0; i < 5; i++) s.tap(1170, 955)
+  for (let i = 0; i < 5; i++) s.tap(...mid(NEXT))
   expect(ctx.go).toHaveBeenCalledWith('broth')
 })
 
 test('게임 방법: ✕ 로 닫으면 다시 시작 버튼이 눌린다', () => {
   const { s, ctx } = open(false)
   s.tap(95, 90)
-  s.tap(1484, 174)
+  s.tap(...mid(CLOSE))
   s.tap(960, 980)
   expect(ctx.go).toHaveBeenCalledWith('broth')
 })
@@ -58,7 +62,7 @@ test('처음 하는 사람은 시작을 누르면 게임 방법이 먼저 뜨고
   s.tap(960, 980)
   expect(ctx.go).not.toHaveBeenCalled()
   expect(seen.value).toBe(true)
-  for (let i = 0; i < 5; i++) s.tap(1170, 955)
+  for (let i = 0; i < 5; i++) s.tap(...mid(NEXT))
   expect(ctx.go).toHaveBeenCalledWith('broth')
 })
 

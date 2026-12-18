@@ -3,9 +3,13 @@ import { drawFire, drawSteam } from '../art/hearth.js'
 import { makeHelp } from '../help.js'
 import { newGame } from '../rules/game.js'
 import { H, W } from '../screen.js'
-import { COLOR, button, pixels, plate, ps, soft, text, touched, zoom } from '../ui.js'
+import { COLOR, button, pixels, plate, ps, soft, text, toLeft, touched, wide, zoom } from '../ui.js'
 
 const START = { x: 760, y: 930, w: 400, h: 120 }
+// 마당 그림(솥·토끼·울타리)과 제목 간판을 줄이는 비율 (사용자 피드백 2026-12-18: "간판·솥·토끼 부분이 너무 큼")
+// 마당은 화면 아래 가운데에 붙인 채로 줄인다. 0.8배면 도트 한 칸이 10px → 8px로 고르게 줄어든다
+const YARD_K = 0.8
+const TITLE_K = 0.8
 // 왼쪽 위 게임 방법(?) 버튼. 마을로 버튼은 설정 창에 있어서 이 자리를 도움말에 쓴다 (사용자 결정 2026-12-15)
 const HELP = { x: 40, y: 40, w: 110, h: 100 }
 // 휴대폰에서 줄어들 때 붙어 있을 자리
@@ -31,7 +35,7 @@ export function makeStart() {
           ctx.seen.mark()
           help.show()
         } else ctx.go('broth')
-      } else if (touched(HELP, x, y, ...HELP_AT, 30)) {
+      } else if (touched(HELP, x - toLeft(), y, ...HELP_AT, 30)) { // ? 버튼은 실제 화면 왼쪽 끝에 붙어 있다
         ctx.seen?.mark() // 직접 열어 본 것도 본 것으로 친다
         help.show()
       }
@@ -42,16 +46,23 @@ export function makeStart() {
     },
     draw(c) {
       const { bg_flowers: bg, start_yard: yard } = ctx.art
-      c.drawImage(bg, 0, 0)
-      pixels(c, yard, 0, 0, W, H)
-      drawFire(c, time)
-      drawSteam(c, time)
-      zoom(c, 960, 0, () => sign(c), soft())
+      wide(c, () => c.drawImage(bg, 0, 0)) // 옆으로 긴 화면이면 양옆까지
+      // 줄어든 마당의 양옆 빈 곳은 그림 가장자리를 뒤집어 잇는다
+      const small = (draw) => zoom(c, 960, H, draw, YARD_K)
+      wide(c, () => small(() => pixels(c, yard, 0, 0, W, H)), 960 - 960 * YARD_K, 960 + 960 * YARD_K, 110) // 가장자리 울타리만
+      small(() => {
+        drawFire(c, time)
+        drawSteam(c, time)
+      })
+      zoom(c, 960, 0, () => sign(c), soft() * TITLE_K)
       zoom(c, ...START_AT, () => button(c, START, '시작', 84), ps()) // 다른 버튼처럼 0.8배
+      c.save()
+      c.translate(toLeft(), 0) // ? 버튼은 실제 화면 왼쪽 끝에
       zoom(c, ...HELP_AT, () => {
         plate(c, HELP, COLOR.cream)
         dots(c, QUESTION, HELP.x + HELP.w / 2, HELP.y + HELP.h / 2, 6, COLOR.brown)
       })
+      c.restore()
       help.draw(c, ctx.art)
     },
   }

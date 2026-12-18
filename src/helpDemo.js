@@ -6,7 +6,7 @@ import { newGame } from './rules/game.js'
 import { makePound } from './scenes/pound.js'
 import { makeSlice } from './scenes/slice.js'
 import { makeTray } from './scenes/tray.js'
-import { PANEL_AT, seen, setUiScale, uiScale } from './ui.js'
+import { PANEL_AT, seen, setSide, setUiScale, side, uiScale } from './ui.js'
 
 const DEMOS = {
   // 고명 담기: 대파 → 달걀지단 → 고기를 차례로 누른다
@@ -67,13 +67,17 @@ export function makeDemo(kind, art) {
   let scene
   let t
   // 휴대폰에서도 움짤 안은 PC 화면 그대로 보여 준다 (버튼 자리도 PC 기준)
+  // (옆으로 긴 휴대폰 화면의 양옆 넓히기도 움짤 안에서는 쓰지 않는다)
   const flat = (f) => {
     const k = uiScale()
+    const wideBy = side()
     setUiScale(1)
+    setSide(0)
     try {
       f()
     } finally {
       setUiScale(k)
+      setSide(wideBy)
     }
   }
   const reset = () =>

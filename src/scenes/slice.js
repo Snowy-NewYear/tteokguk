@@ -3,7 +3,7 @@
 import { CHOP, chopsAt, doneAt, leadIn, partLength, partPieces, piecesAt, ropeAt } from '../art/rowPieces.js'
 import { doughColor } from '../rules/game.js'
 import { cut, newSlice, nextCut, slide } from '../rules/slice.js'
-import { pixels, sign, startCard } from '../ui.js'
+import { pixels, sign, startCard, wide } from '../ui.js'
 
 const DOT = 10
 const TIP = 4.5 // 빨간 띠에서 가래떡 앞끝까지의 길이(칸)
@@ -66,11 +66,19 @@ export function makeSlice() {
       const knife = s.cut && count > 0 && t - count * CHOP < CHOP / 2 ? 'down' : 'up'
       const put = (img, x, y) => pixels(c, img, x * DOT, y * DOT, img.width * DOT, img.height * DOT)
 
-      c.drawImage(art.bg_flowers, 0, 0)
+      wide(c, () => c.drawImage(art.bg_flowers, 0, 0)) // 옆으로 긴 화면이면 양옆까지
+      // 크게 그린 장면 그림도 양옆 끝을 뒤집어 잇는다 (그림 끝 = ZOOM.x ~ ZOOM.x + 1920 * ZOOM.k)
+      const scene = () => {
+        c.save()
+        c.translate(ZOOM.x, ZOOM.y)
+        c.scale(ZOOM.k, ZOOM.k)
+        put(art[`slice_${knife}`], 0, 0)
+        c.restore()
+      }
+      wide(c, scene, ZOOM.x, ZOOM.x + 1920 * ZOOM.k)
       c.save()
       c.translate(ZOOM.x, ZOOM.y)
       c.scale(ZOOM.k, ZOOM.k)
-      put(art[`slice_${knife}`], 0, 0)
       const tip = s.front + TIP
       const length = partLength(s.part)
       const rope = s.cut ? ropeAt(list, t, tip, length) : { tip, tail: tip - length }

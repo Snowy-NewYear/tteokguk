@@ -20,7 +20,7 @@ import { H, W, fit, needTurn, toStage, uiScaleFor } from './screen.js'
 import { makeSettings } from './settings.js'
 import { makeSound } from './sound.js'
 import { drawTurn } from './turn.js'
-import { COLOR, FONT, setUiScale, text } from './ui.js'
+import { COLOR, FONT, setSide, setUiScale, text } from './ui.js'
 import { askMusic, askOrientation, exitToVillage, isInVillage } from './village.js'
 
 const canvas = document.getElementById('game')
@@ -103,10 +103,13 @@ function draw() {
   if (state === 'play' && turned()) return drawTurn(c, w, h, ctx.art)
   setUiScale(uiScaleFor(w, h, touch.matches))
   const f = fit(w, h)
+  // 16:9보다 옆으로 긴 화면이면 양옆에 더 보이는 폭 (배경을 그만큼 넓혀 그리고, 모서리 버튼은 화면 끝에 붙인다)
+  const extra = Math.max(0, (w / f.scale - W) / 2)
+  setSide(extra)
   c.translate(f.x, f.y)
   c.scale(f.scale, f.scale)
   c.beginPath()
-  c.rect(0, 0, W, H) // 게임 그림이 옆 여백으로 넘치지 않게
+  c.rect(-extra, 0, W + extra * 2, H) // 게임 그림이 화면 밖으로 넘치지 않게
   c.save()
   c.clip()
   if (state === 'play') {

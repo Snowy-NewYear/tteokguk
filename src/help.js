@@ -3,7 +3,7 @@
 // 성공 기준(몇 초, 몇 번)은 알려 주지 않는다 (사용자 결정 2026-12-15)
 // 시식은 장을 따로 두지 않고, 마지막 장에 작은 글씨로 숨은 메뉴 소문만 적는다 (사용자 결정 2026-12-15)
 import { makeDemo } from './helpDemo.js'
-import { COLOR, box, button, inside, plate, soft, text, unzoom, zoom } from './ui.js'
+import { COLOR, box, button, dim, inside, plate, soft, text, unzoom, zoom } from './ui.js'
 
 export const RUMOR = '쉿! 숨겨진 메뉴가 있다는 소문이...'
 
@@ -15,12 +15,16 @@ export const HELP_PAGES = [
   { title: '⑤ 떡 썰기', demo: 'slice', lines: ['빨간 띠가 가운데 눈금에 오면 눌러요.', '토끼가 써는 박자에 맞춰 또 눌러요!'] },
 ]
 
+// 사진과 설명 글은 크게, 버튼은 작게 (사용자 피드백 2026-12-18: "설명문과 사진 크기에 비해 버튼이 큼",
+// 휴대폰에서 "설명문이 너무 작고, 몇 페이지인지 보여 주는 점이 버튼이랑 너무 가까움" → 점은 사진 바로 밑으로)
 const AT = [960, 545] // 휴대폰에서 줄어들 때 가운데
-const CARD = { x: 380, y: 120, w: 1160, h: 920 }
-const PIC = { x: 640, y: 296, w: 640, h: 360 }
-const BACK = { x: 560, y: 905, w: 380, h: 100 }
-const NEXT = { x: 980, y: 905, w: 380, h: 100 }
-const CLOSE = { x: 1446, y: 136, w: 76, h: 76 }
+const CARD = { x: 340, y: 110, w: 1240, h: 946 }
+const PIC = { x: 568, y: 286, w: 784, h: 441 }
+const DOTS_Y = 757 // 몇 번째 장인지 점
+const LINES_Y = 812 // 설명 첫 줄
+export const BACK = { x: 670, y: 968, w: 280, h: 72 }
+export const NEXT = { x: 970, y: 968, w: 280, h: 72 }
+export const CLOSE = { x: 1486, y: 126, w: 76, h: 76 }
 
 // 지금 보는 장 번호. -1이면 닫혀 있다. 눌린 버튼에 따라 다음 장 번호를 돌려준다 ('start'면 게임 시작)
 export function helpStep(page, button) {
@@ -67,8 +71,7 @@ export function makeHelp(onStart) {
       if (page < 0) return
       const kind = HELP_PAGES[page].demo
       if (kind && demo?.kind !== kind) demo = { kind, player: makeDemo(kind, art) } // 장을 넘길 때마다 처음부터
-      c.fillStyle = 'rgba(60,30,24,0.51)'
-      c.fillRect(0, 0, 1920, 1080)
+      dim(c, 'rgba(60,30,24,0.51)')
       zoom(c, ...AT, () => drawCard(c, art, page, kind && demo.player), soft())
     },
   }
@@ -87,10 +90,10 @@ function drawCard(c, art, page, player) {
   c.stroke()
   // 위에 매달린 "게임 방법 1/6" 간판
   c.fillStyle = COLOR.rope
-  for (const x of [800, 1114]) c.fillRect(x, 50, 6, 30)
-  box(c, 700, 80, 520, 112, 18, COLOR.redDark)
-  box(c, 700, 72, 520, 108, 18, COLOR.red)
-  text(c, `게임 방법 ${page + 1}/${HELP_PAGES.length}`, 960, 128, 60, COLOR.signText)
+  for (const x of [800, 1114]) c.fillRect(x, 40, 6, 30)
+  box(c, 700, 70, 520, 104, 18, COLOR.redDark)
+  box(c, 700, 62, 520, 100, 18, COLOR.red)
+  text(c, `게임 방법 ${page + 1}/${HELP_PAGES.length}`, 960, 114, 56, COLOR.signText)
   // 닫기 ✕
   plate(c, CLOSE, COLOR.cream)
   c.strokeStyle = COLOR.brown
@@ -102,7 +105,7 @@ function drawCard(c, art, page, player) {
   c.lineTo(CLOSE.x + 24, CLOSE.y + 52)
   c.stroke()
   // 제목, 사진, 설명
-  text(c, title, 960, 250, 68, COLOR.red)
+  text(c, title, 960, 232, 68, COLOR.red)
   box(c, PIC.x - 8, PIC.y - 8, PIC.w + 16, PIC.h + 16, 14, COLOR.brown)
   if (player) {
     c.save()
@@ -112,15 +115,15 @@ function drawCard(c, art, page, player) {
     player.draw(c, PIC)
     c.restore()
   } else c.drawImage(art[pic], PIC.x, PIC.y, PIC.w, PIC.h)
-  lines.forEach((line, i) => text(c, line, 960, 728 + i * 56, 44, COLOR.brown, 'body'))
-  if (last) text(c, RUMOR, 960, 836, 30, COLOR.brownSoft, 'body') // 마지막 장에만 작은 글씨
-  // 몇 번째 장인지 점
+  // 몇 번째 장인지 점 (사진 바로 밑. 버튼과 떨어지게)
   HELP_PAGES.forEach((_, i) => {
     c.fillStyle = i === page ? COLOR.red : 'rgb(226,206,176)'
     c.beginPath()
-    c.arc(960 + (i - (HELP_PAGES.length - 1) / 2) * 34, 884, 9, 0, Math.PI * 2)
+    c.arc(960 + (i - (HELP_PAGES.length - 1) / 2) * 34, DOTS_Y, 9, 0, Math.PI * 2)
     c.fill()
   })
-  button(c, BACK, page === 0 ? '닫기' : '이전', 60, COLOR.beige) // 물러나는 버튼은 연한 베이지
-  button(c, NEXT, last ? '시작' : '다음', 60)
+  lines.forEach((line, i) => text(c, line, 960, LINES_Y + i * 58, 50, COLOR.brown, 'body'))
+  if (last) text(c, RUMOR, 960, LINES_Y + lines.length * 58 - 10, 30, COLOR.brownSoft, 'body') // 마지막 장에만 작은 글씨
+  button(c, BACK, page === 0 ? '닫기' : '이전', 48, COLOR.beige) // 물러나는 버튼은 연한 베이지
+  button(c, NEXT, last ? '시작' : '다음', 48)
 }

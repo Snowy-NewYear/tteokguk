@@ -2,7 +2,7 @@
 import { BROTHS } from '../config.js'
 import { BROTH_BTN, BROTH_PANEL, NEXT_BTN } from '../layout.js'
 import { canNextBroth, pickBroth } from '../rules/pick.js'
-import { NEXT_AT, PANEL_AT, mid, nextButton, panel, ps, sign, tile, touched } from '../ui.js'
+import { NEXT_AT, PANEL_AT, mid, nextButton, panel, ps, sign, tile, touched, wide } from '../ui.js'
 
 const BOWL = { x: 548, y: 34, w: 824, h: 742 }
 const FADE = 0.2 // 국물이 바뀌는 시간(초)
@@ -33,7 +33,7 @@ export function makeBroth() {
     draw(c) {
       const { broth } = ctx.game.soup
       const put = (img) => c.drawImage(img, BOWL.x, BOWL.y, BOWL.w, BOWL.h)
-      c.drawImage(ctx.art.bg_flowers, 0, 0)
+      wide(c, () => c.drawImage(ctx.art.bg_flowers, 0, 0)) // 옆으로 긴 화면이면 양옆까지
       mid(c, BROTH_PANEL, () => {
         c.fillStyle = 'rgb(226,198,168)' // 그릇 그림자
         c.beginPath()

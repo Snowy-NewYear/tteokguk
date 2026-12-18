@@ -2,7 +2,7 @@
 import { LIQUIDS, POWDERS } from '../config.js'
 import { LIQUID_BTN, NEXT_BTN, POWDER_BTN } from '../layout.js'
 import { canNextDough, pickLiquid, pickPowder } from '../rules/pick.js'
-import { COLOR, NEXT_AT, PANEL_AT, mid, nextButton, panel, ps, sign, text, tile, touched } from '../ui.js'
+import { COLOR, NEXT_AT, PANEL_AT, mid, nextButton, panel, ps, sign, text, tile, touched, wide } from '../ui.js'
 
 const FADE = 0.2 // 그릇 속이 바뀌는 시간(초)
 const BOTTOM = 768 // 그릇 바닥의 높이
@@ -46,7 +46,7 @@ export function makeDough() {
         const img = ctx.art[name]
         c.drawImage(img, 960 - img.width / 2, BOTTOM - img.height)
       }
-      c.drawImage(ctx.art.bg_flowers, 0, 0)
+      wide(c, () => c.drawImage(ctx.art.bg_flowers, 0, 0)) // 옆으로 긴 화면이면 양옆까지
       mid(c, undefined, () => {
         bowlShadow(c)
         if (t < 1) put(before)

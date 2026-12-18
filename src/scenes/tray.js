@@ -3,7 +3,7 @@
 import { TOPPINGS } from '../config.js'
 import { NEXT_BTN, TOP_BTN, trayLayout } from '../layout.js'
 import { toggleTopping } from '../rules/pick.js'
-import { NEXT_AT, PANEL_AT, mid, nextButton, panel, ps, sign, tile, touched, unmid } from '../ui.js'
+import { NEXT_AT, PANEL_AT, mid, nextButton, panel, ps, sign, tile, touched, wide, unmid } from '../ui.js'
 
 const MOVE = 0.28 // 접시가 움직이는 시간(초)
 const HIGH = 70 // 새 접시가 내려오기 시작하는 높이
@@ -66,7 +66,7 @@ export function makeTray() {
       if (t === 1 && moves.some((m) => m.from.up > 0)) ctx.play('plate') // 새 접시가 놓이는 순간
     },
     draw(c) {
-      c.drawImage(ctx.art.bg_flowers, 0, 0)
+      wide(c, () => c.drawImage(ctx.art.bg_flowers, 0, 0)) // 옆으로 긴 화면이면 양옆까지
       mid(c, undefined, () => {
         c.drawImage(ctx.art.tray, 276, 50)
         const order = plates().sort((a, b) => a.y - b.y) // 뒤에 있는 접시부터
