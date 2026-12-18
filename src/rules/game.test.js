@@ -43,7 +43,7 @@ test('새 판은 늘 처음 상태이고 이전 판과 이어져 있지 않다',
   first.soup.toppings.push('kimchi')
   first.slice.results.push('bad')
   expect(newGame()).toEqual({
-    soup: newSoup(), dough: newDough(), pound: newPound(), slice: newSlice(),
+    soup: newSoup(), dough: newDough(), pound: newPound(), slice: { ...newSlice(), speeds: expect.any(Array) }, // 썰기 속도는 판마다 무작위
   })
   expect(newGame().soup.toppings).toEqual([])
 })

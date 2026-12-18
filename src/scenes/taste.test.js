@@ -24,7 +24,8 @@ test('마지막 대사 뒤에만 다시 만들 수 있고, 모든 기록이 새�
   expect(ctx.go).not.toHaveBeenCalled()
   s.tap(x, y)
   expect(ctx.go).toHaveBeenCalledExactlyOnceWith('broth')
-  expect(ctx.game).toEqual(newGame())
+  // 썰기 속도는 판마다 무작위라 그것만 빼고 비교
+  expect(ctx.game).toEqual({ ...newGame(), slice: { ...newGame().slice, speeds: expect.any(Array) } })
 })
 
 test.each([
