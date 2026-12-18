@@ -3,7 +3,7 @@ import { drawFire, drawSteam } from '../art/hearth.js'
 import { makeHelp } from '../help.js'
 import { newGame } from '../rules/game.js'
 import { H, W } from '../screen.js'
-import { COLOR, button, corner, pixels, plate, ps, soft, text, toLeft, touched, wide, zoom } from '../ui.js'
+import { COLOR, button, corner, dim, pixels, plate, ps, soft, text, toLeft, touched, wide, zoom } from '../ui.js'
 
 const START = { x: 760, y: 930, w: 400, h: 120 }
 // 마당 그림(솥·토끼·울타리)과 제목 간판을 줄이는 비율 (사용자 피드백 2026-12-18: "간판·솥·토끼 부분이 너무 큼")
@@ -20,15 +20,49 @@ const QUESTION = '..ooooo.. .ooooooo. oooo..ooo ooo...ooo .....oooo ....oooo. ..
 export function makeStart() {
   let ctx
   let time = 0 // 불과 김을 움직이는 시간(초)
-  const help = makeHelp(() => ctx.go('broth')) // 마지막 장의 [시작]은 바로 게임 시작
+  let first = false // 처음 온 사람에게 저절로 연 게임 방법이 열려 있는지
+  let startAfter = false // ? 버튼 알려 주기를 닫으면 바로 게임을 시작할지 (마지막 장의 [시작]으로 닫았을 때)
+  // 마지막 장의 [시작]은 바로 게임 시작. 단, 처음 저절로 연 게임 방법이면 ? 버튼부터 알려 준다
+  const help = makeHelp(() => {
+    if (first) startAfter = true
+    else ctx.go('broth')
+  })
+  // ? 버튼 알려 주기: 화면을 어둡게 하고 ? 버튼만 빛나게, 위아래로 움직이는 화살표로 가리킨다 (처음 한 번만)
+  // 설정 버튼보다 위에 그리고 먼저 누름을 받도록 main.js가 ctx.coach를 쓴다
+  // (사용자 요청 2026-12-18: "검은화면 돼서 물음표 알려주는 걸 … 떡국만들기에도", 얼음썰매와 같은 안내)
+  const coach = {
+    draw: (c) => drawCoach(c, time),
+    tap() {
+      ctx.coach = null
+      ctx.play?.('plate')
+      if (startAfter) ctx.go('broth')
+      startAfter = false
+    },
+  }
+  // 처음 저절로 연 게임 방법이 닫혔으면 ? 버튼 알려 주기를 띄운다
+  function afterHelp() {
+    if (!first || help.open) return
+    first = false
+    ctx.coach = coach
+  }
   return {
     enter(context) {
       ctx = context
       ctx.game = newGame() // 들어올 때마다 새 판
+      ctx.coach = null
       help.close()
+      first = false
+      startAfter = false
+      // 처음 온 사람이면 시작 화면에 들어오자마자 게임 방법을 연다
+      // (사용자 요청 2026-12-18: "맨 처음 게임에 접속했을 때 게임 안내 문구를 띄우도록")
+      if (ctx.seen && !ctx.seen.has()) {
+        ctx.seen.mark()
+        help.show()
+        first = true
+      }
     },
     tap(x, y) {
-      if (help.tap(x, y)) return
+      if (help.tap(x, y)) return afterHelp()
       if (touched(START, x, y, ...START_AT, 30, ps())) {
         // 처음 하는 사람이면 게임 방법을 먼저 보여 준다. 마지막 장의 [시작]으로 바로 게임에 들어간다 (사용자 결정 2026-12-17)
         if (ctx.seen && !ctx.seen.has()) {
@@ -89,3 +123,40 @@ function dots(c, rows, x, y, k, color) {
   const top = Math.round(y - (rows.length * k) / 2)
   rows.forEach((row, j) => [...row].forEach((dot, i) => dot === 'o' && c.fillRect(left + i * k, top + j * k, k, k)))
 }
+
+// ? 버튼 알려 주기 그리기: 화면 전체를 반투명한 검은색으로 덮고, ? 버튼을 금빛으로 빛나게 다시 그린 뒤
+// 그 아래에서 위아래로 움직이는 화살표와 안내 글을 보여 준다. t: 시간(초)
+function drawCoach(c, t) {
+  dim(c, 'rgba(10,8,24,0.62)')
+  const bob = Math.round(Math.abs(Math.sin(t * 3.5)) * -14) // 위로 살짝씩 튀어 오른다
+  const glow = 0.6 + 0.4 * Math.abs(Math.sin(t * 2.6)) // 반짝반짝
+  c.save()
+  c.translate(toLeft(), 0) // ? 버튼과 같은 자리(실제 화면 왼쪽 끝)
+  zoom(c, ...HELP_AT, () => {
+    // ? 버튼 둘레의 금빛
+    c.save()
+    c.shadowColor = `rgba(255,220,120,${glow})`
+    c.shadowBlur = 50
+    c.fillStyle = `rgba(255,233,160,${glow * 0.45})`
+    c.fillRect(HELP.x - 12, HELP.y - 12, HELP.w + 24, HELP.h + 24)
+    c.restore()
+    plate(c, HELP, COLOR.cream)
+    dots(c, QUESTION, HELP.x + HELP.w / 2, HELP.y + HELP.h / 2, 6, COLOR.brown)
+    // 위를 가리키는 도트 화살표 (크림색 + 진한 테두리)
+    const ax = HELP.x + HELP.w / 2
+    const ay = HELP.y + HELP.h + 30 + bob
+    dots(c, ARROW_LINE, ax, ay + 60, 12, COLOR.brown)
+    dots(c, ARROW_FILL, ax, ay + 60, 12, COLOR.cream)
+    // 안내 글 판
+    const card = { x: HELP.x, y: HELP.y + HELP.h + 170, w: 900, h: 190 }
+    plate(c, card, COLOR.cream)
+    text(c, '왼쪽 위 ? 버튼으로', card.x + card.w / 2, card.y + 66, 56, COLOR.brown, 'body')
+    text(c, '언제든 게임 방법을 다시 볼 수 있어요', card.x + card.w / 2, card.y + 132, 56, COLOR.brown, 'body')
+    text(c, '화면을 누르면 닫혀요', card.x + card.w / 2, card.y + card.h + 56, 44, COLOR.cream, 'body')
+  }, corner())
+  c.restore()
+}
+
+// 위를 가리키는 화살표 도트 (테두리 / 안쪽)
+const ARROW_LINE = '....o.... ...ooo... ..ooooo.. .ooooooo. ooooooooo ooooooooo ..ooooo.. ..ooooo.. ..ooooo.. ..ooooo.. ..ooooo..'.split(' ')
+const ARROW_FILL = '......... ....o.... ...ooo... ..ooooo.. .ooooooo. ......... ...ooo... ...ooo... ...ooo... ...ooo... .........'.split(' ')

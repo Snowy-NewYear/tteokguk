@@ -40,7 +40,8 @@ const ctx = {
   bowlArt: {}, // 완성 떡국 그릇 그림들 (assets/tteokguk/layers)
   game: null, // 한 판의 상태. 시작 화면에 들어올 때 새로 만든다
   inVillage: isInVillage(),
-  seen: makeSeen(), // 게임 방법을 본 적이 있는지 (처음이면 시작할 때 보여 준다)
+  seen: makeSeen(), // 게임 방법을 본 적이 있는지 (처음이면 시작 화면에서 저절로 보여 준다)
+  coach: null, // ? 버튼 알려 주기 { draw(c), tap(x, y) }: 있으면 설정 버튼보다 위에 그리고 누름도 먼저 받는다
   exit: () => exitToVillage(),
   go: (name) => manager.go(name),
   play: (name) => sound.play(name),
@@ -119,6 +120,7 @@ function draw() {
   if (state === 'play') {
     manager.draw(c)
     settings.draw(c)
+    ctx.coach?.draw(c)
   } else if (state === 'loading') text(c, `불러오는 중... ${Math.round(progress * 100)}%`, 960, 540, 64, COLOR.brown, 'body')
   else {
     text(c, '그림을 불러오지 못했어요', 960, 490, 84, COLOR.brown)
@@ -144,7 +146,8 @@ listenTaps(
     if (state === 'error') load()
     else if (state === 'play' && !turned()) {
       const p = stage(clientX, clientY)
-      if (!settings.tap(p.x, p.y)) manager.tap(p.x, p.y)
+      if (ctx.coach) ctx.coach.tap(p.x, p.y)
+      else if (!settings.tap(p.x, p.y)) manager.tap(p.x, p.y)
     }
   },
   (clientX, clientY) => settings.move(stage(clientX, clientY).x),
