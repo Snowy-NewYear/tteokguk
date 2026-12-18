@@ -138,7 +138,8 @@ def beef(cx=67, cy=35):  # 소고기 2점: 큼직한 네모 조각에 비스듬�
     return layer(pieces)
 
 
-def clam(cx=30, cy=25):  # 조개 2개: 위는 넓고 둥글며 아래 경첩(꼭지)으로 모이는 껍데기, 테두리와 나란한 줄무늬
+def clam(cx=30, cy=25, thin=True, radial=True):  # 조개 2개: 위는 넓고 둥글며 아래 경첩(꼭지)으로 모이는 껍데기, 테두리와 나란한 줄무늬
+    # thin: 갈색 줄을 얇게, radial: 경첩에서 퍼지는 얇은 세로선
     pieces = []
     for ox, oy in ((-5, -3), (7, 3)):
         x0, y0 = cx + ox, cy + oy
@@ -151,7 +152,7 @@ def clam(cx=30, cy=25):  # 조개 2개: 위는 넓고 둥글며 아래 경첩(�
                 return -1
             if t < mid:
                 return rx * math.sqrt(max(0, 1 - ((mid - t) / mid) ** 2))
-            return rx * math.sqrt(max(0, 1 - ((t - mid) / (1 - mid)) ** 2)) + 0.6
+            return rx * (1 - (t - mid) / (1 - mid)) ** 0.75 + 1.0  # 아래로 갈수록 꼭지 쪽으로 뾰족하게 모인다
 
         def within(x, y, k):  # 경첩을 중심으로 k배 줄인 껍데기 모양 안인가
             X, Y = x0 + (x + 0.5 - x0) / k, hy + (y + 0.5 - hy) / k
@@ -164,9 +165,15 @@ def clam(cx=30, cy=25):  # 조개 2개: 위는 넓고 둥글며 아래 경첩(�
                 px[(x, y)] = (96, 70, 54)
                 continue
             k = next(kk / 20 for kk in range(1, 21) if within(x, y, kk / 20))  # 몇 번째 고리인가
-            band = (k * 7) % 2 < 0.6  # 갈색 줄은 얇게
+            band = (k * 7) % 2 < (0.6 if thin else 1.0)  # 갈색 줄 굵기
             lit = (x - x0) + (y - y0) < -2
-            px[(x, y)] = (176, 136, 102) if band else (244, 228, 202) if lit else (226, 204, 174)
+            c = (176, 136, 102) if band else (244, 228, 202) if lit else (226, 204, 174)
+            if radial and y < hy - 3:  # 경첩에서 부채살처럼 퍼지는 얇은 세로선 (5줄)
+                ang = math.atan2(x + 0.5 - x0, hy - (y + 0.5))
+                dist = math.hypot(x + 0.5 - x0, hy - (y + 0.5))
+                if any(abs(ang - a) * dist < 0.55 for a in (-0.9, -0.45, 0, 0.45, 0.9)):
+                    c = (150, 112, 84) if band else (196, 162, 128)
+            px[(x, y)] = c
         for x in range(x0 - 1, x0 + 2):  # 경첩 꼭지
             px[(x, hy - 1)] = (120, 88, 66)
         pieces.append(px)
@@ -200,24 +207,20 @@ def egg(cx=49, cy=26):  # 달걀지단: 채 썬 노란 가닥(많이) + 흰 가�
     return layer(pieces)
 
 
-def scallion(cx=35, cy=32):  # 송송 썬 대파: 얇은 초록 껍질 + 넓은 연둣빛 흰 속 + 가운데 구멍인 고리 3개
+def scallion(cx=35, cy=32):  # 어슷썬 대파 3조각 (사용자가 고른 시안 C): 비스듬히 길쭉한 타원, 초록 겉 + 흰 속 + 가운데 틈
     pieces = []
-    for dx, dy in ((0, -6), (6, 2), (-6, 3)):
+    for dx, dy, a in ((0, -6, -25), (7, 2, 20), (-6, 4, -10)):
         x0, y0 = cx + dx, cy + dy
-        outer = ellipse(x0, y0, 6.4, 5.0)
-        skin = {p for p in outer if edge(outer, p)}
-        rest = outer - skin
-        hole = ellipse(x0, y0, 2.8, 2.0)
+        outer = ellipse(x0, y0, 8.0, 3.6, a)
+        inner = ellipse(x0, y0, 5.8, 2.0, a)
+        slit = ellipse(x0, y0, 4.0, 0.7, a)
         px = {}
         for p in outer:
-            if p in skin:
-                px[p] = (74, 112, 52)  # 얇은 초록 껍질 테두리 (차분한 풀색)
-            elif edge(rest, p):
-                px[p] = (138, 168, 98)  # 껍질 안쪽 연두 한 줄 (형광끼 없이)
-            else:
-                px[p] = (222, 232, 200)  # 속: 흰빛 연두
-        for p in hole:
-            px[p] = (170, 190, 138) if edge(hole, p) else (244, 246, 232)
+            px[p] = (82, 120, 58) if edge(outer, p) else (150, 178, 108)  # 초록 겉껍질
+        for p in inner:
+            px[p] = (238, 242, 226)  # 흰 속
+        for p in slit:
+            px[p] = (178, 196, 146)  # 가운데 틈
         pieces.append(px)
     return layer(pieces)
 
