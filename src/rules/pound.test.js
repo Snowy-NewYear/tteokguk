@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { POUND } from '../config.js'
 import { advance, hit, newPound, poundOk } from './pound.js'
 
 // 같은 누름 기록(초 단위 시각)을 원하는 화면 속도(초당 장 수)로 돌려 본다
@@ -40,12 +41,14 @@ test('게이지는 0보다 작거나 1보다 커지지 않는다', () => {
 })
 
 test('목표선 아래에서는 누적이 멈추고, 다시 오르면 이어서 센다', () => {
-  let p = advance({ ...newPound(), gauge: 0.9 }, 3) // 0.9에서 목표선 0.7까지 0.5초 (1초에 0.4씩)
-  expect(p.acc).toBeCloseTo(0.5, 6)
+  // 목표선보다 0.4초 거리만큼 위에서 시작 → 0.4초만 누적 (난이도 숫자를 바꿔도 맞도록 config에서 계산)
+  const from = (sec) => POUND.line + POUND.decay * sec
+  let p = advance({ ...newPound(), gauge: from(0.4) }, 3)
+  expect(p.acc).toBeCloseTo(0.4, 6)
   p = advance(p, 1)
-  expect(p.acc).toBeCloseTo(0.5, 6)
-  p = advance({ ...p, gauge: 0.9 }, 0.25)
-  expect(p.acc).toBeCloseTo(0.75, 6)
+  expect(p.acc).toBeCloseTo(0.4, 6)
+  p = advance({ ...p, gauge: from(0.4) }, 0.25)
+  expect(p.acc).toBeCloseTo(0.65, 6)
 })
 
 test('누적 4초가 성공 경계', () => {
@@ -62,5 +65,5 @@ test('8초가 지나면 끝나고, 그 뒤에는 쳐도 변화 없다', () => {
 })
 
 test('제한 시간 뒤의 시간은 누적하지 않는다', () => {
-  expect(advance({ ...newPound(), left: 0.5, gauge: 1 }, 5).acc).toBeCloseTo(0.5, 6)
+  expect(advance({ ...newPound(), left: 0.2, gauge: 1 }, 5).acc).toBeCloseTo(0.2, 6)
 })
