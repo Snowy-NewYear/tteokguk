@@ -32,16 +32,16 @@ test('열려 있으면 아무 데나 눌러도 게임까지 눌리지 않고, �
 
 test('손잡이를 끌면 크기가 따라오고, 끝을 벗어나도 0과 1 사이다', () => {
   gear()
-  s.tap(1000, 396)
+  s.tap(1060, 396)
   expect(prefs.get('bgm').v).toBe(0.5)
-  s.move(1100, 900) // 끄는 동안에는 위아래로 벗어나도 된다
+  s.move(1190, 900) // 끄는 동안에는 위아래로 벗어나도 된다
   expect(prefs.get('bgm').v).toBe(0.75)
   s.move(5000, 396)
   expect(prefs.get('bgm').v).toBe(1)
   s.move(0, 396)
   expect(prefs.get('bgm').v).toBe(0)
   s.up()
-  s.move(1000, 396)
+  s.move(1060, 396)
   expect(prefs.get('bgm').v).toBe(0)
   expect(on.change).toHaveBeenCalled()
   expect(on.sample).not.toHaveBeenCalled()
@@ -57,27 +57,38 @@ test('효과음은 손을 뗄 때 한 번 들려준다', () => {
   expect(on.sample).toHaveBeenCalledTimes(1)
 })
 
-test('스위치로 켜고 끄고, 꺼진 소리의 손잡이를 움직이면 다시 켜진다', () => {
+test('꺼 둔 소리(마을에서 끄고 온 배경음)도 손잡이를 움직이면 다시 켜진다', () => {
+  prefs.set('bgm', { on: false })
   gear()
-  s.tap(1318, 396)
-  expect(prefs.get('bgm')).toEqual({ on: false, v: 0.6 })
-  s.tap(1000, 396)
+  s.tap(1060, 396)
   expect(prefs.get('bgm')).toEqual({ on: true, v: 0.5 })
 })
 
-test('나가기를 누르면 창을 닫고 나간다', () => {
+test('마을에서 왔으면 마을로 / 로비로를 골라 나간다', () => {
+  gear()
+  s.tap(650, 780)
+  expect(on.leave).toHaveBeenLastCalledWith('village')
+  expect(s.open).toBe(false)
+  gear()
+  s.tap(960, 780)
+  expect(on.leave).toHaveBeenLastCalledWith('lobby')
+  expect(on.leave).toHaveBeenCalledTimes(2)
+})
+
+test('마을 밖에서는 처음으로(로비)만 있다', () => {
+  setup(false)
   gear()
   s.tap(735, 780)
-  expect(on.leave).toHaveBeenCalledOnce()
+  expect(on.leave).toHaveBeenCalledExactlyOnceWith('lobby')
   expect(s.open).toBe(false)
 })
 
 test('휴대폰: 창이 가운데로 줄어들고, 보이는 자리에서 눌린다', () => {
   setUiScale(0.7)
-  s.tap(1880 - 50 * 0.7, 40 + 50 * 0.7) // 톱니바퀴
+  s.tap(1880 - 50 * 0.85, 40 + 50 * 0.85) // 톱니바퀴 (모서리 버튼은 0.85배)
   expect(s.open).toBe(true)
   const k = soft()
-  s.tap(960 + (1000 - 960) * k, 545 + (396 - 545) * k)
+  s.tap(960 + (1060 - 960) * k, 545 + (396 - 545) * k)
   expect(prefs.get('bgm').v).toBeCloseTo(0.5)
   s.tap(960 + (1170 - 960) * k, 545 + (780 - 545) * k)
   expect(s.open).toBe(false)

@@ -3,7 +3,7 @@ import { drawFire, drawSteam } from '../art/hearth.js'
 import { makeHelp } from '../help.js'
 import { newGame } from '../rules/game.js'
 import { H, W } from '../screen.js'
-import { COLOR, button, pixels, plate, ps, soft, text, toLeft, touched, wide, zoom } from '../ui.js'
+import { COLOR, button, corner, pixels, plate, ps, soft, text, toLeft, touched, wide, zoom } from '../ui.js'
 
 const START = { x: 760, y: 930, w: 400, h: 120 }
 // 마당 그림(솥·토끼·울타리)과 제목 간판을 줄이는 비율 (사용자 피드백 2026-12-18: "간판·솥·토끼 부분이 너무 큼")
@@ -35,7 +35,7 @@ export function makeStart() {
           ctx.seen.mark()
           help.show()
         } else ctx.go('broth')
-      } else if (touched(HELP, x - toLeft(), y, ...HELP_AT, 30)) { // ? 버튼은 실제 화면 왼쪽 끝에 붙어 있다
+      } else if (touched(HELP, x - toLeft(), y, ...HELP_AT, 30, corner())) { // ? 버튼은 실제 화면 왼쪽 끝에 붙어 있다
         ctx.seen?.mark() // 직접 열어 본 것도 본 것으로 친다
         help.show()
       }
@@ -61,7 +61,7 @@ export function makeStart() {
       zoom(c, ...HELP_AT, () => {
         plate(c, HELP, COLOR.cream)
         dots(c, QUESTION, HELP.x + HELP.w / 2, HELP.y + HELP.h / 2, 6, COLOR.brown)
-      })
+      }, corner())
       c.restore()
       help.draw(c, ctx.art)
     },

@@ -94,6 +94,9 @@ export function dim(c, color, bottom = 1080) {
 }
 export const uiScale = () => K
 export const soft = () => 1 - (1 - K) * 0.6 // 글이 많은 창은 읽을 수 있게 덜 줄인다
+// 모서리의 간판·설정·? 버튼은 휴대폰에서 덜 줄인다 (0.7배 → 0.85배)
+// (사용자 피드백 2026-12-18: "설정과 진행팻말 크기가 너무 작음 약간 키우기")
+export const corner = () => 1 - (1 - K) * 0.5
 // 아래 판·버튼·가운데 그림은 PC에서도 이만큼 줄여 보인다 (간판과 설정 버튼은 그대로. 사용자 결정 2026-12-17 "전체적으로 너무 커")
 export const BASE = 0.8
 export const MID = 0.85 // 가운데 그림(그릇, 쟁반)의 크기
@@ -266,7 +269,7 @@ export const signEnd = (count) => signBottom(count) + 78 // 매듭 장식의 아
 export function sign(c, letters, step) {
   c.save()
   c.translate(toLeft(), 0) // 실제 화면 왼쪽 끝에 붙인다
-  zoom(c, 40, 0, () => drawSign(c, letters, step))
+  zoom(c, 40, 0, () => drawSign(c, letters, step), corner())
   c.restore()
 }
 

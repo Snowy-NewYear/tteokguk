@@ -65,7 +65,7 @@ const settings = makeSettings({
   inVillage: ctx.inVillage,
   change: applySound,
   sample: () => sound.play('plate'),
-  leave: () => (ctx.inVillage ? ctx.exit() : manager.go('start')),
+  leave: (where) => (where === 'village' ? ctx.exit() : manager.go('start')),
 })
 
 const turned = () => needTurn(window.innerWidth, window.innerHeight, touch.matches)

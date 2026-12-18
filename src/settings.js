@@ -1,19 +1,29 @@
 // 설정 창: 오른쪽 위 톱니바퀴를 누르면 게임이 멈추고 열린다 (시안: art-src/mock_settings.py의 "다")
-import { COLOR, box, dim, inside, plate, soft, text, toRight, touched, unzoom, zoom } from './ui.js'
+import { COLOR, box, corner, dim, inside, plate, soft, text, toRight, touched, unzoom, zoom } from './ui.js'
 
 export const GEAR_BTN = { x: 1770, y: 40, w: 110, h: 100 }
-const LEAVE = { x: 540, y: 728, w: 390, h: 112 }
-const RESUME = { x: 970, y: 728, w: 410, h: 112 }
+// 아래 버튼들. 마을에서 왔으면 마을로 / 로비로 / 계속하기 세 개, 아니면 처음으로 / 계속하기 두 개
+// (사용자 피드백 2026-12-18: "설정에서 마을로 / 로비로 둘 다 갈 수 있으면 좋겠음")
+// 로비 = 떡국 시작 화면
+const TWO = {
+  leave: { x: 540, y: 728, w: 390, h: 112 },
+  resume: { x: 970, y: 728, w: 410, h: 112 },
+}
+const THREE = {
+  village: { x: 510, y: 728, w: 280, h: 112 },
+  lobby: { x: 820, y: 728, w: 280, h: 112 },
+  resume: { x: 1130, y: 728, w: 280, h: 112 },
+}
 const ROWS = [
   { name: 'bgm', label: '배경음', y: 396 },
   { name: 'fx', label: '효과음', y: 574 },
 ]
-const BAR = { x: 800, w: 400 } // 크기 막대
-const SWITCH_X = 1318
+// 크기 막대. 켜기/끄기 스위치는 없앴다: 막대를 맨 왼쪽까지 끌면 소리가 꺼진다
+// (사용자 피드백 2026-12-18: "끄기/켜기 버튼 굳이?")
+const BAR = { x: 800, w: 520 }
 // 휴대폰에서 줄어들 때 붙어 있을 자리
 const GEAR_AT = [1880, 40]
 const CARD_AT = [960, 545]
-const GRAY = 'rgb(176,158,138)'
 
 const GEAR = '....ooo.... .oo.ooo.oo. .ooooooooo. ..ooooooo.. oooo...oooo oooo...oooo oooo...oooo ..ooooooo.. .ooooooooo. .oo.ooo.oo. ....ooo....'.split(' ')
 const ICON = {
@@ -21,10 +31,12 @@ const ICON = {
   fx: '....o..... ...oo...o. oooooo.o.o oooooo.o.o oooooo.o.o oooooo.o.o oooooo.o.o ...oo...o. ....o.....'.split(' '),
 }
 
-// prefs 소리 설정, change 바뀔 때마다, sample 효과음 들려주기, leave 나가기
+// prefs 소리 설정, change 바뀔 때마다, sample 효과음 들려주기
+// leave(where) 나가기: where = 'village'(마을로) 또는 'lobby'(로비로·처음으로)
 export function makeSettings({ prefs, inVillage, change, sample, leave }) {
   let open = false
   let held = null // 잡고 있는 손잡이의 줄
+  const btn = inVillage ? THREE : TWO
   const slide = (x) => {
     prefs.set(held.name, { on: true, v: Math.min(1, Math.max(0, (x - BAR.x) / BAR.w)) })
     change()
@@ -35,23 +47,21 @@ export function makeSettings({ prefs, inVillage, change, sample, leave }) {
     },
     // 설정이 받은 누름이면 true (게임으로 보내지 않는다)
     tap(sx, sy) {
-      if (touched(GEAR_BTN, sx - toRight(), sy, ...GEAR_AT, 30)) { // 톱니바퀴는 실제 화면 오른쪽 끝에 붙어 있다
+      if (touched(GEAR_BTN, sx - toRight(), sy, ...GEAR_AT, 30, corner())) { // 톱니바퀴는 실제 화면 오른쪽 끝에 붙어 있다
         open = !open
         return true
       }
       if (!open) return false
       const { x, y } = unzoom(sx, sy, ...CARD_AT, soft())
-      if (inside(RESUME, x, y)) open = false
-      else if (inside(LEAVE, x, y)) {
-        open = false
-        leave()
+      if (inside(btn.resume, x, y)) open = false
+      for (const where of ['village', 'lobby', 'leave']) {
+        if (btn[where] && inside(btn[where], x, y)) {
+          open = false
+          leave(where === 'village' ? 'village' : 'lobby')
+        }
       }
       const row = ROWS.find((r) => Math.abs(y - r.y) < 70) // 손가락으로 누르기 쉽게 넉넉히
-      if (row && Math.abs(x - SWITCH_X) < 85) {
-        prefs.set(row.name, { on: !prefs.get(row.name).on })
-        change()
-        if (row.name === 'fx') sample()
-      } else if (row && x > BAR.x - 45 && x < BAR.x + BAR.w + 30) {
+      if (row && x > BAR.x - 45 && x < BAR.x + BAR.w + 30) {
         held = row
         slide(x)
       }
@@ -67,15 +77,19 @@ export function makeSettings({ prefs, inVillage, change, sample, leave }) {
     draw(c) {
       c.save()
       c.translate(toRight(), 0) // 톱니바퀴는 실제 화면 오른쪽 끝에
-      zoom(c, ...GEAR_AT, () => drawGear(c))
+      zoom(c, ...GEAR_AT, () => drawGear(c), corner())
       c.restore()
       if (!open) return
       dim(c, 'rgba(60,30,24,0.51)')
       const draw = () => {
         card(c)
         for (const row of ROWS) drawRow(c, row, prefs.get(row.name))
-        bigButton(c, LEAVE, inVillage ? '마을로' : '처음으로', 'rgb(246,226,192)')
-        bigButton(c, RESUME, '계속하기', COLOR.yellow)
+        const beige = 'rgb(246,226,192)'
+        if (inVillage) {
+          bigButton(c, btn.village, '마을로', beige)
+          bigButton(c, btn.lobby, '로비로', beige)
+        } else bigButton(c, btn.leave, '처음으로', beige)
+        bigButton(c, btn.resume, '계속하기', COLOR.yellow)
       }
       zoom(c, ...CARD_AT, draw, soft())
     },
@@ -118,23 +132,18 @@ function card(c) {
   text(c, '설정', 960, 194, 82, COLOR.signText)
 }
 
+// 꺼 둔 소리(마을에서 배경음을 끄고 온 경우 등)는 손잡이를 맨 왼쪽에 보여 준다
 function drawRow(c, { name, label, y }, { on, v }) {
-  const ink = on ? COLOR.brown : GRAY
-  dots(c, ICON[name], 572, y, 5, ink)
-  text(c, label, 680, y, 46, ink, 'body')
+  const size = on ? v : 0
+  dots(c, ICON[name], 572, y, 5, COLOR.brown)
+  text(c, label, 680, y, 46, COLOR.brown, 'body')
   // 크기 막대와 손잡이
-  const x = BAR.x + BAR.w * v
+  const x = BAR.x + BAR.w * size
   box(c, BAR.x, y - 9, BAR.w, 18, 9, 'rgb(228,208,176)')
-  if (on && v > 0) box(c, BAR.x, y - 9, BAR.w * v, 18, 9, COLOR.red)
-  circle(c, x, y + 3, 29, on ? COLOR.redDark : GRAY)
-  circle(c, x, y - 2, 28.5, on ? COLOR.cream : 'rgb(232,220,202)')
-  circle(c, x, y - 2, 11, on ? COLOR.red : 'rgb(190,172,152)')
-  // 켜고 끄는 스위치
-  const line = 'rgb(115,61,46)'
-  box(c, SWITCH_X - 64, y - 34, 128, 68, 34, line)
-  box(c, SWITCH_X - 59, y - 29, 118, 58, 29, on ? 'rgb(250,186,74)' : 'rgb(214,200,182)')
-  circle(c, SWITCH_X + (on ? 30 : -30), y, 27, line)
-  circle(c, SWITCH_X + (on ? 30 : -30), y, 22, COLOR.cream)
+  if (size > 0) box(c, BAR.x, y - 9, BAR.w * size, 18, 9, COLOR.red)
+  circle(c, x, y + 3, 29, COLOR.redDark)
+  circle(c, x, y - 2, 28.5, COLOR.cream)
+  circle(c, x, y - 2, 11, COLOR.red)
 }
 
 function drawGear(c) {
