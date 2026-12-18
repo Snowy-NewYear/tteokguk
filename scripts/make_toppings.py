@@ -111,16 +111,25 @@ def layer(pieces, sunk=False):
         return im
     for p in pieces:  # 조각마다 따로 잠기게 그려서 겹친다
         one = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        ys = [y for _, y in p]
+        top, bot = min(ys), max(ys)
+        # 물높이: 조각 위에서 55% 되는 줄 (가는 양파 가닥은 아래쪽 줄만 잠기게)
+        water = top + max(1, round((bot - top) * (0.7 if sunk == 'light' else 0.55)))
+        row = [x for x, y in p if y == water]
         for (x, y), c in p.items():
             if not inside(x, y):
                 continue
-            depth = next((d for d in (1, 2, 3) if (x, y + d) not in p), 4)  # 아래로 몇 칸 남았나
-            if sunk == 'light':  # 가는 가닥(양파)은 맨 아래 줄만 살짝 비치게 (너무 투명하면 안 보인다)
-                one.putpixel((x, y), c + (150 if depth == 1 else 255,))
-            elif depth == 1:
-                one.putpixel((x, y), (255, 252, 240, 80))
-            else:
-                one.putpixel((x, y), c + ({2: 140, 3: 205}.get(depth, 255),))
+            if y < water:  # 국물 위로 나온 부분: 그대로
+                one.putpixel((x, y), c + (255,))
+            elif y == water:  # 물 경계선: 국물이 닿아 밝게 반짝이는 줄
+                one.putpixel((x, y), (255, 250, 236, 200))
+            else:  # 국물 속: 깊을수록 흐릿하게 (국물 색이 비친다)
+                d = y - water
+                one.putpixel((x, y), c + (max(40, 120 - 25 * d),))
+        if row:  # 조각 양옆으로 국물이 살짝 밀려난 물결 (밝은 점 두 칸씩)
+            for x, a in ((min(row) - 1, 150), (min(row) - 2, 80), (max(row) + 1, 150), (max(row) + 2, 80)):
+                if inside(x, water) and (x, water) not in p:
+                    one.putpixel((x, water), (255, 250, 236, a))
         im = Image.alpha_composite(im, one)
     return im
 
