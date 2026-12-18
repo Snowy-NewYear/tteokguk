@@ -116,45 +116,57 @@ def edge(s, p):
     return any((p[0] + ex, p[1] + ey) not in s for ex, ey in EDGE4)
 
 
-def beef(cx=62, cy=35):  # 깍둑 썬 소고기 3덩이 (모서리가 둥근 네모, 윗면이 밝다)
+def beef(cx=67, cy=35):  # 소고기 2점: 큼직한 네모 조각에 비스듬히 결이 난 고기 (진한 결·밝은 결이 줄지어)
     pieces = []
-    for dx, dy in ((-6, -3), (5, -4), (0, 4)):
-        x0, y0 = cx + dx, cy + dy
-        face = {(x, y) for x in range(x0 - 5, x0 + 5) for y in range(y0 - 4, y0 + 4)}
-        face -= {(x0 - 5, y0 - 4), (x0 + 4, y0 - 4), (x0 - 5, y0 + 3), (x0 + 4, y0 + 3)}  # 모서리 깎기
+    for dx, dy, w, h in ((-5, -3, 15, 10), (6, 4, 14, 9)):
+        x0, y0 = cx + dx - w // 2, cy + dy - h // 2
+        face = {(x, y) for x in range(x0, x0 + w) for y in range(y0, y0 + h)}
+        # 모서리를 조금씩 다르게 깎아서 칼로 썬 고기처럼 살짝 삐뚤게
+        face -= {(x0, y0), (x0 + 1, y0), (x0 + w - 1, y0), (x0 + w - 1, y0 + h - 1), (x0 + w - 2, y0 + h - 1),
+                 (x0, y0 + h - 1), (x0 + w - 1, y0 + 1)}
         px = {}
         for x, y in face:
             if edge(face, (x, y)):
-                px[(x, y)] = (86, 40, 28)
-            elif y <= y0 - 2:
-                px[(x, y)] = (188, 112, 80)  # 윗면 (밝다)
-            elif x >= x0 + 2:
-                px[(x, y)] = (112, 56, 38)  # 오른쪽 옆면 (어둡다)
-            else:
-                px[(x, y)] = (150, 80, 56)  # 앞면
-        for x, y in ((x0 - 2, y0 + 1), (x0, y0), (x0 + 1, y0 + 2)):  # 고기 결
-            px[(x, y)] = (124, 62, 42)
+                px[(x, y)] = (84, 40, 28)
+                continue
+            g = (x - x0 + 2 * (y - y0)) % 6  # 비스듬한 결 (6칸마다 한 벌)
+            px[(x, y)] = ((116, 56, 38) if g == 0 else (190, 118, 86) if g == 3 else
+                          (172, 100, 72) if g in (2, 4) else (150, 82, 58))
         pieces.append(px)
     return layer(pieces)
 
 
-def clam(cx=26, cy=24):  # 조개 2개: 위가 둥근 부채꼴 껍데기에 동심원 줄무늬
+def clam(cx=30, cy=25):  # 조개 2개: 위는 넓고 둥글며 아래 경첩(꼭지)으로 모이는 껍데기, 테두리와 나란한 줄무늬
     pieces = []
-    for ox, oy in ((-5, -2), (6, 3)):
+    for ox, oy in ((-5, -3), (7, 3)):
         x0, y0 = cx + ox, cy + oy
-        hx, hy = x0, y0 + 6  # 경첩 (아래 가운데)
-        face = {(x, y) for x, y in ellipse(x0, y0 + 1, 9.0, 7.5) if y <= hy}
+        rx, top, hy = 10.0, y0 - 7, y0 + 7  # 너비 반, 맨 위, 경첩
+        mid = 0.42  # 가장 넓은 높이 (위에서부터 비율)
+
+        def half(y):
+            t = (y - top) / (hy - top)
+            if t < 0 or t > 1:
+                return -1
+            if t < mid:
+                return rx * math.sqrt(max(0, 1 - ((mid - t) / mid) ** 2))
+            return rx * math.sqrt(max(0, 1 - ((t - mid) / (1 - mid)) ** 2)) + 0.6
+
+        def within(x, y, k):  # 경첩을 중심으로 k배 줄인 껍데기 모양 안인가
+            X, Y = x0 + (x + 0.5 - x0) / k, hy + (y + 0.5 - hy) / k
+            return abs(X - x0) <= half(Y)
+
+        face = {(x, y) for y in range(top, hy + 1) for x in range(x0 - 11, x0 + 12) if within(x, y, 1)}
         px = {}
         for x, y in face:
             if edge(face, (x, y)):
-                px[(x, y)] = (98, 74, 60)
+                px[(x, y)] = (96, 70, 54)
                 continue
-            d = math.hypot((x + 0.5 - hx) / 1.25, y + 0.5 - hy)
-            band = int(d / 2.0) % 2
-            lit = (x - x0) + (y - y0) < 0
-            px[(x, y)] = ((156, 124, 98) if band else (238, 222, 196) if lit else (214, 190, 162))
-        for x in range(hx - 2, hx + 3):  # 경첩 혹
-            px[(x, hy - 1)] = (98, 74, 60)
+            k = next(kk / 20 for kk in range(1, 21) if within(x, y, kk / 20))  # 몇 번째 고리인가
+            band = int(k * 7) % 2
+            lit = (x - x0) + (y - y0) < -2
+            px[(x, y)] = (176, 136, 102) if band else (244, 228, 202) if lit else (226, 204, 174)
+        for x in range(x0 - 1, x0 + 2):  # 경첩 꼭지
+            px[(x, hy - 1)] = (120, 88, 66)
         pieces.append(px)
     return layer(pieces)
 
@@ -186,17 +198,24 @@ def egg(cx=49, cy=26):  # 달걀지단: 채 썬 노란 가닥(많이) + 흰 가�
     return layer(pieces)
 
 
-def scallion(cx=35, cy=32):  # 송송 썬 대파: 진한 초록 테두리 + 연두 속 + 가운데 구멍이 있는 고리 3개
+def scallion(cx=35, cy=32):  # 송송 썬 대파: 얇은 초록 껍질 + 넓은 연둣빛 흰 속 + 가운데 구멍인 고리 3개
     pieces = []
     for dx, dy in ((0, -6), (6, 2), (-6, 3)):
         x0, y0 = cx + dx, cy + dy
         outer = ellipse(x0, y0, 6.4, 5.0)
-        hole = ellipse(x0, y0, 3.2, 2.3)
+        skin = {p for p in outer if edge(outer, p)}
+        rest = outer - skin
+        hole = ellipse(x0, y0, 2.8, 2.0)
         px = {}
-        for x, y in outer:
-            px[(x, y)] = (58, 112, 36) if edge(outer, (x, y)) else (120, 182, 76) if y > y0 else (160, 210, 108)
+        for p in outer:
+            if p in skin:
+                px[p] = (64, 120, 40)  # 얇은 초록 껍질 테두리
+            elif edge(rest, p):
+                px[p] = (150, 200, 100)  # 껍질 안쪽 연두 한 줄
+            else:
+                px[p] = (226, 240, 196)  # 속: 흰빛 연두
         for p in hole:
-            px[p] = (196, 228, 150) if edge(hole, p) else (236, 246, 214)
+            px[p] = (176, 208, 130) if edge(hole, p) else (246, 250, 232)
         pieces.append(px)
     return layer(pieces)
 
@@ -234,21 +253,22 @@ def potato(cx=33, cy=31):  # 깍둑 썬 감자 3덩이 (모서리가 둥근 노�
                   ((-6, -4, 15), (6, -2, -20), (0, 5, 5))])
 
 
-def zucchini(cx=60, cy=39):  # 반달 썬 애호박 2장: 둥근 쪽은 진초록 껍질, 곧은 쪽은 연두 속살, 씨
+def zucchini(cx=60, cy=39):  # 반달 썬 애호박 2장: 둥근 쪽은 진초록 껍질, 속은 노르스름한 살과 씨
     pieces = []
     for dx, dy, flip in ((-5, -1, 1), (6, 4, -1)):
         x0, y0 = cx + dx, cy + dy
         face = {p for p in ellipse(x0, y0, 9.5, 8.0) if (p[1] - y0) * flip <= 0}
-        inner = {p for p in ellipse(x0, y0, 7.6, 6.0) if (p[1] - y0) * flip <= 0}
+        inner = {p for p in ellipse(x0, y0, 8.0, 6.6) if (p[1] - y0) * flip <= 0}
         px = {}
         for x, y in face:
-            straight = y == y0
-            if (x, y) in inner and not straight:
-                px[(x, y)] = (228, 238, 182)
+            if y == y0:
+                px[(x, y)] = (214, 196, 112)  # 썬 면 가장자리
+            elif (x, y) in inner:
+                px[(x, y)] = (150, 190, 92) if edge(inner, (x, y)) else (246, 232, 158)  # 껍질 밑 연두 한 줄 / 노란 속살
             else:
-                px[(x, y)] = (160, 182, 104) if straight else (60, 112, 40)
+                px[(x, y)] = (56, 106, 38)  # 진초록 껍질
         for ox in (-4, -2, 0, 2, 4):  # 씨
-            px[(x0 + ox, y0 - 3 * flip)] = (182, 200, 120)
+            px[(x0 + ox, y0 - 3 * flip)] = (222, 198, 110)
         pieces.append(px)
     return layer(pieces)
 
