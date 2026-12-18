@@ -89,20 +89,39 @@ def two_tone(face, top, bottom):
     return {(x, y): (top if (x, y - 1) not in face else bottom) for x, y in face}
 
 
-def layer(pieces):
-    """조각들을 차례로 겹친 뒤, 오른쪽 아래로 옅은 그림자를 깔아 국물·떡 위에 얹힌 느낌을 낸다"""
-    px = {}
-    for p in pieces:
-        px.update(p)
+def layer(pieces, sunk=False):
+    """조각들을 차례로 겹친다.
+    sunk=False (위에 얹는 고명: 대파·김·달걀지단): 오른쪽 아래로 옅은 그림자를 깔아 떡 위에 얹힌 느낌
+    sunk=True (국에 들어간 재료): 떡처럼 아래쪽 몇 줄을 점점 투명하게 해서 국물에 반쯤 잠긴 느낌
+      - 맨 아래 줄: 국물 표면이 닿아 희미하게 반짝이는 선
+      - 그 위 두 줄: 반투명 (국물 색이 비친다)"""
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    for (x, y) in px:
-        for sx, sy in ((1, 1), (0, 1)):
-            q = (x + sx, y + sy)
-            if q not in px and inside(*q):
-                im.putpixel(q, (90, 60, 30, 60))
-    for (x, y), c in px.items():
-        if inside(x, y):
-            im.putpixel((x, y), c + (255,))
+    if not sunk:
+        px = {}
+        for p in pieces:
+            px.update(p)
+        for (x, y) in px:
+            for sx, sy in ((1, 1), (0, 1)):
+                q = (x + sx, y + sy)
+                if q not in px and inside(*q):
+                    im.putpixel(q, (90, 60, 30, 60))
+        for (x, y), c in px.items():
+            if inside(x, y):
+                im.putpixel((x, y), c + (255,))
+        return im
+    for p in pieces:  # 조각마다 따로 잠기게 그려서 겹친다
+        one = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        for (x, y), c in p.items():
+            if not inside(x, y):
+                continue
+            depth = next((d for d in (1, 2, 3) if (x, y + d) not in p), 4)  # 아래로 몇 칸 남았나
+            if sunk == 'light':  # 가는 가닥(양파)은 맨 아래 줄만 살짝 비치게 (너무 투명하면 안 보인다)
+                one.putpixel((x, y), c + (150 if depth == 1 else 255,))
+            elif depth == 1:
+                one.putpixel((x, y), (255, 252, 240, 80))
+            else:
+                one.putpixel((x, y), c + ({2: 140, 3: 205}.get(depth, 255),))
+        im = Image.alpha_composite(im, one)
     return im
 
 
@@ -135,7 +154,7 @@ def beef(cx=67, cy=35):  # 소고기 2점: 큼직한 네모 조각에 비스듬�
             px[(x, y)] = ((116, 56, 38) if g == 0 else (190, 118, 86) if g == 3 else
                           (172, 100, 72) if g in (2, 4) else (150, 82, 58))
         pieces.append(px)
-    return layer(pieces)
+    return layer(pieces, sunk=True)
 
 
 def clam(cx=30, cy=25, thin=True, radial=True):  # 조개 2개: 위는 넓고 둥글며 아래 경첩(꼭지)으로 모이는 껍데기, 테두리와 나란한 줄무늬
@@ -177,7 +196,7 @@ def clam(cx=30, cy=25, thin=True, radial=True):  # 조개 2개: 위는 넓고 �
         for x in range(x0 - 1, x0 + 2):  # 경첩 꼭지
             px[(x, hy - 1)] = (120, 88, 66)
         pieces.append(px)
-    return layer(pieces)
+    return layer(pieces, sunk=True)
 
 
 def corn_cheese(cx=27, cy=42):  # 콘치즈떡: 동그란 떡 하나 + 반 잘라 속(치즈·옥수수)이 보이는 떡 하나
@@ -192,7 +211,7 @@ def corn_cheese(cx=27, cy=42):  # 콘치즈떡: 동그란 떡 하나 + 반 잘�
     for dx, dy in ((-3, -1), (1, -2), (-1, 2), (3, 1)):  # 노란 옥수수 알갱이 (2×2칸)
         for ex, ey in ((0, 0), (1, 0), (0, 1), (1, 1)):
             cut[(x1 + dx + ex, y1 + dy + ey)] = (255, 226, 90) if ey == 0 else (238, 176, 20)
-    return layer([whole, cut])
+    return layer([whole, cut], sunk=True)
 
 
 def egg(cx=49, cy=26):  # 달걀지단: 채 썬 노란 가닥(많이) + 흰 가닥(조금). 가닥 사이를 띄워 하나하나 보이게
@@ -249,13 +268,13 @@ def sausage(cx=68, cy=24):  # 햄 소시지: 빨간 껍질 테두리의 분홍 �
         for ox in range(-4, 0):  # 반짝임
             px[(x0 + ox, y0 - 4)] = (248, 180, 170)
         pieces.append(px)
-    return layer(pieces)
+    return layer(pieces, sunk=True)
 
 
 def potato(cx=33, cy=31):  # 깍둑 썬 감자 3덩이 (모서리가 둥근 노란 덩어리)
     pal = ((156, 122, 64), (238, 214, 146), (252, 236, 186), (212, 182, 110))
     return layer([shaded(ellipse(cx + dx, cy + dy, 6.6, 5.6, a), pal) for dx, dy, a in
-                  ((-6, -4, 15), (6, -2, -20), (0, 5, 5))])
+                  ((-6, -4, 15), (6, -2, -20), (0, 5, 5))], sunk=True)
 
 
 def zucchini(cx=60, cy=39):  # 반달 썬 애호박 2장: 둥근 쪽은 진초록 껍질, 속은 노르스름한 살과 씨
@@ -275,7 +294,7 @@ def zucchini(cx=60, cy=39):  # 반달 썬 애호박 2장: 둥근 쪽은 진초�
         for ox in (-4, -2, 0, 2, 4):  # 씨
             px[(x0 + ox, y0 - 3 * flip)] = (222, 198, 110)
         pieces.append(px)
-    return layer(pieces)
+    return layer(pieces, sunk=True)
 
 
 def onion(cx=50, cy=24):  # 결대로 썬 양파: 휜 하얀 가닥 3개 (윗줄 밝고 아랫줄 그늘)
@@ -283,7 +302,7 @@ def onion(cx=50, cy=24):  # 결대로 썬 양파: 휜 하얀 가닥 3개 (윗줄
     for dx, dy, r, a0, a1 in ((-5, 6, 11, 205, 325), (6, 4, 10, 215, 335), (0, -2, 10, 200, 320)):
         face = arc(cx + dx, cy + dy, r, a0, a1, 3.2, squash=0.7)
         pieces.append(two_tone(face, (255, 254, 246), (196, 182, 146)))
-    return layer(pieces)
+    return layer(pieces, sunk='light')
 
 
 DRAW = {
