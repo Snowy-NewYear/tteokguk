@@ -113,8 +113,8 @@ def layer(pieces, sunk=False):
         one = Image.new('RGBA', (W, H), (0, 0, 0, 0))
         ys = [y for _, y in p]
         top, bot = min(ys), max(ys)
-        # 물높이: 조각 위에서 55% 되는 줄 (가는 양파 가닥은 아래쪽 줄만 잠기게)
-        water = top + max(1, round((bot - top) * (0.7 if sunk == 'light' else 0.55)))
+        # 물높이: 조각 위에서 70% 되는 줄 (가는 양파 가닥은 아래쪽 줄만 잠기게)
+        water = top + max(1, round((bot - top) * (0.8 if sunk == 'light' else 0.7)))
         row = [x for x, y in p if y == water]
         for (x, y), c in p.items():
             if not inside(x, y):
@@ -125,7 +125,7 @@ def layer(pieces, sunk=False):
                 one.putpixel((x, y), (255, 250, 236, 200))
             else:  # 국물 속: 깊을수록 흐릿하게 (국물 색이 비친다)
                 d = y - water
-                one.putpixel((x, y), c + (max(40, 120 - 25 * d),))
+                one.putpixel((x, y), c + (max(60, 150 - 25 * d),))
         if row:  # 조각 양옆으로 국물이 살짝 밀려난 물결 (밝은 점 두 칸씩)
             for x, a in ((min(row) - 1, 150), (min(row) - 2, 80), (max(row) + 1, 150), (max(row) + 2, 80)):
                 if inside(x, water) and (x, water) not in p:
