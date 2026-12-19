@@ -2,12 +2,17 @@
 import { COLOR, box, corner, dim, inside, plate, soft, text, toRight, touched, unzoom, zoom } from './ui.js'
 
 export const GEAR_BTN = { x: 1770, y: 40, w: 110, h: 100 }
-// 아래 버튼 두 개: 로비로(마을에서 왔을 때) 또는 처음으로 / 계속하기. 로비 = 떡국 시작 화면
-// 마을로 버튼은 설정 창 밖, 시작 화면의 시작 버튼 왼쪽에 있다 (사용자 결정 2026-12-19)
-const BTN = {
-  leave: { x: 540, y: 728, w: 390, h: 112 },
-  resume: { x: 970, y: 728, w: 410, h: 112 },
+// 아래 버튼은 계속하기 하나. 나가는 버튼은 설정 창 밖에 있다 (사용자 결정 2026-12-19):
+//   마을로 = 시작 화면의 시작 버튼 왼쪽, 로비로 = 게임 중 오른쪽 위 톱니바퀴 왼쪽 (로비 = 떡국 시작 화면)
+const RESUME = { x: 755, y: 728, w: 410, h: 112 }
+// 게임 중에만 보이는 [← 로비로] 버튼. 누르면 한 번 묻는다
+export const LOBBY_BTN = { x: 1460, y: 40, w: 280, h: 100 }
+// 묻는 창의 버튼
+const ASK = {
+  no: { x: 560, y: 640, w: 380, h: 112 },
+  yes: { x: 980, y: 640, w: 380, h: 112 },
 }
+const BACK = '...o..... ..oo..... .ooooooo. oooooooo. .ooooooo. ..oo..... ...o.....'.split(' ')
 const ROWS = [
   { name: 'bgm', label: '배경음', y: 396 },
   { name: 'fx', label: '효과음', y: 574 },
@@ -26,32 +31,42 @@ const ICON = {
 }
 
 // prefs 소리 설정, change 바뀔 때마다, sample 효과음 들려주기
-// leave() 나가기: 로비(떡국 시작 화면)로
-export function makeSettings({ prefs, inVillage, change, sample, leave }) {
+// leave() 나가기: 로비(떡국 시작 화면)로. inGame() 지금 게임 중인지 (시작 화면이 아니면 true)
+export function makeSettings({ prefs, change, sample, leave, inGame = () => false }) {
   let open = false
+  let asking = false // "로비로 돌아갈까요?" 창이 열려 있는지
   let held = null // 잡고 있는 손잡이의 줄
-  const btn = BTN
   const slide = (x) => {
     prefs.set(held.name, { on: true, v: Math.min(1, Math.max(0, (x - BAR.x) / BAR.w)) })
     change()
   }
   return {
+    // 설정 창이나 묻는 창이 열려 있으면 게임이 멈춘다
     get open() {
-      return open
+      return open || asking
     },
     // 설정이 받은 누름이면 true (게임으로 보내지 않는다)
     tap(sx, sy) {
+      if (asking) {
+        const { x, y } = unzoom(sx, sy, ...CARD_AT, soft())
+        if (inside(ASK.no, x, y)) asking = false
+        if (inside(ASK.yes, x, y)) {
+          asking = false
+          leave()
+        }
+        return true // 묻는 창이 열려 있으면 뒤는 눌리지 않는다
+      }
+      if (!open && inGame() && touched(LOBBY_BTN, sx - toRight(), sy, ...GEAR_AT, 30, corner())) {
+        asking = true
+        return true
+      }
       if (touched(GEAR_BTN, sx - toRight(), sy, ...GEAR_AT, 30, corner())) { // 톱니바퀴는 실제 화면 오른쪽 끝에 붙어 있다
         open = !open
         return true
       }
       if (!open) return false
       const { x, y } = unzoom(sx, sy, ...CARD_AT, soft())
-      if (inside(btn.resume, x, y)) open = false
-      if (inside(btn.leave, x, y)) {
-        open = false
-        leave()
-      }
+      if (inside(RESUME, x, y)) open = false
       const row = ROWS.find((r) => Math.abs(y - r.y) < 70) // 손가락으로 누르기 쉽게 넉넉히
       if (row && x > BAR.x - 45 && x < BAR.x + BAR.w + 30) {
         held = row
@@ -69,16 +84,21 @@ export function makeSettings({ prefs, inVillage, change, sample, leave }) {
     draw(c) {
       c.save()
       c.translate(toRight(), 0) // 톱니바퀴는 실제 화면 오른쪽 끝에
-      zoom(c, ...GEAR_AT, () => drawGear(c), corner())
+      zoom(c, ...GEAR_AT, () => {
+        drawGear(c)
+        if (inGame()) drawLobby(c)
+      }, corner())
       c.restore()
+      if (asking) {
+        dim(c, 'rgba(60,30,24,0.51)')
+        zoom(c, ...CARD_AT, () => drawAsk(c), soft())
+      }
       if (!open) return
       dim(c, 'rgba(60,30,24,0.51)')
       const draw = () => {
         card(c)
         for (const row of ROWS) drawRow(c, row, prefs.get(row.name))
-        const beige = 'rgb(246,226,192)'
-        bigButton(c, btn.leave, inVillage ? '로비로' : '처음으로', beige)
-        bigButton(c, btn.resume, '계속하기', COLOR.yellow)
+        bigButton(c, RESUME, '계속하기', COLOR.yellow)
       }
       zoom(c, ...CARD_AT, draw, soft())
     },
@@ -139,6 +159,25 @@ function drawGear(c) {
   const { x, y, w, h } = GEAR_BTN
   plate(c, GEAR_BTN, COLOR.cream)
   dots(c, GEAR, x + w / 2, y + h / 2, 6, COLOR.brown)
+}
+
+// [← 로비로] 버튼: 크림색 판 위에 화살표와 글자
+function drawLobby(c) {
+  const { x, y, w, h } = LOBBY_BTN
+  plate(c, LOBBY_BTN, COLOR.cream)
+  dots(c, BACK, x + 56, y + h / 2, 5, COLOR.brown)
+  text(c, '로비로', x + 56 + (w - 56) / 2 + 4, y + h / 2, 50, COLOR.brown)
+}
+
+// "로비로 돌아갈까요?" 묻는 창
+function drawAsk(c) {
+  box(c, 470, 336, 980, 484, 44, COLOR.redDark)
+  box(c, 470, 326, 980, 478, 44, COLOR.tile)
+  outline(c, 491, 347, 938, 436, 30, 'rgb(232,200,156)')
+  text(c, '로비로 돌아갈까요?', 960, 450, 70, COLOR.brown)
+  text(c, '만들던 떡국은 사라져요', 960, 545, 46, COLOR.brown, 'body')
+  bigButton(c, ASK.no, '계속하기', 'rgb(246,226,192)')
+  bigButton(c, ASK.yes, '로비로', COLOR.yellow)
 }
 
 function bigButton(c, r, str, color) {
