@@ -3,13 +3,14 @@ import { drawFire, drawSteam } from '../art/hearth.js'
 import { makeHelp } from '../help.js'
 import { newGame } from '../rules/game.js'
 import { H, W } from '../screen.js'
-import { COLOR, button, corner, dim, pixels, plate, ps, soft, text, toRight, touched, wide, zoom } from '../ui.js'
+import { COLOR, button, corner, dim, pixels, plate, ps, soft, text, toLeft, toRight, touched, wide, zoom } from '../ui.js'
 
-// 시작 버튼. 마을에서 들어왔으면 오른쪽으로 비켜서고 그 왼쪽에 [마을로] 버튼이 생긴다
-// (사용자 결정 2026-12-19: 마을로 버튼을 설정 창 밖으로, 시작 버튼 왼쪽에)
 const START = { x: 760, y: 930, w: 400, h: 120 }
-const START_V = { x: 980, y: 930, w: 400, h: 120 }
-const VILLAGE = { x: 540, y: 930, w: 400, h: 120 } // 시작 버튼과 같은 크기
+// 왼쪽 위 [← 마을로] 버튼 (마을에서 들어왔을 때만). 얼음썰매·윷놀이처럼 왼쪽 위에 둔다
+// (사용자 결정 2026-12-19. 처음에는 시작 버튼 왼쪽에 두었다가 옮겼다)
+const VILLAGE = { x: 40, y: 40, w: 280, h: 100 }
+const VILLAGE_AT = [40, 40] // 실제 화면 왼쪽 끝에 붙어서 줄어든다
+const BACK = '...o..... ..oo..... .ooooooo. oooooooo. .ooooooo. ..oo..... ...o.....'.split(' ')
 // 마당 그림(솥·토끼·울타리)과 제목 간판을 줄이는 비율 (사용자 피드백 2026-12-18: "간판·솥·토끼 부분이 너무 큼")
 // 마당은 화면 아래 가운데에 붙인 채로 줄인다. 0.8배면 도트 한 칸이 10px → 8px로 고르게 줄어든다
 const YARD_K = 0.8
@@ -70,8 +71,8 @@ export function makeStart() {
     },
     tap(x, y) {
       if (help.tap(x, y)) return afterHelp()
-      if (ctx.inVillage && touched(VILLAGE, x, y, ...START_AT, 30, ps())) return ctx.exit()
-      if (touched(ctx.inVillage ? START_V : START, x, y, ...START_AT, 30, ps())) {
+      if (ctx.inVillage && touched(VILLAGE, x - toLeft(), y, ...VILLAGE_AT, 30, corner())) return ctx.exit() // 실제 화면 왼쪽 끝에 붙어 있다
+      if (touched(START, x, y, ...START_AT, 30, ps())) {
         // 처음 하는 사람이면 게임 방법을 먼저 보여 준다. 마지막 장의 [시작]으로 바로 게임에 들어간다 (사용자 결정 2026-12-17)
         if (ctx.seen && !ctx.seen.has()) {
           ctx.seen.mark()
@@ -97,11 +98,13 @@ export function makeStart() {
         drawSteam(c, time)
       })
       zoom(c, 960, 0, () => sign(c), soft() * TITLE_K)
-      zoom(c, ...START_AT, () => {
-        if (!ctx.inVillage) return button(c, START, '시작', 84) // 다른 버튼처럼 0.8배
-        button(c, VILLAGE, '마을로', 76, COLOR.beige) // 물러나는 버튼은 연한 베이지 (시식 화면의 마을로와 같게)
-        button(c, START_V, '시작', 84)
-      }, ps())
+      zoom(c, ...START_AT, () => button(c, START, '시작', 84), ps()) // 다른 버튼처럼 0.8배
+      if (ctx.inVillage) {
+        c.save()
+        c.translate(toLeft(), 0) // 마을로 버튼은 실제 화면 왼쪽 끝에
+        zoom(c, ...VILLAGE_AT, () => villageButton(c), corner())
+        c.restore()
+      }
       c.save()
       c.translate(toRight(), 0) // 게임 방법 버튼은 실제 화면 오른쪽 끝에
       zoom(c, ...HELP_AT, () => helpButton(c), corner())
@@ -123,6 +126,18 @@ function sign(c) {
   c.lineWidth = 4
   c.strokeRect(428, 72, 1065, 185)
   text(c, '설날 떡국 만들기', 960, 164, 146, COLOR.signText)
+}
+
+// [← 마을로] 버튼: 크림색 판 위에 화살표와 글자 (게임 중 [← 로비로]와 같은 모양)
+function villageButton(c) {
+  const { x, y, w, h } = VILLAGE
+  plate(c, VILLAGE, COLOR.cream)
+  c.fillStyle = COLOR.brown
+  const k = 5 // 화살표 도트 하나 크기
+  const left = x + 56 - (BACK[0].length * k) / 2
+  const top = y + h / 2 - (BACK.length * k) / 2
+  BACK.forEach((row, j) => [...row].forEach((dot, i) => dot === 'o' && c.fillRect(left + i * k, top + j * k, k, k)))
+  text(c, '마을로', x + 56 + (w - 56) / 2 + 4, y + h / 2, 50, COLOR.brown)
 }
 
 // [게임 방법] 버튼: 크림색 판 위에 책 그림과 글자
