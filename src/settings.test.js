@@ -64,22 +64,18 @@ test('꺼 둔 소리(마을에서 끄고 온 배경음)도 손잡이를 움직�
   expect(prefs.get('bgm')).toEqual({ on: true, v: 0.5 })
 })
 
-test('마을에서 왔으면 마을로 / 로비로를 골라 나간다', () => {
+test('마을로 버튼은 설정 창에 없고 (시작 화면에 있다), 로비로를 누르면 로비로 나간다', () => {
   gear()
-  s.tap(650, 780)
-  expect(on.leave).toHaveBeenLastCalledWith('village')
+  s.tap(735, 780)
+  expect(on.leave).toHaveBeenCalledTimes(1)
   expect(s.open).toBe(false)
-  gear()
-  s.tap(960, 780)
-  expect(on.leave).toHaveBeenLastCalledWith('lobby')
-  expect(on.leave).toHaveBeenCalledTimes(2)
 })
 
-test('마을 밖에서는 처음으로(로비)만 있다', () => {
+test('마을 밖에서도 처음으로(로비) 버튼이 같은 자리에 있다', () => {
   setup(false)
   gear()
   s.tap(735, 780)
-  expect(on.leave).toHaveBeenCalledExactlyOnceWith('lobby')
+  expect(on.leave).toHaveBeenCalledTimes(1)
   expect(s.open).toBe(false)
 })
 

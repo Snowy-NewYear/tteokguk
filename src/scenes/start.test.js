@@ -27,9 +27,25 @@ test('들어올 때마다 새 판을 준비한다', () => {
   expect(ctx.game.soup.toppings).toEqual([])
 })
 
-test('마을로 버튼은 없고 (설정 창에 있다), 왼쪽 위 ? 는 게임 방법을 연다', () => {
+test('마을에서 왔으면 시작 버튼 왼쪽의 마을로 버튼으로 나가고, 시작 버튼은 오른쪽으로 비켜선다', () => {
   const { s, ctx } = open(true)
-  s.tap(95, 90)
+  s.tap(740, 990) // 마을로
+  expect(ctx.exit).toHaveBeenCalledTimes(1)
+  expect(ctx.go).not.toHaveBeenCalled()
+  s.tap(1180, 990) // 시작
+  expect(ctx.go).toHaveBeenCalledWith('broth')
+})
+
+test('마을 밖에서는 마을로 버튼이 없다', () => {
+  const { s, ctx } = open(false)
+  s.tap(600, 990)
+  expect(ctx.exit).not.toHaveBeenCalled()
+  expect(ctx.go).not.toHaveBeenCalled()
+})
+
+test('오른쪽 위 게임 방법 버튼은 게임 방법을 연다', () => {
+  const { s, ctx } = open(true)
+  s.tap(1600, 90)
   expect(ctx.exit).not.toHaveBeenCalled()
   expect(ctx.go).not.toHaveBeenCalled()
   s.tap(960, 980) // 게임 방법이 열려 있으면 뒤의 시작 버튼은 눌리지 않는다
@@ -38,14 +54,14 @@ test('마을로 버튼은 없고 (설정 창에 있다), 왼쪽 위 ? 는 게임
 
 test('게임 방법: 다음으로 끝까지 넘기면 [시작]으로 바로 게임 시작', () => {
   const { s, ctx } = open(false)
-  s.tap(95, 90)
+  s.tap(1600, 90)
   for (let i = 0; i < 5; i++) s.tap(...mid(NEXT))
   expect(ctx.go).toHaveBeenCalledWith('broth')
 })
 
 test('게임 방법: ✕ 로 닫으면 다시 시작 버튼이 눌린다', () => {
   const { s, ctx } = open(false)
-  s.tap(95, 90)
+  s.tap(1600, 90)
   s.tap(...mid(CLOSE))
   s.tap(960, 980)
   expect(ctx.go).toHaveBeenCalledWith('broth')
@@ -90,11 +106,11 @@ test('처음 연 게임 방법을 [시작]으로 끝내면 ? 버튼부터 알려
   expect(ctx.go).toHaveBeenCalledWith('broth')
 })
 
-test('? 버튼으로 다시 열어 닫을 때는 알려 주기가 다시 뜨지 않는다', () => {
+test('게임 방법 버튼으로 다시 열어 닫을 때는 알려 주기가 다시 뜨지 않는다', () => {
   const { s, ctx } = firstVisit()
   s.tap(...mid(CLOSE))
   ctx.coach.tap(960, 540)
-  s.tap(95, 90)
+  s.tap(1600, 90)
   s.tap(...mid(CLOSE))
   expect(ctx.coach).toBeNull()
   s.enter(ctx) // 시작 화면에 다시 들어와도 저절로 열리지 않는다

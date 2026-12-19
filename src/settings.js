@@ -2,17 +2,11 @@
 import { COLOR, box, corner, dim, inside, plate, soft, text, toRight, touched, unzoom, zoom } from './ui.js'
 
 export const GEAR_BTN = { x: 1770, y: 40, w: 110, h: 100 }
-// 아래 버튼들. 마을에서 왔으면 마을로 / 로비로 / 계속하기 세 개, 아니면 처음으로 / 계속하기 두 개
-// (사용자 피드백 2026-12-18: "설정에서 마을로 / 로비로 둘 다 갈 수 있으면 좋겠음")
-// 로비 = 떡국 시작 화면
-const TWO = {
+// 아래 버튼 두 개: 로비로(마을에서 왔을 때) 또는 처음으로 / 계속하기. 로비 = 떡국 시작 화면
+// 마을로 버튼은 설정 창 밖, 시작 화면의 시작 버튼 왼쪽에 있다 (사용자 결정 2026-12-19)
+const BTN = {
   leave: { x: 540, y: 728, w: 390, h: 112 },
   resume: { x: 970, y: 728, w: 410, h: 112 },
-}
-const THREE = {
-  village: { x: 510, y: 728, w: 280, h: 112 },
-  lobby: { x: 820, y: 728, w: 280, h: 112 },
-  resume: { x: 1130, y: 728, w: 280, h: 112 },
 }
 const ROWS = [
   { name: 'bgm', label: '배경음', y: 396 },
@@ -32,11 +26,11 @@ const ICON = {
 }
 
 // prefs 소리 설정, change 바뀔 때마다, sample 효과음 들려주기
-// leave(where) 나가기: where = 'village'(마을로) 또는 'lobby'(로비로·처음으로)
+// leave() 나가기: 로비(떡국 시작 화면)로
 export function makeSettings({ prefs, inVillage, change, sample, leave }) {
   let open = false
   let held = null // 잡고 있는 손잡이의 줄
-  const btn = inVillage ? THREE : TWO
+  const btn = BTN
   const slide = (x) => {
     prefs.set(held.name, { on: true, v: Math.min(1, Math.max(0, (x - BAR.x) / BAR.w)) })
     change()
@@ -54,11 +48,9 @@ export function makeSettings({ prefs, inVillage, change, sample, leave }) {
       if (!open) return false
       const { x, y } = unzoom(sx, sy, ...CARD_AT, soft())
       if (inside(btn.resume, x, y)) open = false
-      for (const where of ['village', 'lobby', 'leave']) {
-        if (btn[where] && inside(btn[where], x, y)) {
-          open = false
-          leave(where === 'village' ? 'village' : 'lobby')
-        }
+      if (inside(btn.leave, x, y)) {
+        open = false
+        leave()
       }
       const row = ROWS.find((r) => Math.abs(y - r.y) < 70) // 손가락으로 누르기 쉽게 넉넉히
       if (row && x > BAR.x - 45 && x < BAR.x + BAR.w + 30) {
@@ -85,10 +77,7 @@ export function makeSettings({ prefs, inVillage, change, sample, leave }) {
         card(c)
         for (const row of ROWS) drawRow(c, row, prefs.get(row.name))
         const beige = 'rgb(246,226,192)'
-        if (inVillage) {
-          bigButton(c, btn.village, '마을로', beige)
-          bigButton(c, btn.lobby, '로비로', beige)
-        } else bigButton(c, btn.leave, '처음으로', beige)
+        bigButton(c, btn.leave, inVillage ? '로비로' : '처음으로', beige)
         bigButton(c, btn.resume, '계속하기', COLOR.yellow)
       }
       zoom(c, ...CARD_AT, draw, soft())
