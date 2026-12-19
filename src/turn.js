@@ -2,7 +2,10 @@
 import { COLOR, box, pixels, text } from './ui.js'
 
 // w, h = 실제 화면 크기. 안내는 1170x2532 기준으로 그리고 가운데에 맞춘다
-export function drawTurn(c, w, h, art) {
+// tapTurns: 화면을 한 번 누르면 마을(맵)이 전체화면으로 바꾸고 가로로 돌려 주는지.
+//   화면이 꺼졌다 켜지거나 다른 앱에 다녀오면 휴대폰이 전체화면과 가로 잠금을 풀어 버린다.
+//   브라우저 규칙상 사람이 한 번 눌러야 다시 잠글 수 있어서, 누르라고 알려 준다 (사용자 요청 2026-12-19)
+export function drawTurn(c, w, h, art, tapTurns = false) {
   const k = Math.min(w / 1170, h / 1800)
   c.save()
   c.translate(w / 2, h / 2)
@@ -25,7 +28,8 @@ export function drawTurn(c, w, h, art) {
   pixels(c, bowl, -150, -bh / 2, 300, bh)
   turnArrow(c)
   text(c, '가로로 돌려 주세요', 0, 580, 118, COLOR.brown)
-  text(c, '떡국은 넓은 상에서 만들어요', 0, 710, 68, COLOR.brownSoft, 'hand')
+  if (tapTurns) text(c, '화면을 한 번 누르면 저절로 돌아가요', 0, 710, 68, COLOR.red, 'hand')
+  else text(c, '떡국은 넓은 상에서 만들어요', 0, 710, 68, COLOR.brownSoft, 'hand')
   c.restore()
 }
 

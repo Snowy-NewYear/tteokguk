@@ -72,6 +72,8 @@ const settings = makeSettings({
 })
 
 const turned = () => needTurn(window.innerWidth, window.innerHeight, touch.matches)
+// 마을 안이고 전체화면을 쓸 수 있는 폰이면, 화면을 한 번 누를 때 마을이 다시 가로로 돌려 준다 (아이폰은 전체화면이 없어서 직접 돌려야 한다)
+const tapTurns = ctx.inVillage && Boolean(document.documentElement.requestFullscreen)
 
 async function load() {
   state = 'loading'
@@ -105,7 +107,7 @@ function draw() {
   c.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0)
   c.fillStyle = COLOR.bg
   c.fillRect(0, 0, w, h)
-  if (state === 'play' && turned()) return drawTurn(c, w, h, ctx.art)
+  if (state === 'play' && turned()) return drawTurn(c, w, h, ctx.art, tapTurns)
   setUiScale(uiScaleFor(w, h, touch.matches))
   const f = fit(w, h)
   // 16:9보다 옆으로 긴 화면이면 양옆에 더 보이는 폭 (배경을 그만큼 넓혀 그리고, 모서리 버튼은 화면 끝에 붙인다)
