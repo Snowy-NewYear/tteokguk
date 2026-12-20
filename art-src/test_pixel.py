@@ -28,12 +28,18 @@ assert bowl.width == 68, bowl.size
 assert 255 in set(hole.getdata())
 
 # 4) 반죽 그릇: 크기는 크림 그릇과 같고, 그릇 바깥(그릇도 구멍도 아닌 칸)은 투명
-painted = Image.open(os.path.join(ART, 'dough_rice_none.webp')).convert('RGBA')
-empty = Image.open(os.path.join(ART, 'dough_none_none.webp')).convert('RGBA')
+os.chdir(HERE); import mock_dough   # 반죽 그릇 원본 그림
+painted, empty = mock_dough.fill('쌀가루', None), mock_dough.fill(None, None)
 out = in_cream_bowl(painted, empty, 68)
 assert out.size == bowl.size, (out.size, bowl.size)
 ba, hp, op = bowl.load(), hole.load(), out.load()
 for y in range(out.height):
     for x in range(out.width):
         if ba[x, y][3] == 0 and hp[x, y] == 0: assert op[x, y][3] == 0, (x, y)
+
+# 5) 잡티 지우기가 바깥(빈칸) 색을 모양 안으로 번지게 하지 않는다 (가는 막대가 검게 되던 문제)
+bar = Image.new('RGBA', (200, 200), (0, 0, 0, 0)); dr = ImageDraw.Draw(bar)
+for i in range(0, 200, 30): dr.rectangle((i, 0, i + 12, 199), fill=(240, 200, 60, 255))
+bd = to_dots(bar, 20, colors=4)
+assert all(c[:3] != (0, 0, 0) for c in bd.getdata() if c[3]), '모양 안에 검은 칸'
 print('ok')

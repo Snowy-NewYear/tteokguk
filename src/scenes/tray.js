@@ -3,11 +3,11 @@
 import { TOPPINGS } from '../config.js'
 import { NEXT_BTN, TOP_BTN, trayLayout } from '../layout.js'
 import { toggleTopping } from '../rules/pick.js'
-import { NEXT_AT, PANEL_AT, lift, mid, nextButton, panel, ps, sign, tile, touched, wide, unmid } from '../ui.js'
+import { DOT_MID, NEXT_AT, PANEL_AT, lift, mid, nextButton, panel, pixels, ps, sign, tile, touched, wide, unmid } from '../ui.js'
 
 const MOVE = 0.28 // 접시가 움직이는 시간(초)
 const HIGH = 70 // 새 접시가 내려오기 시작하는 높이
-const BAKED = 1.6 // 접시와 재료 그림은 가장 큰 160% 크기로 구워 두었다
+const FOOD_AT = [2, 1] // 고명을 접시 왼쪽 위에서 (2, 1)칸에 놓는다 (사용자 그림 layout.json의 foodOffset)
 
 const mix = (a, b, t) => a + (b - a) * t
 
@@ -68,7 +68,7 @@ export function makeTray() {
     draw(c) {
       wide(c, () => c.drawImage(ctx.art.bg_flowers, 0, 0)) // 옆으로 긴 화면이면 양옆까지
       mid(c, undefined, () => {
-        c.drawImage(ctx.art.tray, 276, 50)
+        pixels(c, ctx.art.tray, 276, 50, ctx.art.tray.width * DOT_MID, ctx.art.tray.height * DOT_MID) // 도트 쟁반
         const order = plates().sort((a, b) => a.y - b.y) // 뒤에 있는 접시부터
         for (const p of order) drawPlate(c, ctx.art, p)
       })
@@ -81,15 +81,15 @@ export function makeTray() {
 }
 
 function drawPlate(c, art, { id, x, y, k, up }) {
-  const s = k / BAKED
+  const s = k * DOT_MID // 접시와 고명은 도트 그림. 접시가 여럿이면 k만큼 함께 줄인다
   const far = 1 + up / 60 // 높이 떠 있을수록 그림자가 멀고 옅다
-  const put = (img, left, top) => c.drawImage(img, left, top, img.width * s, img.height * s)
+  const put = (img, left, top) => pixels(c, img, left, top, img.width * s, img.height * s)
   const left = x - (art.plate.width * s) / 2
   const top = y - 93 * k
   c.globalAlpha = 1 / far
-  put(art.plate_shadow, left - 40 * s, top - 40 * s + 10 * far)
+  put(art.plate_shadow, left - 4 * s, top - 4 * s + 10 * far) // 그림자는 사방 4칸 여백
   c.globalAlpha = 1
   put(art.plate, left, top - up)
-  const food = art[`top_${id}`] // 사방에 24칸 여백이 있다
-  put(food, x - (food.width * s) / 2, y + 58 * k - (food.height - 24) * s - up)
+  const food = art[`top_${id}`] // 17×13칸 고명 그림 (사용자가 그린 도트)
+  put(food, left + FOOD_AT[0] * s, top + FOOD_AT[1] * s - up) // 접시 왼쪽 위에서 몇 칸 떨어져 놓는지
 }

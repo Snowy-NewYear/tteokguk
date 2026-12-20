@@ -7,12 +7,15 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 import mock_tray, mock_dough, mock_pound, mock_slice, mock_start_pot, mock_taste as t
 import mock_cover  # 시식 실패 때 입 가리는 얼굴과 땀방울을 mock_taste에 더한다
 import mock_hidden_bowl  # 수제비 조각, 감자·애호박·양파를 mock_taste 그릇에 더한다
+from pixel import in_cream_bowl   # 재료 그림을 도트로
 import mock_hidden  # 고명 12개 (카다이프 빼고 수제비 재료 더함)를 mock_tray.N에 넣는다
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','public','art'); ART=[]
 def dots(name,im): im.save(os.path.join(OUT,name+'.png'),optimize=True); ART.append(name+'.png')
 def smooth(name,im): im.save(os.path.join(OUT,name+'.webp'),quality=90,method=6); ART.append(name+'.webp')
 small=lambda im:im.resize((im.width//10,im.height//10),Image.NEAREST)                       # 10배로 키운 시안을 원래 도트로
 toned=lambda n:Image.open(f'{HERE}/toned/{n}.png').convert('RGBA')
+V=lambda n:Image.open(f'{HERE}/pixel_v6/{n}.png').convert('RGBA')   # 사용자가 그린 도트 그림
+FOOD={'kimchi':'kimchi','green_onion':'scallion','corn_cheese_tteok':'corn-cheese','garlic':'garlic','sausage':'sausage','egg':'egg','clam':'clam','seaweed':'seaweed','beef':'beef','potato':'potato','zucchini':'zucchini','onion':'onion'}
 COLOR={'white':'물','honey':'꿀','buldak':'불닭소스'}
 
 def shade(im,c,a,r):
@@ -21,18 +24,29 @@ def shade(im,c,a,r):
 def start():
     dots('start_yard',mock_start_pot.yard(mock_start_pot.I('o_cauldron'),None)); b=t.bowl(px=580); dots('start_bowl',b.resize((b.width//5,b.height//5),Image.NEAREST))   # 그릇(세로로 든 폰 안내)은 도트 하나가 5px
 def soup():
-    bg=mock_tray.flowers(); smooth('bg_flowers',bg.convert('RGB')); smooth('bowl_empty',toned('bowl_empty'))
-    for b in ('beef','anchovy','milk'): smooth('broth_'+b,toned('broth_'+b))
-    im=Image.new('RGBA',bg.size,(0,0,0,0)); mock_tray.tray(im); smooth('tray',im.crop((276,50,1628,808)))   # 게임에서 (276,50)에 놓는다
-    pad=lambda im,p:ImageOps.expand(im,p,(0,0,0,0))
-    p=mock_tray.plate(round(262*1.6)); smooth('plate',p); smooth('plate_shadow',shade(pad(p,40),(40,20,12),.5,8))   # 그림자는 사방 40칸 여백
-    for _,n in mock_tray.N:                                                                 # 1개일 때(160%) 크기. 더 많으면 화면에서 줄인다
-        p=toned(n); z=min(196/p.width,156/p.height)*1.6; p=pad(p.resize((round(p.width*z),round(p.height*z)),Image.LANCZOS),24)
-        o=ImageChops.offset(shade(p,(60,60,90),.32,5),2,6); o.alpha_composite(p); smooth('top_'+n,o)   # 접시에 비치는 그림자까지. 사방 24칸 여백
+    # 국물 그릇·쟁반·접시·고명은 도트(한 칸 = 1px, 화면에서 10px)로 굽는다 (사용자 결정 2026-12-20, pixel.py)
+    bg=mock_tray.flowers(); smooth('bg_flowers',bg.convert('RGB'))
+    empty=toned('bowl_empty'); dots('bowl_empty',in_cream_bowl(empty,empty,70,glaze=True))   # 크림 시식 그릇 70칸
+    for b in ('beef','anchovy','milk'): dots('broth_'+b,in_cream_bowl(toned('broth_'+b),empty,70,glaze=True))
+    # 쟁반·접시·고명은 사용자가 직접 그린 도트 그림 (art-src/pixel_v6, 2026-12-21)
+    dots('tray',V('tray')); p=V('plate'); dots('plate',p)
+    sh=ImageOps.expand(p,4,(0,0,0,0)).getchannel('A'); o=Image.new('RGBA',sh.size,(40,20,12,0)); o.putalpha(sh.point(lambda v:70 if v else 0))
+    dots('plate_shadow',o)                                                                  # 그림자: 접시 모양 그대로 옅은 도트. 사방 4칸 여백
+    for n,f in FOOD.items(): dots('top_'+n,V('food/'+f))                                    # 17×13칸. 접시 왼쪽 위에서 (2,1)칸에 놓는다 (layout.json foodOffset)
 def dough():
+    # 반죽 그릇: 사용자가 직접 그린 도트 그림 (art-src/pixel_v6/dough, 68×60칸. 합치는 방법은 그 폴더 README.txt)
+    bowl=V('dough/bowl')
+    def over(*names):
+        im=bowl.copy()
+        for n in names: im.alpha_composite(V('dough/'+n))
+        return im
+    empty=mock_dough.fill(None,None)
     for p,pn in ((None,'none'),('밀가루','wheat'),('쌀가루','rice'),('타피오카 전분','tapioca')):
         for l,ln in ((None,'none'),('꿀','honey'),('물','water'),('우유','milk'),('불닭소스','buldak')):
-            b=mock_dough.fill(p,l); smooth(f'dough_{pn}_{ln}',b.resize((800,round(b.height*800/b.width)),Image.LANCZOS))
+            if ln=='milk': im=in_cream_bowl(mock_dough.fill(p,l),empty,68)                 # 우유는 아직 그림이 없어 임시로 자동 변환 (사용자에게 받으면 바꾼다)
+            elif pn=='none': im=bowl if ln=='none' else over(ln)
+            else: im=V(f'dough/dry/{pn}') if ln=='none' else V(f'dough/combined/{pn}-{ln}')
+            dots(f'dough_{pn}_{ln}',im)
 def pound_slice():
     for pose in ('up','hit','flip'):
         for c,liq in COLOR.items(): dots(f'pound_{pose}_{c}',small(mock_pound.stage(pose,liq)))

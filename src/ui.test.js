@@ -103,3 +103,8 @@ it('간판 길이는 글자 수로만 정해진다', async () => {
   expect(signEnd(2)).toBeGreaterThan(signBottom(2))
   expect(signBottom(3)).toBeLessThan(460) // 예전 간판(아랫변 605)보다 확실히 짧다
 })
+
+it('도트 그림은 가운데 그림 안에서 한 칸을 10 / MID px로 그려 화면에서 10px이 된다', async () => {
+  const { DOT_MID, MID } = await import('./ui.js')
+  expect(DOT_MID * MID).toBeCloseTo(10)
+})

@@ -29,13 +29,21 @@ def to_dots(im, w, colors=10, outline=False, cut=110, mode=True):
     small = im.convert('RGBA').resize((w, h), Image.BOX)
     a = _solid(small.getchannel('A'), cut)
     rgb = Image.new('RGB', small.size, (0, 0, 0)); rgb.paste(small.convert('RGB'), mask=a)
-    if mode: rgb = rgb.filter(ImageFilter.ModeFilter(3))
+    if mode: rgb = _mode(rgb, a)
     q = rgb.quantize(colors, method=Image.Quantize.MEDIANCUT).convert('RGB')
-    if mode: q = q.filter(ImageFilter.ModeFilter(3))
+    if mode: q = _mode(q, a)
     out = Image.new('RGBA', small.size, (0, 0, 0, 0)); out.paste(q, mask=a)
     if outline:
         out = _add_outline(out, a)
     return out
+
+
+def _mode(rgb, a):
+    """튀는 칸을 주변에 가장 많은 색으로. 빈칸(바깥) 색은 모양 안으로 번지지 않게 한다"""
+    m = rgb.filter(ImageFilter.ModeFilter(3))
+    bad = ImageChops.multiply(a, ImageChops.invert(_solid(ImageChops.difference(m, Image.new('RGB', m.size, (0, 0, 0))).convert('L'), 0)))
+    m.paste(rgb, mask=bad)   # 바깥 색(검정)으로 바뀐 안쪽 칸은 원래 색으로
+    return m
 
 
 def _add_outline(out, a):

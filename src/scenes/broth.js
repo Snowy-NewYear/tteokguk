@@ -2,9 +2,9 @@
 import { BROTHS } from '../config.js'
 import { BROTH_BTN, BROTH_PANEL, NEXT_BTN } from '../layout.js'
 import { canNextBroth, pickBroth } from '../rules/pick.js'
-import { NEXT_AT, PANEL_AT, lift, mid, nextButton, panel, ps, sign, tile, touched, wide } from '../ui.js'
+import { DOT_MID, NEXT_AT, PANEL_AT, lift, mid, nextButton, panel, pixels, ps, sign, tile, touched, wide } from '../ui.js'
 
-const BOWL = { x: 548, y: 34, w: 824, h: 742 }
+const BOWL_BOTTOM = 34 + 742 // 그릇 바닥의 높이 (그릇은 가운데 960에 놓는다)
 const FADE = 0.2 // 국물이 바뀌는 시간(초)
 
 export function makeBroth() {
@@ -32,7 +32,11 @@ export function makeBroth() {
     },
     draw(c) {
       const { broth } = ctx.game.soup
-      const put = (img) => c.drawImage(img, BOWL.x, BOWL.y, BOWL.w, BOWL.h)
+      const put = (img) => {
+        const w = img.width * DOT_MID // 도트 그림 (한 칸 = 화면 10px)
+        const h = img.height * DOT_MID
+        pixels(c, img, 960 - w / 2, BOWL_BOTTOM - h, w, h)
+      }
       wide(c, () => c.drawImage(ctx.art.bg_flowers, 0, 0)) // 옆으로 긴 화면이면 양옆까지
       mid(c, BROTH_PANEL, () => {
         c.fillStyle = 'rgb(226,198,168)' // 그릇 그림자
