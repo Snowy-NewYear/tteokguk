@@ -14,8 +14,13 @@ export const toStage = (f, clientX, clientY) => ({
   y: (clientY - f.y) / f.scale,
 })
 
-// "가로로 돌려 주세요"를 띄울지. 돌릴 수 있는 터치 기기에서만
+// 게임을 오른쪽으로 90도 돌려 그릴지: 세로로 든 터치 기기에서만 (컴퓨터의 좁은 창은 돌리지 않는다)
+// (수정 요청 2026-12-20: "가로로 돌려 주세요" 안내 대신 윷놀이처럼 돌려서 보여 준다)
 export const needTurn = (winW, winH, touch) => touch && winH > winW
+
+// 돌려 그린 화면에서 누른 자리 → 돌린 게임 화면에서의 자리. winW = 실제 화면 폭
+// 오른쪽으로 90도 돌렸으니 화면의 위쪽 끝 → 게임의 왼쪽 끝, 화면의 오른쪽 끝 → 게임의 위쪽 끝
+export const unturn = (winW, x, y) => ({ x: y, y: winW - x })
 
 // 간판·판·버튼을 얼마나 줄여 보일지: 휴대폰에서는 너무 커 보여서 70%로 줄인다 (PC와 태블릿은 그대로)
 export const uiScaleFor = (winW, winH, touch) => (touch && Math.min(winW, winH) < 500 ? 0.7 : 1)

@@ -134,10 +134,15 @@ export function touched(rect, x, y, ax, ay, pad = 0, k = K) {
 // 아래 빨간 판. 판 속은 화면 아래 가운데에, "다음" 버튼은 오른쪽 아래에 붙어서 줄어든다
 export const PANEL_AT = [960, 1080]
 export const NEXT_AT = [1896, 1080]
+// 휴대폰에서는 판 속 버튼과 "다음" 버튼을 lift()만큼 올려 그린다: 아이폰 아래의 긴 검은 선(홈 막대)에 글자가 가려지고
+// 화면 끝이라 누르기 어려워서 (수정 요청 2026-12-20). 판 자체는 그만큼 높아져 화면 아래 끝까지 이어진다.
+// 누른 자리를 볼 때는 y에 lift()를 더해서 올리기 전의 자리로 바꾼다
+const LIFT = 70
+export const lift = () => (K < 1 ? LIFT : 0)
 // 판의 높이는 화면마다 내용에 맞춘다 (아트 디렉터 피드백 2026-12-17)
 // 기본 292 = 버튼 두 줄 + 위쪽 원목 테두리. 국물(한 줄)과 떡방아(게이지)는 더 낮게 쓴다
 export const PANEL_H = 292
-export const panelTop = (h = PANEL_H) => 1080 - h * ps()
+export const panelTop = (h = PANEL_H) => 1080 - h * ps() - lift()
 // 판이 낮아진 만큼 가운데 그림(그릇, 쟁반)을 내려서 위아래 빈 곳을 똑같이 맞춘다
 export const midShift = (h = PANEL_H) => (panelTop(h) - 808) / 2
 
@@ -162,8 +167,13 @@ const CORNER = [3, 1, 1] // 위에서부터 한 줄마다 안으로 들어간 �
 
 // rect를 화면 점 단위로 바꾼 것과, 그 안에 계단 모서리 판을 칠하는 붓 fill(d, style, dy, from, to)
 // d = 가장자리에서 몇 도트 들어갈지, from~to = 그중 칠할 높이(위에서부터, 화면 점), corner = 모서리 계단
+// 세로로 든 휴대폰에서 게임을 돌려 그릴 때의 돌림 (main.js가 정한다). 도트는 이 돌림을 뺀 화면 점에 맞춘다
+let TURN = null
+export const setTurn = (matrix) => (TURN = matrix)
+const turned = (m) => (TURN ? TURN.inverse().multiply(m) : m)
+
 function dotPen(c, rect, corner = CORNER) {
-  const m = c.getTransform()
+  const m = turned(c.getTransform())
   const u = Math.max(1, Math.round(DOT * m.a))
   const left = Math.round(rect.x * m.a + m.e)
   const top = Math.round(rect.y * m.d + m.f)
@@ -190,7 +200,8 @@ function dotPen(c, rect, corner = CORNER) {
 function onDots(c, rect, draw, corner) {
   const pen = dotPen(c, rect, corner)
   c.save()
-  c.setTransform(1, 0, 0, 1, 0, 0)
+  if (TURN) c.setTransform(TURN)
+  else c.setTransform(1, 0, 0, 1, 0, 0)
   draw(pen)
   c.restore()
 }
@@ -326,7 +337,10 @@ function knot(c, mid, top) {
 // draw = 판 속에 그릴 것, h = 판 높이 (휴대폰에서는 함께 줄어든다)
 export function panel(c, draw, h = PANEL_H) {
   counter(c, panelTop(h))
+  c.save()
+  c.translate(0, -lift())
   zoom(c, ...PANEL_AT, draw, ps())
+  c.restore()
 }
 
 const WOOD = {
@@ -414,7 +428,10 @@ export function tile(c, rect, str, size, on) {
 
 // "다음" 버튼. 아직 누를 수 없으면 흐리게
 export function nextButton(c, rect, enabled) {
+  c.save()
+  c.translate(0, -lift())
   zoom(c, ...NEXT_AT, () => drawNext(c, rect, enabled), ps())
+  c.restore()
 }
 
 function drawNext(c, rect, enabled) {

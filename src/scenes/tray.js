@@ -3,7 +3,7 @@
 import { TOPPINGS } from '../config.js'
 import { NEXT_BTN, TOP_BTN, trayLayout } from '../layout.js'
 import { toggleTopping } from '../rules/pick.js'
-import { NEXT_AT, PANEL_AT, mid, nextButton, panel, ps, sign, tile, touched, wide, unmid } from '../ui.js'
+import { NEXT_AT, PANEL_AT, lift, mid, nextButton, panel, ps, sign, tile, touched, wide, unmid } from '../ui.js'
 
 const MOVE = 0.28 // 접시가 움직이는 시간(초)
 const HIGH = 70 // 새 접시가 내려오기 시작하는 높이
@@ -55,10 +55,10 @@ export function makeTray() {
     tap(x, y) {
       const m = unmid(x, y) // 쟁반은 줄여 그렸으니 누른 자리도 줄이기 전 자리로 바꿔서 잰다
       const hit =
-        TOP_BTN.find((b) => touched(b, x, y, ...PANEL_AT, 7, ps())) ??
+        TOP_BTN.find((b) => touched(b, x, y + lift(), ...PANEL_AT, 7, ps())) ??
         plates().find((p) => ((m.x - p.x) / (131 * p.k)) ** 2 + ((m.y - p.y) / (97 * p.k)) ** 2 <= 1)
       if (hit) toggle(hit.id)
-      else if (touched(NEXT_BTN, x, y, ...NEXT_AT, 30, ps())) ctx.go('dough')
+      else if (touched(NEXT_BTN, x, y + lift(), ...NEXT_AT, 30, ps())) ctx.go('dough')
     },
     update(dt) {
       if (t >= 1) return

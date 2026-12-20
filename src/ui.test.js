@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest'
-import { midShift, panelTop, plate, setUiScale, text, touched, zoom } from './ui.js'
+import { lift, midShift, panelTop, plate, setUiScale, text, touched, zoom } from './ui.js'
 
 // 크기 바꾸기만 흉내 내는 붓: 그린 자리가 실제로 어디에 놓이는지 계산한다
 function brush() {
@@ -35,7 +35,11 @@ it('PC에서는 원래 크기로 그린다', () => {
 
 it('휴대폰에서는 아래 빨간 판도 같이 낮아진다', () => {
   setUiScale(0.7)
-  expect(panelTop()).toBeCloseTo(1080 - 292 * 0.7) // 휴대폰은 0.7배만 (더 줄이면 누르기 어렵다)
+  // 휴대폰은 0.7배만 (더 줄이면 누르기 어렵다). 아이폰 홈 막대를 피해 버튼을 올린 만큼(lift) 판이 높아진다
+  expect(panelTop()).toBeCloseTo(1080 - 292 * 0.7 - lift())
+  expect(lift()).toBeGreaterThan(0)
+  setUiScale(1)
+  expect(lift()).toBe(0) // PC에서는 올리지 않는다
 })
 
 it('touched: 줄어든 버튼은 보이는 그 자리에서 눌린다', () => {

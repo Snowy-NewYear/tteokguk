@@ -5,7 +5,7 @@ import { newGame } from '../rules/game.js'
 import { H, W } from '../screen.js'
 import { COLOR, button, corner, dim, pixels, plate, ps, soft, text, toLeft, toRight, touched, wide, zoom } from '../ui.js'
 
-const START = { x: 760, y: 930, w: 400, h: 120 }
+const START = { x: 720, y: 900, w: 480, h: 140 } // 수정 요청 2026-12-20: 메인 버튼을 조금 크게
 // 왼쪽 위 [← 나가기] 버튼: 마을로 간다 (마을에서 들어왔을 때만). 얼음썰매·윷놀이처럼 왼쪽 위에 둔다
 // (사용자 결정 2026-12-19. 처음에는 시작 버튼 왼쪽에 두었다가 옮겼다)
 const VILLAGE = { x: 40, y: 40, w: 280, h: 100 }
@@ -14,7 +14,7 @@ const BACK = '...o..... ..oo..... .ooooooo. oooooooo. .ooooooo. ..oo..... ...o..
 // 마당 그림(솥·토끼·울타리)과 제목 간판을 줄이는 비율 (사용자 피드백 2026-12-18: "간판·솥·토끼 부분이 너무 큼")
 // 마당은 화면 아래 가운데에 붙인 채로 줄인다. 0.8배면 도트 한 칸이 10px → 8px로 고르게 줄어든다
 const YARD_K = 0.8
-const TITLE_K = 0.8
+const TITLE_K = 1 // 수정 요청 2026-12-20: 간판이 작고 위에 붙어 있다 → 줄이지 않고 내려서 위쪽 빈 곳을 채운다
 // 오른쪽 위 톱니바퀴 왼쪽의 [게임 방법] 버튼 (책 그림 + 글자)
 // (사용자 결정 2026-12-19: ? 대신 윷놀이·얼음썰매와 같은 "게임 방법" 글자 버튼)
 const HELP = { x: 1460, y: 40, w: 280, h: 100 } // 제목 간판과 떨어지게 폭을 줄였다
@@ -98,7 +98,7 @@ export function makeStart() {
         drawSteam(c, time)
       })
       zoom(c, 960, 0, () => sign(c), soft() * TITLE_K)
-      zoom(c, ...START_AT, () => button(c, START, '시작', 84), ps()) // 다른 버튼처럼 0.8배
+      zoom(c, ...START_AT, () => button(c, START, '시작', 92), ps()) // 다른 버튼처럼 0.8배
       if (ctx.inVillage) {
         c.save()
         c.translate(toLeft(), 0) // 나가기 버튼은 실제 화면 왼쪽 끝에
@@ -117,15 +117,15 @@ export function makeStart() {
 // 끈에 매달린 제목 간판
 function sign(c) {
   c.fillStyle = COLOR.rope
-  for (const x of [517, 1397]) c.fillRect(x, 0, 6, 50)
+  for (const x of [600, 1314]) c.fillRect(x, 0, 6, 96)
   c.fillStyle = COLOR.redDark
-  c.fillRect(400, 44, 1121, 253)
+  c.fillRect(500, 90, 920, 336)
   c.fillStyle = COLOR.red
-  c.fillRect(408, 52, 1105, 225)
+  c.fillRect(508, 98, 904, 308)
   c.strokeStyle = COLOR.redLine
   c.lineWidth = 4
-  c.strokeRect(428, 72, 1065, 185)
-  text(c, '설날 떡국 만들기', 960, 164, 146, COLOR.signText)
+  c.strokeRect(528, 118, 864, 268)
+  text(c, '떡국 만들기', 960, 252, 182, COLOR.signText) // 수정 요청 2026-12-20: '설날 떡국 만들기' → '떡국 만들기'
 }
 
 // [← 나가기] 버튼(마을로 간다): 크림색 판 위에 화살표와 글자 (게임 중 [← 나가기]와 같은 모양)

@@ -2,7 +2,7 @@
 import { LIQUIDS, POWDERS } from '../config.js'
 import { LIQUID_BTN, NEXT_BTN, POWDER_BTN } from '../layout.js'
 import { canNextDough, pickLiquid, pickPowder } from '../rules/pick.js'
-import { COLOR, NEXT_AT, PANEL_AT, mid, nextButton, panel, ps, sign, text, tile, touched, wide } from '../ui.js'
+import { COLOR, NEXT_AT, PANEL_AT, lift, mid, nextButton, panel, ps, sign, text, tile, touched, wide } from '../ui.js'
 
 const FADE = 0.2 // 그릇 속이 바뀌는 시간(초)
 const BOTTOM = 768 // 그릇 바닥의 높이
@@ -27,15 +27,15 @@ export function makeDough() {
     },
     tap(x, y) {
       const { dough } = ctx.game
-      const p = POWDER_BTN.find((b) => touched(b, x, y, ...PANEL_AT, 7, ps()))
-      const l = LIQUID_BTN.find((b) => touched(b, x, y, ...PANEL_AT, 7, ps()))
+      const p = POWDER_BTN.find((b) => touched(b, x, y + lift(), ...PANEL_AT, 7, ps()))
+      const l = LIQUID_BTN.find((b) => touched(b, x, y + lift(), ...PANEL_AT, 7, ps()))
       if (p) {
         change(pickPowder(dough, p.id))
         if (ctx.game.dough.powder) ctx.play('powder') // 뺄 때는 조용하다
       } else if (l) {
         change(pickLiquid(dough, l.id))
         if (ctx.game.dough.liquid) ctx.play('liquid')
-      } else if (canNextDough(dough) && touched(NEXT_BTN, x, y, ...NEXT_AT, 30, ps())) ctx.go('pound')
+      } else if (canNextDough(dough) && touched(NEXT_BTN, x, y + lift(), ...NEXT_AT, 30, ps())) ctx.go('pound')
     },
     update(dt) {
       t = Math.min(1, t + dt / FADE)

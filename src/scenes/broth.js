@@ -2,7 +2,7 @@
 import { BROTHS } from '../config.js'
 import { BROTH_BTN, BROTH_PANEL, NEXT_BTN } from '../layout.js'
 import { canNextBroth, pickBroth } from '../rules/pick.js'
-import { NEXT_AT, PANEL_AT, mid, nextButton, panel, ps, sign, tile, touched, wide } from '../ui.js'
+import { NEXT_AT, PANEL_AT, lift, mid, nextButton, panel, ps, sign, tile, touched, wide } from '../ui.js'
 
 const BOWL = { x: 548, y: 34, w: 824, h: 742 }
 const FADE = 0.2 // 국물이 바뀌는 시간(초)
@@ -19,13 +19,13 @@ export function makeBroth() {
     },
     tap(x, y) {
       const { soup } = ctx.game
-      const hit = BROTH_BTN.find((b) => touched(b, x, y, ...PANEL_AT, 10, ps()))
+      const hit = BROTH_BTN.find((b) => touched(b, x, y + lift(), ...PANEL_AT, 10, ps()))
       if (hit && hit.id !== soup.broth) {
         before = soup.broth
         t = 0
         ctx.game.soup = pickBroth(soup, hit.id)
         ctx.play('liquid')
-      } else if (canNextBroth(soup) && touched(NEXT_BTN, x, y, ...NEXT_AT, 30, ps())) ctx.go('tray')
+      } else if (canNextBroth(soup) && touched(NEXT_BTN, x, y + lift(), ...NEXT_AT, 30, ps())) ctx.go('tray')
     },
     update(dt) {
       t = Math.min(1, t + dt / FADE)

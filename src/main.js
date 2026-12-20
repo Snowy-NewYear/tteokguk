@@ -5,6 +5,7 @@ import { loadArt } from './art/load.js'
 import { loadBowlArt } from './art/bowl.js'
 import { ART } from './art/manifest.js'
 import { listenTaps } from './input.js'
+import { createFullscreen } from './fullscreen.js'
 import { makeClock } from './loop.js'
 import { makeManager } from './manager.js'
 import { makeMusic } from './music.js'
@@ -17,11 +18,10 @@ import { makeSlice } from './scenes/slice.js'
 import { makeStart } from './scenes/start.js'
 import { makeTaste } from './scenes/taste.js'
 import { makeTray } from './scenes/tray.js'
-import { H, W, fit, needTurn, toStage, uiScaleFor } from './screen.js'
+import { H, W, fit, needTurn, toStage, uiScaleFor, unturn } from './screen.js'
 import { makeSettings } from './settings.js'
 import { makeSound } from './sound.js'
-import { drawTurn } from './turn.js'
-import { COLOR, FONT, setSide, setUiScale, text } from './ui.js'
+import { COLOR, FONT, setSide, setTurn, setUiScale, text } from './ui.js'
 import { askMusic, askOrientation, exitToVillage, isInVillage } from './village.js'
 
 const canvas = document.getElementById('game')
@@ -71,9 +71,11 @@ const settings = makeSettings({
   inGame: () => manager.current !== 'start', // 시작 화면(로비)이 아니면 [← 나가기]를 보여 준다
 })
 
-const turned = () => needTurn(window.innerWidth, window.innerHeight, touch.matches)
-// 마을 안이고 전체화면을 쓸 수 있는 폰이면, 화면을 한 번 누를 때 마을이 다시 가로로 돌려 준다 (아이폰은 전체화면이 없어서 직접 돌려야 한다)
-const tapTurns = ctx.inVillage && Boolean(document.documentElement.requestFullscreen)
+// 휴대폰을 세로로 들었으면 "가로로 돌려 주세요" 대신 게임을 통째로 오른쪽으로 90도 돌려 그린다 (윷놀이와 같다)
+// (수정 요청 2026-12-20: 아이폰에서 가로 잠금을 풀고 하면 자꾸 세로 안내로 돌아가고 터치가 안 되던 것)
+const rotated = () => needTurn(window.innerWidth, window.innerHeight, touch.matches)
+// 게임이 쓰는 화면 크기: 돌려 그릴 때는 가로세로가 바뀐다
+const view = () => (rotated() ? { w: window.innerHeight, h: window.innerWidth } : { w: window.innerWidth, h: window.innerHeight })
 
 async function load() {
   state = 'loading'
@@ -102,12 +104,15 @@ function resize() {
 }
 
 function draw() {
-  const w = window.innerWidth
-  const h = window.innerHeight
-  c.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0)
+  c.setTransform(canvas.width / window.innerWidth, 0, 0, canvas.height / window.innerHeight, 0, 0)
+  if (rotated()) {
+    c.translate(window.innerWidth, 0)
+    c.rotate(Math.PI / 2)
+    setTurn(new DOMMatrix([0, 1, -1, 0, canvas.width, 0])) // 도트 판이 돌림을 알고 화면 점에 맞추게 (확대는 빼고 돌림만)
+  } else setTurn(null)
+  const { w, h } = view()
   c.fillStyle = COLOR.bg
   c.fillRect(0, 0, w, h)
-  if (state === 'play' && turned()) return drawTurn(c, w, h, ctx.art, tapTurns)
   setUiScale(uiScaleFor(w, h, touch.matches))
   const f = fit(w, h)
   // 16:9보다 옆으로 긴 화면이면 양옆에 더 보이는 폭 (배경을 그만큼 넓혀 그리고, 모서리 버튼은 화면 끝에 붙인다)
@@ -133,7 +138,7 @@ function draw() {
 
 function frame(now) {
   if (state === 'play') {
-    if (turned() || settings.open) clock.pause() // 설정 창이 열려 있으면 게임이 멈춘다
+    if (settings.open) clock.pause() // 설정 창이 열려 있으면 게임이 멈춘다
     else clock.resume()
     manager.update(clock.tick(now))
   }
@@ -141,12 +146,16 @@ function frame(now) {
   requestAnimationFrame(frame)
 }
 
-const stage = (clientX, clientY) => toStage(fit(window.innerWidth, window.innerHeight), clientX, clientY)
+const stage = (clientX, clientY) => {
+  const { w, h } = view()
+  const p = rotated() ? unturn(window.innerWidth, clientX, clientY) : { x: clientX, y: clientY }
+  return toStage(fit(w, h), p.x, p.y)
+}
 listenTaps(
   canvas,
   (clientX, clientY) => {
     if (state === 'error') load()
-    else if (state === 'play' && !turned()) {
+    else if (state === 'play') {
       const p = stage(clientX, clientY)
       if (ctx.coach) ctx.coach.tap(p.x, p.y)
       else if (!settings.tap(p.x, p.y)) manager.tap(p.x, p.y)
@@ -155,7 +164,9 @@ listenTaps(
   (clientX, clientY) => settings.move(stage(clientX, clientY).x),
   () => settings.up(),
 )
+const fullscreen = createFullscreen()
 const wake = () => {
+  if (!ctx.inVillage) fullscreen()
   sound.unlock()
   if (state === 'play') music.start()
 }
