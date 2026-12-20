@@ -79,7 +79,7 @@ export function makeTaste() {
       zoom(c, ...END_AT, () => {
         if (canRestart) {
           endButton(c, RESTART_BTN, '다시 만들기', 62, COLOR.yellow)
-          if (ctx.inVillage) endButton(c, EXIT_BTN, '마을로', 58, COLOR.beige) // 물러나는 버튼은 연한 베이지
+          if (ctx.inVillage) endButton(c, EXIT_BTN, '나가기', 58, COLOR.beige) // 물러나는 버튼은 연한 베이지
         } else if (face === 'calm') bite(c)
         else if (line >= 0) note(c, '누르면 다음 말씀')
       }, ps())

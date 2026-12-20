@@ -31,7 +31,7 @@ test('마지막 대사 뒤에만 다시 만들 수 있고, 모든 기록이 새�
 test.each([
   [true, 1],
   [false, 0],
-])('마지막 대사 뒤의 "마을로"는 맵에서 들어왔을 때만 눌린다 (맵 안 %s)', (inVillage, times) => {
+])('마지막 대사 뒤의 "나가기"는 맵에서 들어왔을 때만 눌린다 (맵 안 %s)', (inVillage, times) => {
   const ctx = { game: newGame(), go: vi.fn(), play: vi.fn(), exit: vi.fn(), inVillage }
   const s = makeTaste()
   s.enter(ctx)
@@ -46,7 +46,7 @@ test.each([
   expect(ctx.go).not.toHaveBeenCalled()
 })
 
-test('하나만 실패해도, 넷 다 실패해도 마지막 대사 뒤에 마을로 나갈 수 있다', () => {
+test('하나만 실패해도, 넷 다 실패해도 마지막 대사 뒤에 나가기로 마을에 갈 수 있다', () => {
   const good = {
     soup: { broth: 'beef', toppings: ['green_onion', 'egg', 'beef'] },
     dough: { powder: 'rice', liquid: 'water' },

@@ -6,7 +6,7 @@ import { H, W } from '../screen.js'
 import { COLOR, button, corner, dim, pixels, plate, ps, soft, text, toLeft, toRight, touched, wide, zoom } from '../ui.js'
 
 const START = { x: 760, y: 930, w: 400, h: 120 }
-// 왼쪽 위 [← 마을로] 버튼 (마을에서 들어왔을 때만). 얼음썰매·윷놀이처럼 왼쪽 위에 둔다
+// 왼쪽 위 [← 나가기] 버튼: 마을로 간다 (마을에서 들어왔을 때만). 얼음썰매·윷놀이처럼 왼쪽 위에 둔다
 // (사용자 결정 2026-12-19. 처음에는 시작 버튼 왼쪽에 두었다가 옮겼다)
 const VILLAGE = { x: 40, y: 40, w: 280, h: 100 }
 const VILLAGE_AT = [40, 40] // 실제 화면 왼쪽 끝에 붙어서 줄어든다
@@ -101,7 +101,7 @@ export function makeStart() {
       zoom(c, ...START_AT, () => button(c, START, '시작', 84), ps()) // 다른 버튼처럼 0.8배
       if (ctx.inVillage) {
         c.save()
-        c.translate(toLeft(), 0) // 마을로 버튼은 실제 화면 왼쪽 끝에
+        c.translate(toLeft(), 0) // 나가기 버튼은 실제 화면 왼쪽 끝에
         zoom(c, ...VILLAGE_AT, () => villageButton(c), corner())
         c.restore()
       }
@@ -128,7 +128,7 @@ function sign(c) {
   text(c, '설날 떡국 만들기', 960, 164, 146, COLOR.signText)
 }
 
-// [← 마을로] 버튼: 크림색 판 위에 화살표와 글자 (게임 중 [← 로비로]와 같은 모양)
+// [← 나가기] 버튼(마을로 간다): 크림색 판 위에 화살표와 글자 (게임 중 [← 나가기]와 같은 모양)
 function villageButton(c) {
   const { x, y, w, h } = VILLAGE
   plate(c, VILLAGE, COLOR.cream)
@@ -137,7 +137,7 @@ function villageButton(c) {
   const left = x + 56 - (BACK[0].length * k) / 2
   const top = y + h / 2 - (BACK.length * k) / 2
   BACK.forEach((row, j) => [...row].forEach((dot, i) => dot === 'o' && c.fillRect(left + i * k, top + j * k, k, k)))
-  text(c, '마을로', x + 56 + (w - 56) / 2 + 4, y + h / 2, 50, COLOR.brown)
+  text(c, '나가기', x + 56 + (w - 56) / 2 + 4, y + h / 2, 50, COLOR.brown)
 }
 
 // [게임 방법] 버튼: 크림색 판 위에 책 그림과 글자

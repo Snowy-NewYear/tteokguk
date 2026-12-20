@@ -3,9 +3,9 @@ import { COLOR, box, corner, dim, inside, plate, soft, text, toRight, touched, u
 
 export const GEAR_BTN = { x: 1770, y: 40, w: 110, h: 100 }
 // 아래 버튼은 계속하기 하나. 나가는 버튼은 설정 창 밖에 있다 (사용자 결정 2026-12-19):
-//   마을로 = 시작 화면의 시작 버튼 왼쪽, 로비로 = 게임 중 오른쪽 위 톱니바퀴 왼쪽 (로비 = 떡국 시작 화면)
+//   시작 화면 [← 나가기] = 마을로, 게임 중 [← 나가기] = 로비로, 오른쪽 위 톱니바퀴 왼쪽 (로비 = 떡국 시작 화면)
 const RESUME = { x: 755, y: 728, w: 410, h: 112 }
-// 게임 중에만 보이는 [← 로비로] 버튼. 누르면 한 번 묻는다
+// 게임 중에만 보이는 [← 나가기] 버튼(로비로 간다). 누르면 한 번 묻는다
 export const LOBBY_BTN = { x: 1460, y: 40, w: 280, h: 100 }
 // 묻는 창의 버튼
 const ASK = {
@@ -34,7 +34,7 @@ const ICON = {
 // leave() 나가기: 로비(떡국 시작 화면)로. inGame() 지금 게임 중인지 (시작 화면이 아니면 true)
 export function makeSettings({ prefs, change, sample, leave, inGame = () => false }) {
   let open = false
-  let asking = false // "로비로 돌아갈까요?" 창이 열려 있는지
+  let asking = false // "게임에서 나갈까요?" 창이 열려 있는지
   let held = null // 잡고 있는 손잡이의 줄
   const slide = (x) => {
     prefs.set(held.name, { on: true, v: Math.min(1, Math.max(0, (x - BAR.x) / BAR.w)) })
@@ -161,23 +161,23 @@ function drawGear(c) {
   dots(c, GEAR, x + w / 2, y + h / 2, 6, COLOR.brown)
 }
 
-// [← 로비로] 버튼: 크림색 판 위에 화살표와 글자
+// [← 나가기] 버튼(로비로 간다): 크림색 판 위에 화살표와 글자
 function drawLobby(c) {
   const { x, y, w, h } = LOBBY_BTN
   plate(c, LOBBY_BTN, COLOR.cream)
   dots(c, BACK, x + 56, y + h / 2, 5, COLOR.brown)
-  text(c, '로비로', x + 56 + (w - 56) / 2 + 4, y + h / 2, 50, COLOR.brown)
+  text(c, '나가기', x + 56 + (w - 56) / 2 + 4, y + h / 2, 50, COLOR.brown)
 }
 
-// "로비로 돌아갈까요?" 묻는 창
+// "게임에서 나갈까요?" 묻는 창
 function drawAsk(c) {
   box(c, 470, 336, 980, 484, 44, COLOR.redDark)
   box(c, 470, 326, 980, 478, 44, COLOR.tile)
   outline(c, 491, 347, 938, 436, 30, 'rgb(232,200,156)')
-  text(c, '로비로 돌아갈까요?', 960, 450, 70, COLOR.brown)
+  text(c, '게임에서 나갈까요?', 960, 450, 70, COLOR.brown)
   text(c, '만들던 떡국은 사라져요', 960, 545, 46, COLOR.brown, 'body')
   bigButton(c, ASK.no, '계속하기', 'rgb(246,226,192)')
-  bigButton(c, ASK.yes, '로비로', COLOR.yellow)
+  bigButton(c, ASK.yes, '나가기', COLOR.yellow)
 }
 
 function bigButton(c, r, str, color) {

@@ -27,7 +27,7 @@ test('들어올 때마다 새 판을 준비한다', () => {
   expect(ctx.game.soup.toppings).toEqual([])
 })
 
-test('마을에서 왔으면 왼쪽 위 마을로 버튼으로 나가고, 시작 버튼은 가운데 그대로', () => {
+test('마을에서 왔으면 왼쪽 위 나가기 버튼으로 마을로 나가고, 시작 버튼은 가운데 그대로', () => {
   const { s, ctx } = open(true)
   s.tap(180, 90) // 왼쪽 위 마을로
   expect(ctx.exit).toHaveBeenCalledTimes(1)
@@ -36,7 +36,7 @@ test('마을에서 왔으면 왼쪽 위 마을로 버튼으로 나가고, 시작
   expect(ctx.go).toHaveBeenCalledWith('broth')
 })
 
-test('마을 밖에서는 마을로 버튼이 없다', () => {
+test('마을 밖에서는 나가기 버튼이 없다', () => {
   const { s, ctx } = open(false)
   s.tap(180, 90)
   expect(ctx.exit).not.toHaveBeenCalled()

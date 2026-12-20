@@ -68,7 +68,7 @@ const settings = makeSettings({
   change: applySound,
   sample: () => sound.play('plate'),
   leave: () => manager.go('start'),
-  inGame: () => manager.current !== 'start', // 시작 화면(로비)이 아니면 [← 로비로]를 보여 준다
+  inGame: () => manager.current !== 'start', // 시작 화면(로비)이 아니면 [← 나가기]를 보여 준다
 })
 
 const turned = () => needTurn(window.innerWidth, window.innerHeight, touch.matches)

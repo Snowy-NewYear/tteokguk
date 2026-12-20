@@ -74,7 +74,7 @@ test('설정 창에는 나가는 버튼이 없다 (계속하기만 있다)', () 
   expect(s.open).toBe(true)
 })
 
-test('게임 중 [← 로비로]: 한 번 묻고, 묻는 동안은 게임이 멈추고 뒤가 눌리지 않는다', () => {
+test('게임 중 [← 나가기]: 한 번 묻고, 묻는 동안은 게임이 멈추고 뒤가 눌리지 않는다', () => {
   expect(lobby()).toBe(true)
   expect(s.open).toBe(true) // 게임 멈춤 (main.js가 open이면 시계를 멈춘다)
   expect(on.leave).not.toHaveBeenCalled()
@@ -88,7 +88,7 @@ test('게임 중 [← 로비로]: 한 번 묻고, 묻는 동안은 게임이 멈
   expect(s.open).toBe(false)
 })
 
-test('시작 화면(로비)에서는 [← 로비로]가 없다', () => {
+test('시작 화면(로비)에서는 [← 나가기]가 없다', () => {
   setup(false)
   expect(lobby()).toBe(false)
   expect(s.open).toBe(false)
