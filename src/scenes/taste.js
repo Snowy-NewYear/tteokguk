@@ -104,8 +104,9 @@ const TAIL = [
   [678, 706],
   [700, 716],
 ] // 꼬리 한 줄마다 [왼쪽, 오른쪽]. 위에서부터 12px씩
+// 왼쪽 위 톱니바퀴(간판 오른쪽)와 겹치지 않게 위쪽을 50 내렸다 (아래쪽과 꼬리는 그대로. 사용자 결정 2026-12-20: 설정은 왼쪽 위)
 function bubble(c, lines) {
-  bubbleBox(c, { x: 228, y: 100, w: 472, h: 250 })
+  bubbleBox(c, { x: 228, y: 150, w: 472, h: 200 })
   const row = (i, [l, r], k, color) => {
     c.fillStyle = color
     c.fillRect(l - k, 344 + i * 12, r - l + k * 2, 12 + k)
@@ -116,7 +117,7 @@ function bubble(c, lines) {
   c.font = FONT.body.replace('1px', '72px')
   const widest = Math.max(...lines.map((line) => c.measureText(line).width))
   const size = Math.min(72, Math.floor((72 * 420) / widest))
-  lines.forEach((line, i) => text(c, line, 464, 225 + (i - (lines.length - 1) / 2) * 76, size, COLOR.brown, 'body')) // 말씀은 프리텐다드 (사용자 결정 2026-12-15)
+  lines.forEach((line, i) => text(c, line, 464, 250 + (i - (lines.length - 1) / 2) * 76, size, COLOR.brown, 'body')) // 말씀은 프리텐다드 (사용자 결정 2026-12-15)
 }
 
 // 오른쪽 아래 안내 버튼. 화면 아무 데나 눌러도 되지만, 어디를 누르면 되는지 버튼처럼 보여 준다

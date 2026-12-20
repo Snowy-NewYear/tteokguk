@@ -1,17 +1,19 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { makePrefs } from './prefs.js'
-import { GEAR_BTN, LOBBY_BTN, makeSettings } from './settings.js'
+import { GEAR_BTN, GEAR_IN_GAME, LOBBY_BTN, makeSettings } from './settings.js'
 import { setUiScale, soft } from './ui.js'
 
-let s, prefs, on
+let s, prefs, on, playing
 // inGame: 게임 중인지 (시작 화면이 아니면 true)
 const setup = (inGame = true) => {
+  playing = inGame
   prefs = makePrefs({ getItem: () => null, setItem() {} })
   on = { change: vi.fn(), leave: vi.fn(), sample: vi.fn() }
   s = makeSettings({ prefs, ...on, inGame: () => inGame })
 }
 const lobby = () => s.tap(LOBBY_BTN.x + LOBBY_BTN.w / 2, LOBBY_BTN.y + 50)
-const gear = () => s.tap(GEAR_BTN.x + 50, GEAR_BTN.y + 50)
+// 톱니바퀴: 시작 화면에서는 왼쪽 위 구석, 게임 중에는 세로 간판 오른쪽
+const gear = () => { const g = playing ? GEAR_IN_GAME : GEAR_BTN; return s.tap(g.x + 50, g.y + 50) }
 beforeEach(() => setup())
 
 test('닫혀 있을 때는 톱니바퀴만 누름을 받고 나머지는 게임으로 보낸다', () => {
@@ -74,7 +76,7 @@ test('설정 창에는 나가는 버튼이 없다 (계속하기만 있다)', () 
   expect(s.open).toBe(true)
 })
 
-test('게임 중 [← 나가기]: 한 번 묻고, 묻는 동안은 게임이 멈추고 뒤가 눌리지 않는다', () => {
+test('게임 중 [나가기]: 한 번 묻고, 묻는 동안은 게임이 멈추고 뒤가 눌리지 않는다', () => {
   expect(lobby()).toBe(true)
   expect(s.open).toBe(true) // 게임 멈춤 (main.js가 open이면 시계를 멈춘다)
   expect(on.leave).not.toHaveBeenCalled()
@@ -88,7 +90,7 @@ test('게임 중 [← 나가기]: 한 번 묻고, 묻는 동안은 게임이 멈
   expect(s.open).toBe(false)
 })
 
-test('시작 화면(로비)에서는 [← 나가기]가 없다', () => {
+test('시작 화면(로비)에서는 [나가기]가 없다', () => {
   setup(false)
   expect(lobby()).toBe(false)
   expect(s.open).toBe(false)
@@ -96,7 +98,7 @@ test('시작 화면(로비)에서는 [← 나가기]가 없다', () => {
 
 test('휴대폰: 창이 가운데로 줄어들고, 보이는 자리에서 눌린다', () => {
   setUiScale(0.7)
-  s.tap(1880 - 50 * 0.85, 40 + 50 * 0.85) // 톱니바퀴 (모서리 버튼은 0.85배)
+  s.tap(40 + (GEAR_IN_GAME.x + 50 - 40) * 0.85, 40 + 50 * 0.85) // 왼쪽 위 톱니바퀴 (모서리 버튼은 0.85배, 왼쪽 끝에 붙어서 줄어든다)
   expect(s.open).toBe(true)
   const k = soft()
   s.tap(960 + (1060 - 960) * k, 545 + (396 - 545) * k)

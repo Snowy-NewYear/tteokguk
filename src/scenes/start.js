@@ -3,24 +3,23 @@ import { drawFire, drawSteam } from '../art/hearth.js'
 import { makeHelp } from '../help.js'
 import { newGame } from '../rules/game.js'
 import { H, W } from '../screen.js'
-import { COLOR, button, corner, dim, pixels, plate, ps, soft, text, toLeft, toRight, touched, wide, zoom } from '../ui.js'
+import { COLOR, button, corner, dim, exitButton, pixels, plate, ps, soft, text, toRight, touched, wide, zoom } from '../ui.js'
 
 const START = { x: 720, y: 900, w: 480, h: 140 } // 수정 요청 2026-12-20: 메인 버튼을 조금 크게
-// 왼쪽 위 [← 나가기] 버튼: 마을로 간다 (마을에서 들어왔을 때만). 얼음썰매·윷놀이처럼 왼쪽 위에 둔다
-// (사용자 결정 2026-12-19. 처음에는 시작 버튼 왼쪽에 두었다가 옮겼다)
-const VILLAGE = { x: 40, y: 40, w: 280, h: 100 }
-const VILLAGE_AT = [40, 40] // 실제 화면 왼쪽 끝에 붙어서 줄어든다
-const BACK = '...o..... ..oo..... .ooooooo. oooooooo. .ooooooo. ..oo..... ...o.....'.split(' ')
+// 오른쪽 위 [나가기] 버튼: 마을로 간다 (마을에서 들어왔을 때만)
+// (사용자 결정 2026-12-20: 모든 게임에서 나가기는 오른쪽 위, 설정은 왼쪽 위. 게임 중 [나가기]와 같은 자리·모양)
+const VILLAGE = { x: 1600, y: 40, w: 280, h: 100 }
 // 마당 그림(솥·토끼·울타리)과 제목 간판을 줄이는 비율 (사용자 피드백 2026-12-18: "간판·솥·토끼 부분이 너무 큼")
 // 마당은 화면 아래 가운데에 붙인 채로 줄인다. 0.8배면 도트 한 칸이 10px → 8px로 고르게 줄어든다
 const YARD_K = 0.8
 const TITLE_K = 1 // 수정 요청 2026-12-20: 간판이 작고 위에 붙어 있다 → 줄이지 않고 내려서 위쪽 빈 곳을 채운다
-// 오른쪽 위 톱니바퀴 왼쪽의 [게임 방법] 버튼 (책 그림 + 글자)
+// 오른쪽 위 [게임 방법] 버튼 (책 그림 + 글자): [나가기] 바로 왼쪽 (나가기가 없으면 오른쪽 위 구석)
 // (사용자 결정 2026-12-19: ? 대신 윷놀이·얼음썰매와 같은 "게임 방법" 글자 버튼)
-const HELP = { x: 1460, y: 40, w: 280, h: 100 } // 제목 간판과 떨어지게 폭을 줄였다
+const HELP_W = 280 // 제목 간판과 떨어지게 폭을 줄였다
+const helpBox = (inVillage) => ({ x: (inVillage ? VILLAGE.x - 20 : 1880) - HELP_W, y: 40, w: HELP_W, h: 100 })
 // 휴대폰에서 줄어들 때 붙어 있을 자리
 const START_AT = [960, 1050]
-const HELP_AT = [1880, 40] // 톱니바퀴와 같이 실제 화면 오른쪽 끝에 붙어서 줄어든다
+const HELP_AT = [1880, 40] // 게임 방법·나가기는 실제 화면 오른쪽 끝에 붙어서 줄어든다
 // 펼친 책 그림 (윷놀이·얼음썰매와 같은 모양): b 갈색 표지, p 크림색 책장, s 접힌 가운데 그림자, l 글줄
 const BOOK = '..ppp....ppp.. .pppppssppppp. bpllllssllllpb bpppppsspppppb bpllllssllllpb bpppppsspppppb bplllpsslllppb bpppppsspppppb bbbbbbppbbbbbb .bbbbbbbbbbbb.'.split(' ')
 const BOOK_COLORS = { b: 'rgb(139,74,34)', p: 'rgb(255,243,214)', s: 'rgb(217,181,122)', l: 'rgb(181,138,85)' }
@@ -39,7 +38,7 @@ export function makeStart() {
   // 설정 버튼보다 위에 그리고 먼저 누름을 받도록 main.js가 ctx.coach를 쓴다
   // (사용자 요청 2026-12-18: "검은화면 돼서 물음표 알려주는 걸 … 떡국만들기에도", 얼음썰매와 같은 안내)
   const coach = {
-    draw: (c) => drawCoach(c, time),
+    draw: (c) => drawCoach(c, time, helpBox(ctx.inVillage)),
     tap() {
       ctx.coach = null
       ctx.play?.('plate')
@@ -71,14 +70,14 @@ export function makeStart() {
     },
     tap(x, y) {
       if (help.tap(x, y)) return afterHelp()
-      if (ctx.inVillage && touched(VILLAGE, x - toLeft(), y, ...VILLAGE_AT, 30, corner())) return ctx.exit() // 실제 화면 왼쪽 끝에 붙어 있다
+      if (ctx.inVillage && touched(VILLAGE, x - toRight(), y, ...HELP_AT, 30, corner())) return ctx.exit() // 실제 화면 오른쪽 끝에 붙어 있다
       if (touched(START, x, y, ...START_AT, 30, ps())) {
         // 처음 하는 사람이면 게임 방법을 먼저 보여 준다. 마지막 장의 [시작]으로 바로 게임에 들어간다 (사용자 결정 2026-12-17)
         if (ctx.seen && !ctx.seen.has()) {
           ctx.seen.mark()
           help.show()
         } else ctx.go('broth')
-      } else if (touched(HELP, x - toRight(), y, ...HELP_AT, 30, corner())) { // 게임 방법 버튼은 실제 화면 오른쪽 끝에 붙어 있다
+      } else if (touched(helpBox(ctx.inVillage), x - toRight(), y, ...HELP_AT, 30, corner())) { // 게임 방법 버튼은 실제 화면 오른쪽 끝에 붙어 있다
         ctx.seen?.mark() // 직접 열어 본 것도 본 것으로 친다
         help.show()
       }
@@ -99,15 +98,12 @@ export function makeStart() {
       })
       zoom(c, 960, 0, () => sign(c), soft() * TITLE_K)
       zoom(c, ...START_AT, () => button(c, START, '시작', 92), ps()) // 다른 버튼처럼 0.8배
-      if (ctx.inVillage) {
-        c.save()
-        c.translate(toLeft(), 0) // 나가기 버튼은 실제 화면 왼쪽 끝에
-        zoom(c, ...VILLAGE_AT, () => villageButton(c), corner())
-        c.restore()
-      }
       c.save()
-      c.translate(toRight(), 0) // 게임 방법 버튼은 실제 화면 오른쪽 끝에
-      zoom(c, ...HELP_AT, () => helpButton(c), corner())
+      c.translate(toRight(), 0) // 게임 방법·나가기 버튼은 실제 화면 오른쪽 끝에
+      zoom(c, ...HELP_AT, () => {
+        helpButton(c, helpBox(ctx.inVillage))
+        if (ctx.inVillage) exitButton(c, VILLAGE)
+      }, corner())
       c.restore()
       help.draw(c, ctx.art)
     },
@@ -128,20 +124,8 @@ function sign(c) {
   text(c, '떡국 만들기', 960, 252, 182, COLOR.signText) // 수정 요청 2026-12-20: '설날 떡국 만들기' → '떡국 만들기'
 }
 
-// [← 나가기] 버튼(마을로 간다): 크림색 판 위에 화살표와 글자 (게임 중 [← 나가기]와 같은 모양)
-function villageButton(c) {
-  const { x, y, w, h } = VILLAGE
-  plate(c, VILLAGE, COLOR.cream)
-  c.fillStyle = COLOR.brown
-  const k = 5 // 화살표 도트 하나 크기
-  const left = x + 56 - (BACK[0].length * k) / 2
-  const top = y + h / 2 - (BACK.length * k) / 2
-  BACK.forEach((row, j) => [...row].forEach((dot, i) => dot === 'o' && c.fillRect(left + i * k, top + j * k, k, k)))
-  text(c, '나가기', x + 56 + (w - 56) / 2 + 4, y + h / 2, 50, COLOR.brown)
-}
-
-// [게임 방법] 버튼: 크림색 판 위에 책 그림과 글자
-function helpButton(c) {
+// [게임 방법] 버튼: 크림색 판 위에 책 그림과 글자. HELP = 버튼 자리
+function helpButton(c, HELP) {
   plate(c, HELP, COLOR.cream)
   const k = 3.5 // 책 도트 하나 크기
   const left = HELP.x + 24
@@ -158,7 +142,7 @@ function helpButton(c) {
 
 // 게임 방법 버튼 알려 주기 그리기: 화면 전체를 반투명한 검은색으로 덮고, 게임 방법 버튼을 금빛으로 빛나게 다시 그린 뒤
 // 그 아래에서 위아래로 움직이는 화살표와 안내 글을 보여 준다. t: 시간(초)
-function drawCoach(c, t) {
+function drawCoach(c, t, HELP) {
   dim(c, 'rgba(10,8,24,0.62)')
   const bob = Math.round(Math.abs(Math.sin(t * 3.5)) * -14) // 위로 살짝씩 튀어 오른다
   const glow = 0.6 + 0.4 * Math.abs(Math.sin(t * 2.6)) // 반짝반짝
@@ -174,13 +158,13 @@ function drawCoach(c, t) {
     c.roundRect(HELP.x - 8, HELP.y - 8, HELP.w + 16, HELP.h + 16, 28) // 둥근 빛
     c.fill()
     c.restore()
-    helpButton(c)
+    helpButton(c, HELP)
     // 위를 가리키는 도트 화살표 (크림색 + 진한 테두리)
     const ax = HELP.x + HELP.w / 2
     const ay = HELP.y + HELP.h + 30 + bob
     arrowUp(c, ax, ay, 9)
     // 안내 글 판
-    const card = { x: HELP.x + HELP.w + 140 - 900, y: HELP.y + HELP.h + 170, w: 900, h: 190 } // 오른쪽 끝을 톱니바퀴 끝에 맞춘다
+    const card = { x: Math.min(HELP.x + HELP.w + 140, 1880) - 900, y: HELP.y + HELP.h + 170, w: 900, h: 190 } // 오른쪽 끝이 화면 밖으로 나가지 않게
     plate(c, card, COLOR.cream)
     text(c, '오른쪽 위 게임 방법 버튼으로', card.x + card.w / 2, card.y + 66, 56, COLOR.brown, 'body')
     text(c, '언제든 게임 방법을 다시 볼 수 있어요', card.x + card.w / 2, card.y + 132, 56, COLOR.brown, 'body')

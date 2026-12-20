@@ -1,18 +1,20 @@
-// 설정 창: 오른쪽 위 톱니바퀴를 누르면 게임이 멈추고 열린다 (시안: art-src/mock_settings.py의 "다")
-import { COLOR, box, corner, dim, inside, plate, soft, text, toRight, touched, unzoom, zoom } from './ui.js'
+// 설정 창: 왼쪽 위 톱니바퀴를 누르면 게임이 멈추고 열린다 (시안: art-src/mock_settings.py의 "다")
+// (사용자 결정 2026-12-20: 모든 게임에서 설정은 왼쪽 위, 나가기는 오른쪽 위)
+import { COLOR, SIGN, box, corner, dim, exitButton, inside, plate, soft, text, toLeft, toRight, touched, unzoom, zoom } from './ui.js'
 
-export const GEAR_BTN = { x: 1770, y: 40, w: 110, h: 100 }
+// 톱니바퀴: 시작 화면에서는 왼쪽 위 구석, 게임 중에는 왼쪽 위 세로 간판 바로 오른쪽 (간판은 그대로 왼쪽 끝)
+export const GEAR_BTN = { x: 40, y: 40, w: 110, h: 100 }
+export const GEAR_IN_GAME = { ...GEAR_BTN, x: SIGN.x + SIGN.w + 24 }
 // 아래 버튼은 계속하기 하나. 나가는 버튼은 설정 창 밖에 있다 (사용자 결정 2026-12-19):
-//   시작 화면 [← 나가기] = 마을로, 게임 중 [← 나가기] = 로비로, 오른쪽 위 톱니바퀴 왼쪽 (로비 = 떡국 시작 화면)
+//   시작 화면 [나가기] = 마을로, 게임 중 [나가기] = 로비로, 둘 다 오른쪽 위 구석 (로비 = 떡국 시작 화면)
 const RESUME = { x: 755, y: 728, w: 410, h: 112 }
-// 게임 중에만 보이는 [← 나가기] 버튼(로비로 간다). 누르면 한 번 묻는다
-export const LOBBY_BTN = { x: 1460, y: 40, w: 280, h: 100 }
+// 게임 중에만 보이는 [나가기] 버튼(로비로 간다). 누르면 한 번 묻는다
+export const LOBBY_BTN = { x: 1600, y: 40, w: 280, h: 100 }
 // 묻는 창의 버튼
 const ASK = {
   no: { x: 560, y: 640, w: 380, h: 112 },
   yes: { x: 980, y: 640, w: 380, h: 112 },
 }
-const BACK = '...o..... ..oo..... .ooooooo. oooooooo. .ooooooo. ..oo..... ...o.....'.split(' ')
 const ROWS = [
   { name: 'bgm', label: '배경음', y: 396 },
   { name: 'fx', label: '효과음', y: 574 },
@@ -20,8 +22,9 @@ const ROWS = [
 // 크기 막대. 켜기/끄기 스위치는 없앴다: 막대를 맨 왼쪽까지 끌면 소리가 꺼진다
 // (사용자 피드백 2026-12-18: "끄기/켜기 버튼 굳이?")
 const BAR = { x: 800, w: 520 }
-// 휴대폰에서 줄어들 때 붙어 있을 자리
-const GEAR_AT = [1880, 40]
+// 휴대폰에서 줄어들 때 붙어 있을 자리: 톱니바퀴는 실제 화면 왼쪽 끝, 나가기는 오른쪽 끝
+const GEAR_AT = [40, 40]
+const LOBBY_AT = [1880, 40]
 const CARD_AT = [960, 545]
 
 const GEAR = '....ooo.... .oo.ooo.oo. .ooooooooo. ..ooooooo.. oooo...oooo oooo...oooo oooo...oooo ..ooooooo.. .ooooooooo. .oo.ooo.oo. ....ooo....'.split(' ')
@@ -56,11 +59,11 @@ export function makeSettings({ prefs, change, sample, leave, inGame = () => fals
         }
         return true // 묻는 창이 열려 있으면 뒤는 눌리지 않는다
       }
-      if (!open && inGame() && touched(LOBBY_BTN, sx - toRight(), sy, ...GEAR_AT, 30, corner())) {
+      if (!open && inGame() && touched(LOBBY_BTN, sx - toRight(), sy, ...LOBBY_AT, 30, corner())) { // 나가기는 실제 화면 오른쪽 끝에 붙어 있다
         asking = true
         return true
       }
-      if (touched(GEAR_BTN, sx - toRight(), sy, ...GEAR_AT, 30, corner())) { // 톱니바퀴는 실제 화면 오른쪽 끝에 붙어 있다
+      if (touched(inGame() ? GEAR_IN_GAME : GEAR_BTN, sx - toLeft(), sy, ...GEAR_AT, 30, corner())) { // 톱니바퀴는 실제 화면 왼쪽 끝에 붙어 있다
         open = !open
         return true
       }
@@ -83,12 +86,15 @@ export function makeSettings({ prefs, change, sample, leave, inGame = () => fals
     },
     draw(c) {
       c.save()
-      c.translate(toRight(), 0) // 톱니바퀴는 실제 화면 오른쪽 끝에
-      zoom(c, ...GEAR_AT, () => {
-        drawGear(c)
-        if (inGame()) drawLobby(c)
-      }, corner())
+      c.translate(toLeft(), 0) // 톱니바퀴는 실제 화면 왼쪽 끝에
+      zoom(c, ...GEAR_AT, () => drawGear(c, inGame() ? GEAR_IN_GAME : GEAR_BTN), corner())
       c.restore()
+      if (inGame()) {
+        c.save()
+        c.translate(toRight(), 0) // 나가기는 실제 화면 오른쪽 끝에
+        zoom(c, ...LOBBY_AT, () => exitButton(c, LOBBY_BTN), corner())
+        c.restore()
+      }
       if (asking) {
         dim(c, 'rgba(60,30,24,0.51)')
         zoom(c, ...CARD_AT, () => drawAsk(c), soft())
@@ -155,18 +161,10 @@ function drawRow(c, { name, label, y }, { on, v }) {
   circle(c, x, y - 2, 11, COLOR.red)
 }
 
-function drawGear(c) {
-  const { x, y, w, h } = GEAR_BTN
-  plate(c, GEAR_BTN, COLOR.cream)
+function drawGear(c, btn) {
+  const { x, y, w, h } = btn
+  plate(c, btn, COLOR.cream)
   dots(c, GEAR, x + w / 2, y + h / 2, 6, COLOR.brown)
-}
-
-// [← 나가기] 버튼(로비로 간다): 크림색 판 위에 화살표와 글자
-function drawLobby(c) {
-  const { x, y, w, h } = LOBBY_BTN
-  plate(c, LOBBY_BTN, COLOR.cream)
-  dots(c, BACK, x + 56, y + h / 2, 5, COLOR.brown)
-  text(c, '나가기', x + 56 + (w - 56) / 2 + 4, y + h / 2, 50, COLOR.brown)
 }
 
 // "게임에서 나갈까요?" 묻는 창

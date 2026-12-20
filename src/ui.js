@@ -277,6 +277,20 @@ export function pixels(c, img, x, y, w, h) {
 export const SIGN = { x: 82, w: 136, top: 46, size: 86, pitch: 104, steps: 5 }
 export const signBottom = (count) => SIGN.top + 70 + count * SIGN.pitch // 간판 판의 아랫변
 export const signEnd = (count) => signBottom(count) + 78 // 매듭 장식의 아래 끝
+// 나가기 버튼의 문 그림: 문틀에서 밖(오른쪽)을 가리키는 화살표 (얼음 썰매·윷놀이의 [나가기]와 같은 모양)
+// 나가기 버튼은 모든 화면에서 오른쪽 위에 있어서, 왼쪽 화살표 대신 이 그림을 쓴다 (사용자 결정 2026-12-20)
+export const EXIT_ICON = 'oooo..... o........ o....o... o.ooooooo o....o... o........ oooo.....'.split(' ')
+// [나가기] 버튼: 크림색 판 위에 문 그림과 글자 (시작 화면 = 마을로, 게임 중 = 로비로. 같은 모양)
+export function exitButton(c, btn) {
+  const { x, y, w, h } = btn
+  plate(c, btn, COLOR.cream)
+  c.fillStyle = COLOR.brown
+  const k = 6 // 문 그림 도트 하나 크기
+  const left = x + 62 - (EXIT_ICON[0].length * k) / 2
+  const top = y + h / 2 - (EXIT_ICON.length * k) / 2
+  EXIT_ICON.forEach((row, j) => [...row].forEach((dot, i) => dot === 'o' && c.fillRect(left + i * k, top + j * k, k, k)))
+  text(c, '나가기', x + 62 + (w - 62) / 2 + 2, y + h / 2, 50, COLOR.brown)
+}
 export function sign(c, letters, step) {
   c.save()
   c.translate(toLeft(), 0) // 실제 화면 왼쪽 끝에 붙인다
