@@ -281,7 +281,8 @@ export const signBottom = (count) => SIGN.top + 70 + count * SIGN.pitch // 간�
 export const signEnd = (count) => signBottom(count) + 78 // 매듭 장식의 아래 끝
 // 나가기 버튼의 문 그림: 문틀에서 밖(오른쪽)을 가리키는 화살표 (얼음 썰매·윷놀이의 [나가기]와 같은 모양)
 // 나가기 버튼은 모든 화면에서 오른쪽 위에 있어서, 왼쪽 화살표 대신 이 그림을 쓴다 (사용자 결정 2026-12-20)
-export const EXIT_ICON = 'oooo..... o........ o....o... o.ooooooo o....o... o........ oooo.....'.split(' ')
+// 화살촉은 꽉 찬 세모 (예전 세로 점 3개는 '+'를 늘린 것처럼 보였다. 윷놀이와 같은 그림으로 통일, 수정 요청 2026-12-21)
+export const EXIT_ICON = 'oooo..... o.....o.. o.....oo. o.ooooooo o.....oo. o.....o.. oooo.....'.split(' ')
 // [나가기] 버튼: 크림색 판 위에 문 그림과 글자 (시작 화면 = 마을로, 게임 중 = 로비로. 같은 모양)
 export function exitButton(c, btn) {
   const { x, y, w, h } = btn
