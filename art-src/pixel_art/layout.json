@@ -1,85 +1,72 @@
 {
+  "plate": [
+    38,
+    27
+  ],
+  "tray": [
+    212,
+    118
+  ],
+  "food": [
+    30,
+    22
+  ],
   "foodOffset": [
-    2,
+    4,
     1
   ],
-  "frame": [
-    17,
-    13
+  "shadowOffset": [
+    -3,
+    -3
   ],
-  "columns": 4,
   "items": [
     {
       "name": "김치",
-      "file": "food/kimchi.png",
-      "plateX": 7,
-      "plateY": 6
+      "file": "top_kimchi.png"
     },
     {
       "name": "대파",
-      "file": "food/scallion.png",
-      "plateX": 33,
-      "plateY": 6
+      "file": "top_green_onion.png"
     },
     {
       "name": "콘치즈떡",
-      "file": "food/corn-cheese.png",
-      "plateX": 59,
-      "plateY": 6
+      "file": "top_corn_cheese_tteok.png"
     },
     {
       "name": "마늘",
-      "file": "food/garlic.png",
-      "plateX": 85,
-      "plateY": 6
+      "file": "top_garlic.png"
     },
     {
       "name": "소시지",
-      "file": "food/sausage.png",
-      "plateX": 7,
-      "plateY": 24
+      "file": "top_sausage.png"
     },
     {
       "name": "달걀",
-      "file": "food/egg.png",
-      "plateX": 33,
-      "plateY": 24
+      "file": "top_egg.png"
     },
     {
       "name": "조개",
-      "file": "food/clam.png",
-      "plateX": 59,
-      "plateY": 24
+      "file": "top_clam.png"
     },
     {
       "name": "김",
-      "file": "food/seaweed.png",
-      "plateX": 85,
-      "plateY": 24
+      "file": "top_seaweed.png"
     },
     {
       "name": "소고기",
-      "file": "food/beef.png",
-      "plateX": 7,
-      "plateY": 42
+      "file": "top_beef.png"
     },
     {
       "name": "감자",
-      "file": "food/potato.png",
-      "plateX": 33,
-      "plateY": 42
+      "file": "top_potato.png"
     },
     {
       "name": "애호박",
-      "file": "food/zucchini.png",
-      "plateX": 59,
-      "plateY": 42
+      "file": "top_zucchini.png"
     },
     {
       "name": "양파",
-      "file": "food/onion.png",
-      "plateX": 85,
-      "plateY": 42
+      "file": "top_onion.png"
     }
   ]
 }

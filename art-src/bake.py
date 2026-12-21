@@ -26,10 +26,9 @@ def soup():
     # 국물 그릇·쟁반·접시·고명은 사용자가 직접 그린 도트 그림 (art-src/pixel_art, 한 칸 = 1px, 화면에서 10px)
     bg=mock_tray.flowers(); smooth('bg_flowers',bg.convert('RGB'))
     for n in ('bowl_empty','broth_beef','broth_anchovy','broth_milk'): dots(n,V('broth/'+n))    # 68×60칸
-    dots('tray',V('tray')); p=V('plate'); dots('plate',p)
-    sh=ImageOps.expand(p,4,(0,0,0,0)).getchannel('A'); o=Image.new('RGBA',sh.size,(40,20,12,0)); o.putalpha(sh.point(lambda v:70 if v else 0))
-    dots('plate_shadow',o)                                                                  # 그림자: 접시 모양 그대로 옅은 도트. 사방 4칸 여백
-    for n,f in FOOD.items(): dots('top_'+n,V('food/'+f))                                    # 17×13칸. 접시 왼쪽 위에서 (2,1)칸에 놓는다 (layout.json foodOffset)
+    # 쟁반 212×118칸, 접시 38×27칸, 그림자 44×33칸(사방 3칸 여백), 고명 30×22칸 (새 고명 그림 2026-12-21, pixel_art/README_toppings.txt)
+    dots('tray',V('tray')); dots('plate',V('plate')); dots('plate_shadow',V('plate_shadow'))
+    for n,f in FOOD.items(): dots('top_'+n,V('food/'+f))                                    # 접시 왼쪽 위에서 (4,1)칸에 놓는다 (layout.json foodOffset)
 def dough():
     # 반죽 그릇: 사용자가 직접 그린 도트 그림 (art-src/pixel_art/dough, 68×60칸. 합치는 방법은 그 폴더 README.txt)
     bowl=V('dough/bowl')
