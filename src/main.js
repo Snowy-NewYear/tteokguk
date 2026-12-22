@@ -21,7 +21,7 @@ import { makeTray } from './scenes/tray.js'
 import { H, W, fit, needTurn, toStage, uiScaleFor, unturn } from './screen.js'
 import { makeSettings } from './settings.js'
 import { makeSound } from './sound.js'
-import { COLOR, FONT, setSide, setTurn, setUiScale, text } from './ui.js'
+import { COLOR, FONT, setFrame, setSide, setTurn, setUiScale, text } from './ui.js'
 import { askMusic, askOrientation, exitToVillage, isInVillage } from './village.js'
 
 const canvas = document.getElementById('game')
@@ -118,6 +118,7 @@ function draw() {
   // 16:9보다 옆으로 긴 화면이면 양옆에 더 보이는 폭 (배경을 그만큼 넓혀 그리고, 모서리 버튼은 화면 끝에 붙인다)
   const extra = Math.max(0, (w / f.scale - W) / 2)
   setSide(extra)
+  setFrame(f.scale)
   c.translate(f.x, f.y)
   c.scale(f.scale, f.scale)
   c.beginPath()

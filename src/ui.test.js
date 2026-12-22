@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest'
-import { lift, midShift, panelTop, plate, setUiScale, text, touched, zoom } from './ui.js'
+import { corner, lift, midShift, panelTop, plate, setFrame, setUiScale, text, touched, zoom } from './ui.js'
 
 // 크기 바꾸기만 흉내 내는 붓: 그린 자리가 실제로 어디에 놓이는지 계산한다
 function brush() {
@@ -13,7 +13,18 @@ function brush() {
     at: (x, y) => [m.x + x * m.k, m.y + y * m.k],
   }
 }
-afterEach(() => setUiScale(1))
+afterEach(() => {
+  setUiScale(1)
+  setFrame(0)
+})
+
+it('PC에서는 모서리 버튼이 실제 화면에서 46px을 넘지 않고, 휴대폰은 그대로', () => {
+  setFrame(800 / 1080) // 1280×800 PC
+  expect(100 * (800 / 1080) * corner()).toBeCloseTo(46)
+  setUiScale(0.7)
+  setFrame(390 / 1080) // 가로로 든 휴대폰
+  expect(corner()).toBeCloseTo(0.85)
+})
 
 it('zoom: 정한 자리에 붙은 채로 줄고, 다음 그림에는 영향이 없다', () => {
   const c = brush()
