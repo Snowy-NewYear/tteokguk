@@ -14,13 +14,33 @@ const make = ([soup, dough, pound, slice]) => ({
   slice: { ...newSlice(), results: slice ? [...Array(8).fill('good'), 'bad', 'bad'] : [...Array(7).fill('good'), 'bad', 'bad', 'bad'], done: true },
 })
 
+// 틀린 단계(1 국물·고명, 2 반죽, 3 떡방아, 4 썰기)마다 나와야 하는 대사. 앞뒤 대사가 없으면 말끝이 달라진다 (사용자 결정 2026-12-26)
+const SOUP = '흠.... 내가 알던 떡국맛이 아닌데...'
+const SAID = {
+  1: [SOUP],
+  2: ['떡맛이 뭔가 이상해....'],
+  3: ['떡이 안쫄깃해...'],
+  4: ['떡 크기가 이븐하지 않아'],
+  12: [SOUP, '떡맛도 뭔가 이상해....'],
+  13: [SOUP, '떡이 안쫄깃해...'],
+  14: [SOUP, '떡 크기도 이븐하지 않아'],
+  23: ['떡맛이 뭔가 이상해....', '떡이 안쫄깃해...'],
+  24: ['떡맛이 뭔가 이상해....', '떡 크기도 이븐하지 않아'],
+  34: ['떡이 안쫄깃하고...', '떡 크기도 이븐하지 않아'],
+  123: [SOUP, '떡맛도 뭔가 이상해....', '떡이 안쫄깃해...'],
+  124: [SOUP, '떡맛도 뭔가 이상해....', '떡 크기도 이븐하지 않아'],
+  134: [SOUP, '떡이 안쫄깃하고...', '떡 크기도 이븐하지 않아'],
+  234: ['떡맛이 뭔가 이상해....', '떡이 안쫄깃하고...', '떡 크기도 이븐하지 않아'],
+  1234: [SOUP, '떡맛도 뭔가 이상해....', '떡이 안쫄깃하고...', '떡 크기도 이븐하지 않아'],
+}
+
 test('성공·실패 16가지 조합 모두 대사 내용과 순서가 맞다', () => {
   for (let n = 0; n < 16; n++) {
     const ok = [0, 1, 2, 3].map((i) => Boolean((n >> i) & 1))
     const review = reviewLines(make(ok))
     expect(review.ok).toBe(n === 15)
     expect(review.hidden).toBe(null)
-    expect(review.lines).toEqual(n === 15 ? [LINES.win] : LINES.fail.filter((_, i) => !ok[i]))
+    expect(review.lines).toEqual(n === 15 ? [LINES.win] : SAID[[1, 2, 3, 4].filter((step) => !ok[step - 1]).join('')])
   }
 })
 
@@ -60,8 +80,8 @@ test('수제비: 떡방아·썰기까지 성공하면 특별 성공과 특별 �
 })
 
 test('수제비라도 떡방아·썰기를 망치면 그 단계 대사만 나온다', () => {
-  expect(reviewLines(sujebi(false, true))).toEqual({ ok: false, hidden: null, lines: [LINES.fail[2]] })
-  expect(reviewLines(sujebi(true, false))).toEqual({ ok: false, hidden: null, lines: [LINES.fail[3]] })
+  expect(reviewLines(sujebi(false, true))).toEqual({ ok: false, hidden: null, lines: SAID[3] })
+  expect(reviewLines(sujebi(true, false))).toEqual({ ok: false, hidden: null, lines: SAID[4] })
 })
 
 test('특별 대사는 정한 글자 그대로', () => {
